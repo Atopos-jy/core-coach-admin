@@ -1,0 +1,20 @@
+# 类型安全检查
+# 文件命名规范：kebab-case（小写-连字符）
+# 用途：检查 TypeScript 类型安全
+
+name: type-check
+version: 1.0.0
+description: 检查 TypeScript 类型是否安全规范
+
+task: 类型安全检查
+
+steps:
+  - 检查是否存在 any 类型（禁止使用）
+  - 检查函数是否有明确的返回类型
+  - 检查组件 Props 是否有类型定义
+  - 检查 API 响应是否有类型定义
+  - 检查是否使用 unknown 替代 any
+  - 检查枚举是否使用 enum 或联合类型
+  - 检查导入是否有类型导入（import type）
+
+severity: error

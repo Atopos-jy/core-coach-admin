@@ -1,0 +1,20 @@
+# 样式规范检查
+# 文件命名规范：kebab-case（小写-连字符）
+# 用途：检查样式方案是否符合项目规范
+
+name: style-check
+version: 1.0.0
+description: 检查样式方案是否使用 Tailwind + CSS Modules
+
+task: 样式规范检查
+
+steps:
+  - 检查是否使用 Less 文件（禁止 .less）
+  - 检查简单样式是否使用 Tailwind 类名
+  - 检查复杂样式是否使用 CSS Modules（.module.css）
+  - 检查是否引用全局样式文件 src/global.css
+  - 检查 Ant Design 组件是否使用内置样式
+  - 检查 className 是否使用合法 Tailwind 类名
+  - 检查样式文件命名是否符合小驼峰规范
+
+severity: warning
