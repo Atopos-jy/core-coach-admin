@@ -61,19 +61,7 @@ export default defineConfig({
       path: '/user',
       name: '用户管理',
       icon: 'TeamOutlined',
-      routes: [
-        {
-          path: '/user/list',
-          name: '用户列表',
-          component: './User/List',
-        },
-        {
-          path: '/user/detail/:id',
-          name: '用户详情',
-          component: './User/Detail',
-          hideInMenu: true,
-        },
-      ],
+      component: './User/List',
     },
     {
       path: '/tag',
