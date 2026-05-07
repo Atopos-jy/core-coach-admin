@@ -13,7 +13,6 @@ import { ProCard } from '@ant-design/pro-components';
 import { useNavigate } from '@umijs/max';
 import { Breadcrumb, Col, Row, Statistic, Timeline } from 'antd';
 import React, { useState } from 'react';
-import styles from './index.less';
 const Dashboard: React.FC = () => {
   const [stats] = useState<DashboardStats>({
     totalCoaches: 1,
@@ -71,12 +70,12 @@ const Dashboard: React.FC = () => {
   return (
     <div>
       {/* 使用 className 替代 style */}
-      <div className={styles.dashboardContainer}>
+      <div>
         <Breadcrumb items={[{ title: 'Home' }, { title: '数据看板' }]} />
       </div>
 
       {/* 使用 className 替代 style */}
-      <div className={styles.welcomeSection}>
+      <div>
         <span>欢迎回来,admin</span>
         <br />
         <span>今天是 2026年5月</span>
