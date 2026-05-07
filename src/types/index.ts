@@ -7,4 +7,5 @@ export * from './coach';
 export * from './dashboard';
 export * from './level';
 export * from './log';
+export * from './login';
 export * from './user';
