@@ -1,0 +1,21 @@
+# 组件规范检查
+# 文件命名规范：kebab-case（小写-连字符）
+# 用途：检查 React 组件是否符合项目规范
+
+name: component-check
+version: 1.0.0
+description: 检查组件命名、导出、行数等规范
+
+task: 组件规范检查
+
+steps:
+  - 检查组件是否为大驼峰命名（PascalCase）
+  - 检查组件文件是否以 .tsx 结尾
+  - 检查组件是否导出为默认导出
+  - 检查组件是否包含 PropTypes 或 TypeScript 类型定义
+  - 检查组件是否超过 300 行
+  - 检查是否直接使用 fetch（必须使用 request 封装）
+  - 检查是否使用 Ant Design 组件而非手写组件
+  - 检查复杂逻辑是否拆分到 model/access
+
+severity: error

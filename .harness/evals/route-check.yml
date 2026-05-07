@@ -1,0 +1,18 @@
+# 路由规范检查
+# 文件命名规范：kebab-case（小写-连字符）
+# 用途：检查 Umi 路由配置是否符合项目规范
+
+name: route-check
+version: 1.0.0
+description: 检查路由配置是否包含必要属性
+
+task: 路由规范检查
+
+steps:
+  - 检查是否有 name（菜单显示名称）
+  - 检查是否有 icon（菜单图标）
+  - 检查是否有 path（路由路径）
+  - 检查是否有 component（组件路径）
+  - 检查是否手写菜单（禁止手写，使用 Umi Layout）
+
+severity: error

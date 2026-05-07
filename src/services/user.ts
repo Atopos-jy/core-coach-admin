@@ -1,0 +1,51 @@
+/**
+ * 用户相关 API
+ */
+
+import type { CoachListParams, CoachListResponse, UserInfo } from '@/types';
+import { http } from './request';
+
+/**
+ * 获取教练列表
+ */
+export const getCoachList = (params: CoachListParams) => {
+  return http.get<CoachListResponse>('/coach/list', params);
+};
+
+/**
+ * 获取教练详情
+ */
+export const getCoachDetail = (id: number) => {
+  return http.get<UserInfo>(`/coach/${id}`);
+};
+
+/**
+ * 更新教练等级
+ */
+export const updateCoachLevel = (data: { id: number; levelId: number }) => {
+  return http.post<void>('/coach/updateLevel', data);
+};
+
+/**
+ * 批量更新教练等级
+ */
+export const batchUpdateCoachLevel = (data: {
+  ids: number[];
+  levelId: number;
+}) => {
+  return http.post<void>('/coach/batchUpdateLevel', data);
+};
+
+/**
+ * 更新教练信息
+ */
+export const updateCoachInfo = (data: Partial<UserInfo>) => {
+  return http.put<void>('/coach/update', data);
+};
+
+/**
+ * 导出教练列表
+ */
+export const exportCoachList = (params: CoachListParams, filename?: string) => {
+  return http.download('/coach/export', params, filename);
+};

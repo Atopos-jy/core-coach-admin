@@ -1,0 +1,24 @@
+# Dependencies
+/node_modules
+
+# Umi generated files
+/src/.umi
+/src/.umi-production
+/src/.umi-test
+/.mfsu
+
+# Build output
+/dist
+
+# Cache files
+node_modules/.cache
+.swc
+.turbopack
+.eslintcache
+.stylelintcache
+
+# Local environment
+/.env.local
+
+# Style files
+*.less
