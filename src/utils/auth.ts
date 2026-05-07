@@ -2,7 +2,7 @@
  * 认证工具函数
  */
 
-import { logout } from '@/services/auth';
+import { logout } from '@/services/login';
 import { history } from '@umijs/max';
 import { message } from 'antd';
 
