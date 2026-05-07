@@ -101,7 +101,6 @@ export const layout: RunTimeLayoutConfig = ({ initialState }) => {
           <MultiTabs />
           <div
             style={{
-              padding: '24px',
               background: '#f5f5f5',
               minHeight: 'calc(100vh - 100px)',
             }}

@@ -5,6 +5,7 @@ import {
   ThunderboltOutlined,
   UserOutlined,
 } from '@ant-design/icons';
+import { PageContainer } from '@ant-design/pro-components';
 import { Card, Col, Row, Statistic } from 'antd';
 import * as echarts from 'echarts';
 import ReactECharts from 'echarts-for-react';
@@ -75,7 +76,7 @@ const Dashboard: React.FC = () => {
   };
 
   return (
-    <div>
+    <PageContainer>
       <Row gutter={[16, 16]}>
         <Col span={8}>
           <Card>
@@ -120,7 +121,7 @@ const Dashboard: React.FC = () => {
           </Card>
         </Col>
       </Row>
-    </div>
+    </PageContainer>
   );
 };
 
