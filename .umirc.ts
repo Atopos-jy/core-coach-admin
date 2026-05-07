@@ -30,12 +30,13 @@ export default defineConfig({
    * ✅ 核心：使用 Umi 自带 Layout
    */
   layout: {
-    layout: 'side',
+    layout: 'mix',
     navTheme: 'dark',
     siderWidth: 220,
     contentWidth: 'Fluid',
     fixedHeader: false,
     fixSiderbar: true,
+    splitMenus: true,
   },
 
   /**
@@ -108,6 +109,12 @@ export default defineConfig({
       name: '操作日志',
       icon: 'FileTextOutlined',
       component: './Log',
+    },
+    {
+      path: '/profile',
+      name: '个人中心',
+      hideInMenu: true,
+      component: './Profile',
     },
     {
       path: '/settings',

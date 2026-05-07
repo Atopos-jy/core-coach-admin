@@ -44,6 +44,20 @@ export const updateCoachInfo = (data: Partial<UserInfo>) => {
 };
 
 /**
+ * 更新个人信息
+ */
+export const updateUserInfo = (data: any) => {
+  return http.put<void>('/user/profile', data);
+};
+
+/**
+ * 修改密码
+ */
+export const updatePassword = (data: any) => {
+  return http.post<void>('/user/update-password', data);
+};
+
+/**
  * 导出教练列表
  */
 export const exportCoachList = (params: CoachListParams, filename?: string) => {
