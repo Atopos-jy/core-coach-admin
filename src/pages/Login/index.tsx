@@ -1,76 +1,25 @@
-import { getCaptcha, login, sendEmailCode } from '@/services/login';
-import { LoginFormPage, ProFormCheckbox } from '@ant-design/pro-components';
-import { useNavigate } from '@umijs/max';
+import { sendEmailCode } from '@/services/login';
+import {
+  LoginFormPage,
+  ProFormCheckbox,
+  type ProFormInstance,
+} from '@ant-design/pro-components';
 import { ConfigProvider, message, Tabs, theme } from 'antd';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import AccountLoginForm from './components/AccountLoginForm';
 import EmailLoginForm from './components/EmailLoginForm';
-
-interface LoginFormValues {
-  username?: string;
-  password?: string;
-  email?: string;
-  captcha?: string;
-  captchaId?: string;
-  rememberMe: boolean;
-  loginType: 'account' | 'email';
-}
+import { useLogin } from './hooks/useLogin';
 
 const Login: React.FC = () => {
-  const navigate = useNavigate();
-  const [loading, setLoading] = useState(false);
+  const formRef = useRef<ProFormInstance>();
   const [loginType, setLoginType] = useState<'account' | 'email'>('account');
-  const [captchaData, setCaptchaData] = useState<{
-    image: string;
-    captchaId: string;
-  } | null>(null);
-
-  // 获取图形验证码
-  const fetchCaptcha = async () => {
-    try {
-      const res = await getCaptcha();
-      setCaptchaData(res);
-    } catch (error) {
-      message.error('获取验证码失败');
-    }
-  };
+  const { loading, captchaData, fetchCaptcha, handleLogin } = useLogin();
 
   useEffect(() => {
     if (loginType === 'account') {
       fetchCaptcha();
     }
   }, [loginType]);
-
-  const handleLogin = async (values: LoginFormValues) => {
-    setLoading(true);
-    try {
-      const res = await login({
-        username: values.username || values.email || '',
-        password: values.password,
-        captcha: values.captcha,
-        captchaId: captchaData?.captchaId,
-        rememberMe: values.rememberMe,
-      });
-      localStorage.setItem('token', res.token);
-      localStorage.setItem('userInfo', JSON.stringify(res.userInfo));
-      if (values.rememberMe) {
-        localStorage.setItem(
-          'rememberedUsername',
-          values.username || values.email || '',
-        );
-      } else {
-        localStorage.removeItem('rememberedUsername');
-      }
-      message.success('登录成功');
-      navigate('/dashboard');
-    } catch {
-      if (loginType === 'account') {
-        fetchCaptcha();
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const rememberedUsername = localStorage.getItem('rememberedUsername') || '';
 
@@ -111,7 +60,7 @@ const Login: React.FC = () => {
         }}
       >
         <LoginFormPage
-          backgroundImageUrl="https://mdn.alipayobjects.com/huamei_gcee1x/afts/img/A*y0ZTS6WLwvgAAAAAAAAAAAAADml6AQ/fmt.webp"
+          formRef={formRef}
           backgroundVideoUrl="https://gw.alipayobjects.com/v/huamei_gcee1x/afts/video/jXRBRK_VAwoAAAAAAAAAAAAAK4eUAQBr"
           logo="/favicon.ico"
           title="核心力量"
@@ -119,6 +68,8 @@ const Login: React.FC = () => {
           containerStyle={{
             backgroundColor: 'rgba(0, 0, 0, 0.65)',
             backdropFilter: 'blur(4px)',
+            width: 500,
+            borderRadius: 16,
           }}
           activityConfig={{
             style: {
@@ -166,9 +117,15 @@ const Login: React.FC = () => {
           <Tabs
             centered
             activeKey={loginType}
-            onChange={(activeKey) =>
-              setLoginType(activeKey as 'account' | 'email')
-            }
+            onChange={(activeKey) => {
+              setLoginType(activeKey as 'account' | 'email');
+              formRef.current?.resetFields([
+                'username',
+                'password',
+                'email',
+                'captcha',
+              ]);
+            }}
             items={[
               { key: 'account', label: '账号密码登录' },
               { key: 'email', label: '邮箱登录' },
@@ -185,7 +142,7 @@ const Login: React.FC = () => {
 
           {loginType === 'email' && (
             <EmailLoginForm
-              onGetCaptcha={async (email) => {
+              onGetCaptcha={async (email: string) => {
                 await sendEmailCode(email);
                 message.success('验证码已发送至邮箱');
               }}
@@ -207,6 +164,12 @@ const Login: React.FC = () => {
               onClick={() => message.info('请联系超级管理员重置密码')}
             >
               忘记密码？
+            </span>
+          </div>
+
+          <div style={{ textAlign: 'center', marginTop: 12 }}>
+            <span style={{ color: 'rgba(255,255,255,0.3)', fontSize: 13 }}>
+              还没有账号？请联系管理员尽快注册
             </span>
           </div>
         </LoginFormPage>
