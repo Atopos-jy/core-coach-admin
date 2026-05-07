@@ -1,4 +1,4 @@
-import { getSystemConfig, updateSystemConfig } from '@/services/auth';
+import { getSystemConfig, updateSystemConfig } from '@/services/admin';
 import { SaveOutlined } from '@ant-design/icons';
 import { PageContainer, ProCard } from '@ant-design/pro-components';
 import { Button, Form, InputNumber, message, Switch } from 'antd';

@@ -1,4 +1,4 @@
-import { getCaptcha, login, sendEmailCode } from '@/services/auth';
+import { getCaptcha, login, sendEmailCode } from '@/services/login';
 import { LoginFormPage, ProFormCheckbox } from '@ant-design/pro-components';
 import { useNavigate } from '@umijs/max';
 import { ConfigProvider, message, Tabs, theme } from 'antd';
@@ -46,7 +46,9 @@ const Login: React.FC = () => {
     try {
       const res = await login({
         username: values.username || values.email || '',
-        password: values.password || '',
+        password: values.password,
+        captcha: values.captcha,
+        captchaId: captchaData?.captchaId,
         rememberMe: values.rememberMe,
       });
       localStorage.setItem('token', res.token);

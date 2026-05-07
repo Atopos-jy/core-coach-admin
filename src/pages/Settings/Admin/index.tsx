@@ -4,7 +4,7 @@ import {
   getAdminList,
   resetAdminPassword,
   updateAdmin,
-} from '@/services/auth';
+} from '@/services/admin';
 import type { AdminInfo } from '@/types';
 import {
   DeleteOutlined,

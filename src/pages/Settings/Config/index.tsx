@@ -1,4 +1,4 @@
-import { getSystemConfig, updateSystemConfig } from '@/services/auth';
+import { getSystemConfig, updateSystemConfig } from '@/services/admin';
 import { getLevelList } from '@/services/level';
 import type { LevelInfo } from '@/types';
 import { SaveOutlined } from '@ant-design/icons';

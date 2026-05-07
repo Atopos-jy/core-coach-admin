@@ -1,4 +1,4 @@
-import { getDashboardStats } from '@/services/auth';
+import { getDashboardStats } from '@/services/dashboard';
 import type { DashboardStats } from '@/types';
 import {
   CrownOutlined,
