@@ -8,3 +8,10 @@ export interface DashboardStats {
   todayActive: number;
   coachCountByStore: { name: string; value: number }[];
 }
+
+export interface QuickAction {
+  icon: React.ReactNode;
+  title: string;
+  value: string;
+  path: string;
+}
