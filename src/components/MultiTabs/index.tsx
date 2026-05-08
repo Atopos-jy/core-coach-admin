@@ -2,6 +2,7 @@ import {
   CloseOutlined,
   CloseSquareOutlined,
   ColumnWidthOutlined,
+  DownOutlined,
 } from '@ant-design/icons';
 import { history, useLocation, useModel, useSelectedRoutes } from '@umijs/max';
 import { Dropdown, MenuProps, Tabs } from 'antd';
@@ -46,19 +47,19 @@ const MultiTabs: React.FC = () => {
     history.push(key);
   };
 
-  const getMenuItems = (key: string): MenuProps['items'] => [
+  const menuItems: MenuProps['items'] = [
     {
       key: 'close',
       label: '关闭当前',
-      disabled: key === '/dashboard',
+      disabled: activeKey === '/dashboard',
       icon: <CloseOutlined />,
-      onClick: () => removeTab(key),
+      onClick: () => removeTab(activeKey),
     },
     {
       key: 'closeOthers',
       label: '关闭其他',
       icon: <ColumnWidthOutlined />,
-      onClick: () => closeOthers(key),
+      onClick: () => closeOthers(activeKey),
     },
     {
       key: 'closeAll',
@@ -67,6 +68,25 @@ const MultiTabs: React.FC = () => {
       onClick: () => closeAll(),
     },
   ];
+
+  // 右侧下拉按钮，放在 tabBarExtraContent
+  const tabBarExtra = (
+    <Dropdown menu={{ items: menuItems }} trigger={['click']}>
+      <div
+        style={{
+          padding: '0 8px',
+          height: 32,
+          display: 'flex',
+          alignItems: 'center',
+          cursor: 'pointer',
+          borderLeft: '1px solid #f0f0f0',
+          color: '#595959',
+        }}
+      >
+        <DownOutlined style={{ fontSize: 12 }} />
+      </div>
+    </Dropdown>
+  );
 
   return (
     <div
@@ -82,7 +102,7 @@ const MultiTabs: React.FC = () => {
           margin-bottom: 0 !important;
         }
         .multi-tabs .ant-tabs-tab {
-          padding: 4px 16px !important;
+          padding: 4px 12px !important;
           height: 32px !important;
           background: #fff !important;
           border: 1px solid #d9d9d9 !important;
@@ -112,17 +132,10 @@ const MultiTabs: React.FC = () => {
         activeKey={activeKey}
         onChange={onChange}
         onEdit={onEdit}
+        tabBarExtraContent={{ right: tabBarExtra }}
         items={tabs.map((tab) => ({
           key: tab.key,
-          label: (
-            <Dropdown
-              overlayStyle={{ minWidth: 120 }}
-              menu={{ items: getMenuItems(tab.key) }}
-              trigger={['contextMenu']}
-            >
-              <span>{tab.label}</span>
-            </Dropdown>
-          ),
+          label: <span>{tab.label}</span>,
           closable: tab.closable,
         }))}
         tabBarStyle={{ marginBottom: 0, height: 40 }}

@@ -2,7 +2,6 @@ import {
   BellOutlined,
   FullscreenExitOutlined,
   FullscreenOutlined,
-  GithubOutlined,
   QuestionCircleOutlined,
 } from '@ant-design/icons';
 import { Tooltip } from 'antd';
@@ -25,12 +24,6 @@ const HeaderActions: React.FC = () => {
 
   return (
     <>
-      <Tooltip key="github" title="GitHub">
-        <GithubOutlined
-          style={{ fontSize: 18, cursor: 'pointer', padding: '0 12px' }}
-          onClick={() => window.open('https://github.com/Atopos')}
-        />
-      </Tooltip>
       <Tooltip key="help" title="帮助文档">
         <QuestionCircleOutlined
           style={{ fontSize: 18, cursor: 'pointer', padding: '0 12px' }}
