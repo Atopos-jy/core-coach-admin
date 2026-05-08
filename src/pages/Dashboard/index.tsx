@@ -1,4 +1,7 @@
-import type { DashboardStats, QuickAction } from '@/types';
+import { getDashboardStats, getDashboardTimeline } from '@/services/dashboard'; // 引入服务
+import type { DashboardStats, QuickAction, TimelineItem } from '@/types';
+import { useRequest } from '@umijs/max'; // 引入 useRequest
+
 import {
   CrownOutlined,
   DownloadOutlined,
@@ -13,13 +16,30 @@ import { ProCard } from '@ant-design/pro-components';
 import { useNavigate } from '@umijs/max';
 import { Breadcrumb, Col, Row, Statistic, Timeline } from 'antd';
 import React, { useState } from 'react';
+import bgIcon1 from './components/icons/icon-1.svg';
+import bgIcon2 from './components/icons/icon-2.svg';
+import bgIcon3 from './components/icons/icon-3.svg';
+import bgIcon4 from './components/icons/icon-4.svg';
 const Dashboard: React.FC = () => {
-  const [stats] = useState<DashboardStats>({
-    totalCoaches: 1,
-    levelDistribution: [{ name: '普通会员', value: 1 }],
-    todayActive: 2,
+  // ✅ 使用 useRequest 获取数据
+  // loading: 请求状态
+  // data: 返回的数据 (即 DashboardStats)
+  const { data: stats, loading } = useRequest(getDashboardStats);
+
+  // ✅ 容错处理：如果数据还没回来，使用默认空值，防止页面报错
+  const safeStats: DashboardStats = (stats || {
+    totalCoaches: 0,
+    levelDistribution: [],
+    todayActive: 0,
     coachCountByStore: [],
-  });
+  }) as DashboardStats;
+
+  // src/pages/Dashboard/index.tsx
+
+  const { data: timelineData, loading: timelineLoading } =
+    useRequest<TimelineItem[]>(getDashboardTimeline);
+  const safeTimeline: TimelineItem[] = (timelineData as TimelineItem[]) ?? [];
+
   const [quick] = useState<QuickAction[]>([
     {
       icon: <UserOutlined style={{ fontSize: '40px', color: '#faad14' }} />,
@@ -67,6 +87,12 @@ const Dashboard: React.FC = () => {
       navigate(path);
     }
   };
+
+  // 可选：加载状态展示
+  if (loading) {
+    return <div style={{ padding: 20 }}>数据加载中...</div>;
+  }
+
   return (
     <div>
       {/* 使用 className 替代 style */}
@@ -74,7 +100,6 @@ const Dashboard: React.FC = () => {
         <Breadcrumb items={[{ title: 'Home' }, { title: '数据看板' }]} />
       </div>
 
-      {/* 使用 className 替代 style */}
       <div>
         <span>欢迎回来,admin</span>
         <br />
@@ -83,40 +108,80 @@ const Dashboard: React.FC = () => {
 
       <Row gutter={[16, 16]}>
         <Col span={6}>
-          <ProCard>
+          <ProCard
+            style={{
+              position: 'relative',
+              // 使用 base64 SVG 作为背景图标，放在右下角
+              backgroundImage: `url(${bgIcon1})`,
+              backgroundRepeat: 'no-repeat',
+              borderRadius: '8px',
+              backgroundPosition: 'right -20px bottom -20px', // 向右下各偏移一点，确保完整显示
+              backgroundSize: '50px 80px', // 稍微放大一点，根据实际效果调整
+            }}
+          >
             <Statistic
               title="教练总数"
-              value={stats.totalCoaches}
+              value={safeStats.totalCoaches}
               prefix={<UserOutlined />}
               valueStyle={{ color: '#1677ff' }}
             />
           </ProCard>
         </Col>
         <Col span={6}>
-          <ProCard>
+          <ProCard
+            style={{
+              position: 'relative',
+              // 使用 base64 SVG 作为背景图标，放在右下角
+              backgroundImage: `url(${bgIcon2})`,
+              backgroundRepeat: 'no-repeat',
+              borderRadius: '8px',
+              backgroundPosition: 'right -20px bottom -20px', // 向右下各偏移一点，确保完整显示
+              backgroundSize: '50px 80px', // 稍微放大一点，根据实际效果调整
+            }}
+          >
             <Statistic
               title="今日活跃教练"
-              value={stats.todayActive}
+              value={safeStats.todayActive}
               prefix={<ThunderboltOutlined />}
               valueStyle={{ color: '#52c41a' }}
             />
           </ProCard>
         </Col>
         <Col span={6}>
-          <ProCard>
+          <ProCard
+            style={{
+              position: 'relative',
+              // 使用 base64 SVG 作为背景图标，放在右下角
+              backgroundImage: `url(${bgIcon3})`,
+              backgroundRepeat: 'no-repeat',
+              borderRadius: '8px',
+              backgroundPosition: 'right -20px bottom -20px', // 向右下各偏移一点，确保完整显示
+              backgroundSize: '50px 80px', // 稍微放大一点，根据实际效果调整
+            }}
+          >
             <Statistic
               title="会员等级数"
-              value={stats.levelDistribution.length}
+              value={safeStats.levelDistribution.length}
               prefix={<CrownOutlined />}
-              valueStyle={{ color: '#faad14' }}
+              valueStyle={{ color: '#e04951' }}
             />
           </ProCard>
         </Col>
         <Col span={6}>
-          <ProCard>
+          <ProCard
+            style={{
+              position: 'relative',
+              // 使用 base64 SVG 作为背景图标，放在右下角
+              backgroundImage: `url(${bgIcon4})`,
+              backgroundRepeat: 'no-repeat',
+              borderRadius: '8px',
+              backgroundPosition: 'right -20px bottom -20px',
+              backgroundSize: '50px 80px', // 稍微放大一点，根据实际效果调整
+            }}
+          >
             <Statistic
               title="新增用户"
-              value={stats.levelDistribution.length}
+              value={safeStats.levelDistribution.length}
               prefix={<UserAddOutlined />}
               valueStyle={{ color: '#faad14' }}
             />
@@ -128,6 +193,7 @@ const Dashboard: React.FC = () => {
       <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
         <Col span={12}>
           <ProCard>
+            <h3>快捷入口</h3>
             <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
               {quick.map((item, index) => (
                 <Col span={12} key={index}>
@@ -155,15 +221,21 @@ const Dashboard: React.FC = () => {
 
         <Col span={12}>
           <ProCard>
-            <Timeline>
-              <Timeline.Item>Create a services site 2015-09-01</Timeline.Item>
-              <Timeline.Item>
-                Solve initial network problems 2015-09-01
-              </Timeline.Item>
-              <Timeline.Item>Technical testing 2015-09-01</Timeline.Item>
-              <Timeline.Item>
-                Network problems being solved 2015-09-01
-              </Timeline.Item>
+            <Timeline style={{ color: '#4e4e4e' }}>
+              {timelineLoading ? (
+                <Timeline.Item>
+                  <span>加载中...</span>
+                </Timeline.Item>
+              ) : (
+                safeTimeline.map((item, index) => (
+                  <Timeline.Item key={index}>
+                    <span>{item.event}</span>
+                    <span style={{ marginLeft: '16px', color: '#999' }}>
+                      {item.time}
+                    </span>
+                  </Timeline.Item>
+                ))
+              )}
             </Timeline>
           </ProCard>
         </Col>

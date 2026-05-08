@@ -12,13 +12,14 @@ export {
   deleteAdmin,
   getAdminList,
   getCaptcha,
-  getDashboardStats,
   getSystemConfig,
   login,
   resetAdminPassword,
   updateAdmin,
   updateSystemConfig,
 } from './auth';
+
+export { getDashboardStats, getDashboardTimeline } from './dashboard';
 
 // 用户相关 API
 export {
