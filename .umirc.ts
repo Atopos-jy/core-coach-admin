@@ -11,7 +11,21 @@ export default defineConfig({
     'process.env.APP_TITLE': process.env.APP_TITLE || 'React Admin',
     'process.env.MOCK': process.env.MOCK || 'false',
   },
-  antd: {},
+  antd: {
+    theme: {
+      components: {
+        Menu: {
+          // 消除菜单项的圆角、外边距和容器内边距，让 hover/选中背景铺满整行
+          itemBorderRadius: 0,
+          subMenuItemBorderRadius: 0,
+          itemMarginInline: 0,
+          itemMarginBlock: 0,
+          itemPaddingInline: 16,
+          padding: 0,
+        },
+      },
+    },
+  },
   access: {
     StrictMode: false,
   },
@@ -105,6 +119,12 @@ export default defineConfig({
       component: './Game',
     },
     {
+      path: '/music',
+      name: '音乐管理',
+      icon: 'AudioOutlined',
+      component: './Music',
+    },
+    {
       path: '/log',
       name: '操作日志',
       icon: 'FileTextOutlined',
@@ -122,19 +142,14 @@ export default defineConfig({
       icon: 'SettingOutlined',
       routes: [
         {
-          path: '/settings/admin',
-          name: '管理员管理',
-          component: './Settings/Admin',
+          path: '/settings/menu',
+          name: '菜单管理',
+          component: './Settings/Menu',
         },
         {
-          path: '/settings/config',
-          name: '通用配置',
-          component: './Settings/Config',
-        },
-        {
-          path: '/settings/security',
-          name: '安全设置',
-          component: './Settings/Security',
+          path: '/settings/role',
+          name: '角色管理',
+          component: './Settings/Role',
         },
       ],
     },

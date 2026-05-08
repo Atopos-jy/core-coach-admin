@@ -8,4 +8,7 @@ export * from './dashboard';
 export * from './level';
 export * from './log';
 export * from './login';
+export * from './menu';
+export * from './music';
+export * from './role';
 export * from './user';
