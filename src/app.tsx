@@ -1,10 +1,40 @@
+import themeLogo from '@/assets/images/theme.png';
 import HeaderActions from '@/components/HeaderActions';
-import Logo from '@/components/Logo';
 import MultiTabs from '@/components/MultiTabs';
 import { getCurrentUser, handleLogout, isLoggedIn } from '@/utils/auth';
 import type { RunTimeLayoutConfig } from '@umijs/max';
 import { history } from '@umijs/max';
-import { Breadcrumb, Dropdown } from 'antd';
+import { Breadcrumb, ConfigProvider, Dropdown } from 'antd';
+import React, { useEffect, useState } from 'react';
+
+// 读取 CSS 变量值
+const getCssVar = (name: string) =>
+  getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+// 用 rootContainer 在最外层包裹 ConfigProvider，让 antd 组件读取 CSS 变量主题色
+const RootContainer: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
+  // 初始值直接从 CSS 变量读，不写死
+  const [primaryColor, setPrimaryColor] = useState(
+    () => getCssVar('--primary-color') || '#ff7a00',
+  );
+
+  useEffect(() => {
+    const color = getCssVar('--primary-color');
+    if (color) setPrimaryColor(color);
+  }, []);
+
+  return (
+    <ConfigProvider theme={{ token: { colorPrimary: primaryColor } }}>
+      {children}
+    </ConfigProvider>
+  );
+};
+
+export function rootContainer(container: React.ReactNode) {
+  return <RootContainer>{container}</RootContainer>;
+}
 
 export async function getInitialState(): Promise<{
   currentUser?: any;
@@ -46,7 +76,9 @@ export const layout: RunTimeLayoutConfig = ({ initialState }) => {
     layout: 'mix',
     fixedHeader: true,
     fixSiderbar: true,
-    logo: <Logo />,
+    logo: (
+      <img src={themeLogo} alt="logo" style={{ height: 64, width: 'auto' }} />
+    ),
     title: '',
     headerContentRender: () => (
       <div style={{ display: 'flex', alignItems: 'center', height: '100%' }}>
@@ -116,7 +148,7 @@ export const layout: RunTimeLayoutConfig = ({ initialState }) => {
         colorHeaderTitle: '#000000',
         colorTextMenu: '#595959',
         colorTextMenuSelected: '#1890ff',
-        heightLayoutHeader: 50,
+        heightLayoutHeader: 64,
       },
       sider: {
         colorMenuBackground: '#141414',
