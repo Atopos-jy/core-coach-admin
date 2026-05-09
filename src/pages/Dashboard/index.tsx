@@ -1,99 +1,55 @@
 import { getDashboardStats, getDashboardTimeline } from '@/services/dashboard';
-import type {
-  DashboardStats,
-  QuickAction,
-  TimelineItem,
-} from '@/types/dashboard';
+import type { DashboardStats, TimelineItem } from '@/types/dashboard';
 import {
   CrownOutlined,
-  DownloadOutlined,
-  FolderOpenOutlined,
-  SettingOutlined,
   ThunderboltOutlined,
-  UploadOutlined,
   UserAddOutlined,
   UserOutlined,
 } from '@ant-design/icons';
 import { ProCard } from '@ant-design/pro-components';
-import { useNavigate, useRequest } from '@umijs/max';
-import { Breadcrumb, Col, Row, Statistic, Timeline } from 'antd';
-import React, { useState } from 'react';
-import bgIcon1 from './components/icons/icon-1.svg';
-import bgIcon2 from './components/icons/icon-2.svg';
-import bgIcon3 from './components/icons/icon-3.svg';
-import bgIcon4 from './components/icons/icon-4.svg';
+import { useNavigate } from '@umijs/max';
+import { Breadcrumb, Button, Col, Row, Statistic, Timeline } from 'antd';
+import React, { useEffect, useState } from 'react';
+import Quick from './components/Quick';
+import bgIcon1 from './icons/icon-1.svg';
+import bgIcon2 from './icons/icon-2.svg';
+import bgIcon3 from './icons/icon-3.svg';
+import bgIcon4 from './icons/icon-4.svg';
 const Dashboard: React.FC = () => {
-  // ✅ 使用 useRequest 获取数据
-  const { data: stats, loading } = useRequest(getDashboardStats);
-  // ✅ 容错处理：如果数据还没回来，使用默认空值，防止页面报错
-  const safeStats: DashboardStats = (stats || {
+  const [safeStats, setSafeStats] = useState<DashboardStats>({
     totalCoaches: 0,
     levelDistribution: [],
     todayActive: 0,
     coachCountByStore: [],
-  }) as DashboardStats;
-
-  // ✅ 获取数据
-  const { data: timeline } = useRequest(getDashboardTimeline);
-  // 容错处理：如果数据还没回来或为空，使用空数组
-  const safeTimeline: TimelineItem[] = (timeline || []) as TimelineItem[];
-
-  // 调试：输出时间线数据
-  console.log('【时间线数据】', safeTimeline);
-
-  // src/pages/Dashboard/index.tsx
-  const [quick] = useState<QuickAction[]>([
-    {
-      icon: <UserOutlined style={{ fontSize: '40px', color: '#faad14' }} />,
-      title: '新增教练',
-      value: '添加新的教练账号',
-      path: '/user',
-    },
-    {
-      icon: <UserAddOutlined style={{ fontSize: '40px', color: '#faad14' }} />,
-      title: '会员总数',
-      value: '添加新的会员信息',
-      path: '/tag',
-    },
-    {
-      icon: <UploadOutlined style={{ fontSize: '40px', color: '#faad14' }} />,
-      title: '升级会员',
-      value: '提升会员等级',
-      path: '/game',
-    },
-    {
-      icon: (
-        <FolderOpenOutlined style={{ fontSize: '40px', color: '#faad14' }} />
-      ),
-      title: '动作管理',
-      value: '管理动作库',
-      path: '/action',
-    },
-    {
-      icon: <DownloadOutlined style={{ fontSize: '40px', color: '#faad14' }} />,
-      title: '数据导入',
-      value: '导出各类运营数据',
-      path: '/lesson',
-    },
-    {
-      icon: <SettingOutlined style={{ fontSize: '40px', color: '#faad14' }} />,
-      title: '系统设置',
-      value: '系统设置',
-      path: '/settings',
-    },
-  ]);
-  const navigate = useNavigate();
-  // 4. 定义点击处理函数
-  const handleCardClick = (path?: string) => {
-    if (path) {
-      navigate(path);
+  });
+  const fetchDashboardStats = async () => {
+    try {
+      const res = await getDashboardStats();
+      setSafeStats(res);
+    } catch (error) {
+      console.log('获取数据失败', error);
     }
   };
+  useEffect(() => {
+    fetchDashboardStats();
+  }, []);
+  console.log('111', safeStats);
 
-  // 可选：加载状态展示
-  if (loading) {
-    return <div style={{ padding: 20 }}>数据加载中...</div>;
-  }
+  // ✅ 获取数据
+  const [safeTimeline, setSafeTimeline] = useState<TimelineItem[]>([]);
+  const fetchDashboardTimeline = async () => {
+    try {
+      const res = await getDashboardTimeline();
+      setSafeTimeline(res);
+    } catch (error) {
+      console.log('获取数据失败', error);
+    }
+  };
+  useEffect(() => {
+    fetchDashboardTimeline();
+  }, []);
+  const navigate = useNavigate();
+
   return (
     <div>
       {/* 使用 className 替代 style */}
@@ -208,41 +164,30 @@ const Dashboard: React.FC = () => {
       {/* 第二行：左侧小卡片 + 右侧时间线 */}
       <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
         <Col span={12}>
-          <ProCard>
-            <h3>快捷入口</h3>
-            <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
-              {quick.map((item, index) => (
-                <Col span={12} key={index}>
-                  <ProCard
-                    style={{
-                      height: '90px',
-                      border: '1px solid #dfb910',
-                      cursor: 'pointer',
-                    }}
-                    hoverable // 可选：增加悬停效果
-                    onClick={() => handleCardClick(item.path)}
-                  >
-                    <Statistic
-                      title={item.title}
-                      value={item.value}
-                      prefix={item.icon}
-                      styles={{
-                        content: {
-                          color: '#eedfc0',
-                          fontSize: '10px',
-                        },
-                      }}
-                    />
-                  </ProCard>
-                </Col>
-              ))}
-            </Row>
-          </ProCard>
+          <Quick />
         </Col>
         <Col span={12}>
-          <ProCard title="最新动态">
-            {' '}
-            {/* 建议添加标题 */}
+          <ProCard
+            title={
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  width: '100%',
+                }}
+              >
+                <span>最新动态</span>
+                <Button
+                  type="link"
+                  size="small"
+                  onClick={() => navigate('/audit')}
+                >
+                  查看更多 →
+                </Button>
+              </div>
+            }
+          >
             <Timeline
               items={safeTimeline.map((item) => ({
                 // 自定义内容
@@ -261,7 +206,7 @@ const Dashboard: React.FC = () => {
                   </div>
                 ),
                 // 可以根据需要设置其他属性，比如 color
-                color: 'blue',
+                color: 'red',
               }))}
             />
           </ProCard>
