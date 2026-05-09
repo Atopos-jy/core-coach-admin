@@ -6,7 +6,6 @@ export interface DashboardStats {
   todayActive: number;
   coachCountByStore: { name: string; value: number }[];
 }
-
 export interface QuickAction {
   icon: React.ReactNode;
   title: string;
@@ -25,3 +24,5 @@ export interface ApiResponse<T> {
 }
 // 3. 为了方便使用，可以导出一个组合类型
 export type DashboardStatsResponse = ApiResponse<DashboardStats>;
+export type DashboardTimelineResponse = ApiResponse<TimelineItem[]>;
+export type DashboardQuickActionsResponse = ApiResponse<QuickAction[]>;

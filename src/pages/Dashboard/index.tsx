@@ -1,7 +1,9 @@
-import { getDashboardStats, getDashboardTimeline } from '@/services/dashboard'; // 引入服务
-import type { DashboardStats, QuickAction, TimelineItem } from '@/types';
-import { useRequest } from '@umijs/max'; // 引入 useRequest
-
+import { getDashboardStats, getDashboardTimeline } from '@/services/dashboard';
+import type {
+  DashboardStats,
+  QuickAction,
+  TimelineItem,
+} from '@/types/dashboard';
 import {
   CrownOutlined,
   DownloadOutlined,
@@ -13,7 +15,7 @@ import {
   UserOutlined,
 } from '@ant-design/icons';
 import { ProCard } from '@ant-design/pro-components';
-import { useNavigate } from '@umijs/max';
+import { useNavigate, useRequest } from '@umijs/max';
 import { Breadcrumb, Col, Row, Statistic, Timeline } from 'antd';
 import React, { useState } from 'react';
 import bgIcon1 from './components/icons/icon-1.svg';
@@ -22,10 +24,7 @@ import bgIcon3 from './components/icons/icon-3.svg';
 import bgIcon4 from './components/icons/icon-4.svg';
 const Dashboard: React.FC = () => {
   // ✅ 使用 useRequest 获取数据
-  // loading: 请求状态
-  // data: 返回的数据 (即 DashboardStats)
   const { data: stats, loading } = useRequest(getDashboardStats);
-
   // ✅ 容错处理：如果数据还没回来，使用默认空值，防止页面报错
   const safeStats: DashboardStats = (stats || {
     totalCoaches: 0,
@@ -34,12 +33,15 @@ const Dashboard: React.FC = () => {
     coachCountByStore: [],
   }) as DashboardStats;
 
+  // ✅ 获取数据
+  const { data: timeline } = useRequest(getDashboardTimeline);
+  // 容错处理：如果数据还没回来或为空，使用空数组
+  const safeTimeline: TimelineItem[] = (timeline || []) as TimelineItem[];
+
+  // 调试：输出时间线数据
+  console.log('【时间线数据】', safeTimeline);
+
   // src/pages/Dashboard/index.tsx
-
-  const { data: timelineData, loading: timelineLoading } =
-    useRequest<TimelineItem[]>(getDashboardTimeline);
-  const safeTimeline: TimelineItem[] = (timelineData as TimelineItem[]) ?? [];
-
   const [quick] = useState<QuickAction[]>([
     {
       icon: <UserOutlined style={{ fontSize: '40px', color: '#faad14' }} />,
@@ -92,7 +94,6 @@ const Dashboard: React.FC = () => {
   if (loading) {
     return <div style={{ padding: 20 }}>数据加载中...</div>;
   }
-
   return (
     <div>
       {/* 使用 className 替代 style */}
@@ -123,7 +124,11 @@ const Dashboard: React.FC = () => {
               title="教练总数"
               value={safeStats.totalCoaches}
               prefix={<UserOutlined />}
-              valueStyle={{ color: '#1677ff' }}
+              styles={{
+                content: {
+                  color: '#a7d7f1',
+                },
+              }}
             />
           </ProCard>
         </Col>
@@ -143,7 +148,11 @@ const Dashboard: React.FC = () => {
               title="今日活跃教练"
               value={safeStats.todayActive}
               prefix={<ThunderboltOutlined />}
-              valueStyle={{ color: '#52c41a' }}
+              styles={{
+                content: {
+                  color: '#93e499',
+                },
+              }}
             />
           </ProCard>
         </Col>
@@ -163,7 +172,11 @@ const Dashboard: React.FC = () => {
               title="会员等级数"
               value={safeStats.levelDistribution.length}
               prefix={<CrownOutlined />}
-              valueStyle={{ color: '#e04951' }}
+              styles={{
+                content: {
+                  color: '#d79992',
+                },
+              }}
             />
           </ProCard>
         </Col>
@@ -183,12 +196,15 @@ const Dashboard: React.FC = () => {
               title="新增用户"
               value={safeStats.levelDistribution.length}
               prefix={<UserAddOutlined />}
-              valueStyle={{ color: '#faad14' }}
+              styles={{
+                content: {
+                  color: '#eedfc0',
+                },
+              }}
             />
           </ProCard>
         </Col>
       </Row>
-
       {/* 第二行：左侧小卡片 + 右侧时间线 */}
       <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
         <Col span={12}>
@@ -210,7 +226,12 @@ const Dashboard: React.FC = () => {
                       title={item.title}
                       value={item.value}
                       prefix={item.icon}
-                      valueStyle={{ color: '#888888', fontSize: '10px' }}
+                      styles={{
+                        content: {
+                          color: '#eedfc0',
+                          fontSize: '10px',
+                        },
+                      }}
                     />
                   </ProCard>
                 </Col>
@@ -218,25 +239,31 @@ const Dashboard: React.FC = () => {
             </Row>
           </ProCard>
         </Col>
-
         <Col span={12}>
-          <ProCard>
-            <Timeline style={{ color: '#4e4e4e' }}>
-              {timelineLoading ? (
-                <Timeline.Item>
-                  <span>加载中...</span>
-                </Timeline.Item>
-              ) : (
-                safeTimeline.map((item, index) => (
-                  <Timeline.Item key={index}>
+          <ProCard title="最新动态">
+            {' '}
+            {/* 建议添加标题 */}
+            <Timeline
+              items={safeTimeline.map((item) => ({
+                // 自定义内容
+                children: (
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      width: '100%',
+                    }}
+                  >
                     <span>{item.event}</span>
-                    <span style={{ marginLeft: '16px', color: '#999' }}>
+                    <span style={{ color: '#888888', fontSize: '12px' }}>
                       {item.time}
                     </span>
-                  </Timeline.Item>
-                ))
-              )}
-            </Timeline>
+                  </div>
+                ),
+                // 可以根据需要设置其他属性，比如 color
+                color: 'blue',
+              }))}
+            />
           </ProCard>
         </Col>
       </Row>
