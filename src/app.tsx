@@ -76,17 +76,10 @@ export const layout: RuntimeConfig['layout'] = () => {
     logo: <Logo />,
     title: '',
 
-    // 隐藏原生头部
-    headerRender: false,
-
     childrenRender: (children: React.ReactNode) => (
       <>
         <HeaderActions />
-        <div
-          style={{ background: '#f5f5f5', minHeight: 'calc(100vh - 128px)' }}
-        >
-          {children}
-        </div>
+        <div className="bg-gray-100 min-h-[calc(100vh-128px)]">{children}</div>
       </>
     ),
 
@@ -100,14 +93,7 @@ export const layout: RuntimeConfig['layout'] = () => {
         colorTextMenuItemHover: '#ffffff',
         colorBgMenuItemHover: 'rgba(255, 122, 0, 0.1)',
         colorMenuItemDivider: 'rgba(255, 255, 255, 0.05)',
-
-        iconSize: 20,
-        collapsedIconSize: 22,
-
         menuItemHeight: 48,
-        textMenuItemHeight: 48,
-        fontSize: 16,
-        collapsedFontSize: 0,
       },
     },
   };

@@ -106,18 +106,8 @@ const HeaderActions: React.FC = () => {
 
   const tabBarExtra = (
     <Dropdown menu={{ items: tabMenuItems }} trigger={['click']}>
-      <div
-        style={{
-          padding: '0 8px',
-          height: 32,
-          display: 'flex',
-          alignItems: 'center',
-          cursor: 'pointer',
-          borderLeft: '1px solid #f0f0f0',
-          color: '#595959',
-        }}
-      >
-        <DownOutlined style={{ fontSize: 12 }} />
+      <div className="flex items-center h-8 px-2 cursor-pointer border-l border-gray-200 text-gray-500">
+        <DownOutlined className="text-xs" />
       </div>
     </Dropdown>
   );
@@ -125,57 +115,35 @@ const HeaderActions: React.FC = () => {
   return (
     <>
       {/* 顶部栏：面包屑 + 操作按钮 + 用户信息 */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          height: 64,
-          background: '#fff',
-          borderBottom: '1px solid #f0f0f0',
-          boxShadow: '0 1px 4px rgba(0,0,0,0.06)',
-          position: 'sticky',
-          top: 0,
-          zIndex: 100,
-          padding: '0 24px',
-        }}
-      >
+      <div className="sticky top-0 z-100 flex items-center justify-between h-16 px-6 bg-white border-b border-gray-200 shadow-sm">
         {/* 左侧：面包屑 */}
         <Breadcrumb items={breadcrumbItems} />
 
         {/* 右侧：操作区 + 头像 */}
-        <div style={{ display: 'flex', alignItems: 'center' }}>
+        <div className="flex items-center">
           {/* 帮助文档 */}
           <Tooltip title="帮助文档">
-            <QuestionCircleOutlined
-              style={{ fontSize: 18, cursor: 'pointer', padding: '0 12px' }}
-            />
+            <QuestionCircleOutlined className="text-lg cursor-pointer px-3 hover:text-blue-500 transition-colors" />
           </Tooltip>
 
           {/* 全屏切换 */}
           <Tooltip title={fullscreen ? '退出全屏' : '全屏'}>
             <div
               onClick={toggleFullscreen}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                height: '100%',
-                cursor: 'pointer',
-                padding: '0 12px',
-              }}
+              className="flex items-center h-full cursor-pointer px-3 hover:text-blue-500 transition-colors"
             >
               {fullscreen ? (
-                <FullscreenExitOutlined style={{ fontSize: 18 }} />
+                <FullscreenExitOutlined className="text-lg" />
               ) : (
-                <FullscreenOutlined style={{ fontSize: 18 }} />
+                <FullscreenOutlined className="text-lg" />
               )}
             </div>
           </Tooltip>
 
           {/* 通知 */}
           <Tooltip title="通知">
-            <div style={{ padding: '0 12px', cursor: 'pointer' }}>
-              <BellOutlined style={{ fontSize: 18 }} />
+            <div className="px-3 cursor-pointer hover:text-blue-500 transition-colors">
+              <BellOutlined className="text-lg" />
             </div>
           </Tooltip>
 
@@ -193,19 +161,11 @@ const HeaderActions: React.FC = () => {
               ],
             }}
           >
-            <div
-              style={{
-                cursor: 'pointer',
-                padding: '0 12px',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-              }}
-            >
+            <div className="flex items-center gap-2 px-3 cursor-pointer hover:bg-gray-50 rounded transition-colors">
               <Avatar src={currentUser?.avatar} size="small">
                 {currentUser?.username?.[0]?.toUpperCase() || 'U'}
               </Avatar>
-              <span style={{ color: '#595959', fontSize: 14 }}>
+              <span className="text-sm text-gray-600">
                 {currentUser?.username || currentUser?.nickname}
               </span>
             </div>
@@ -214,14 +174,7 @@ const HeaderActions: React.FC = () => {
       </div>
 
       {/* 多标签页 */}
-      <div
-        className="multi-tabs"
-        style={{
-          background: '#fff',
-          padding: '2px 16px 0',
-          borderBottom: '1px solid #f0f0f0',
-        }}
-      >
+      <div className="multi-tabs bg-white px-4 border-b border-gray-200">
         <style>{`
           .multi-tabs .ant-tabs-nav {
             margin-bottom: 0 !important;

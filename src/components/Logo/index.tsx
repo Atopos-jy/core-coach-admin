@@ -24,25 +24,29 @@ export default function Logo() {
 
   return (
     <div
-      style={{
-        width: '100%',
-        height: 48,
-        overflow: 'hidden',
-      }}
+      className={`
+        flex items-center h-12 overflow-hidden transition-all duration-200
+        ${collapsed ? 'justify-center px-0' : 'justify-start px-4 gap-3'}
+      `}
     >
+      {/* Logo 图标 */}
       <img
         src={themeLogo}
         alt="logo"
-        style={{
-          height: collapsed ? 32 : 40,
-          width: collapsed ? 32 : 'auto',
-          maxWidth: collapsed ? 32 : '100%',
-          objectFit: 'cover',
-          objectPosition: 'left center',
-          display: 'block',
-          transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
-        }}
+        className="w-8 h-8 flex-shrink-0 object-contain"
       />
+
+      {/* Logo 文字 */}
+      {!collapsed && (
+        <div className="flex flex-col justify-center leading-tight overflow-hidden">
+          <div className="text-xl font-bold text-white italic tracking-wide whitespace-nowrap">
+            核心力量
+          </div>
+          <div className="text-[11px] text-white/70 tracking-wider whitespace-nowrap">
+            少儿跑酷 | CORE STRENGTH
+          </div>
+        </div>
+      )}
     </div>
   );
 }
