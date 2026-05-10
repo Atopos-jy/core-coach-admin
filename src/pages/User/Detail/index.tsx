@@ -25,7 +25,7 @@ const CoachDetail: React.FC = () => {
       setCoachInfo(res);
       form.setFieldsValue(res);
     } catch (error) {
-      console.error('获取教练详情失败');
+      console.error('获取教练详情失败', error);
     } finally {
       setLoading(false);
     }
@@ -43,7 +43,7 @@ const CoachDetail: React.FC = () => {
       setEditMode(false);
       fetchCoachDetail();
     } catch (error) {
-      console.error('保存失败');
+      console.error('保存失败', error);
     }
   };
 
@@ -73,6 +73,7 @@ const CoachDetail: React.FC = () => {
 
   return (
     <PageContainer
+      breadcrumbRender={() => null}
       header={{
         title: '教练详情',
         onBack: () => navigate('/user/list'),
@@ -115,6 +116,7 @@ const CoachDetail: React.FC = () => {
                 coachInfo?.nickname
               )}
             </ProDescriptions.Item>
+
             <ProDescriptions.Item label="手机号">
               {editMode ? (
                 <Form.Item name="phone" noStyle>
@@ -124,15 +126,19 @@ const CoachDetail: React.FC = () => {
                 coachInfo?.phone
               )}
             </ProDescriptions.Item>
+
             <ProDescriptions.Item label="所属门店">
               {coachInfo?.storeName}
             </ProDescriptions.Item>
+
             <ProDescriptions.Item label="会员等级">
               <Tag color="blue">{coachInfo?.levelName}</Tag>
             </ProDescriptions.Item>
+
             <ProDescriptions.Item label="注册时间">
               {coachInfo?.registerTime}
             </ProDescriptions.Item>
+
             <ProDescriptions.Item label="最后登录">
               {coachInfo?.lastLoginTime}
             </ProDescriptions.Item>

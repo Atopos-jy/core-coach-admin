@@ -14,7 +14,7 @@ const SecuritySettings: React.FC = () => {
       const res = await getSystemConfig();
       form.setFieldsValue(res.security || {});
     } catch (error) {
-      console.error('获取配置失败');
+      console.error('获取配置失败', error);
     } finally {
       setLoading(false);
     }
@@ -30,24 +30,26 @@ const SecuritySettings: React.FC = () => {
       await updateSystemConfig({ security: values });
       message.success('安全设置保存成功');
     } catch (error) {
-      console.error('保存失败');
+      console.error('保存失败', error);
     }
   };
 
   return (
-    <PageContainer>
+    <PageContainer breadcrumbRender={() => null}>
       <ProCard title="安全设置" loading={loading}>
         <Form form={form} layout="vertical" style={{ maxWidth: 600 }}>
           <Form.Item
             name="enableCaptcha"
-            label="登录验证码"
+            label="登录验证"
             valuePropName="checked"
           >
             <Switch />
           </Form.Item>
+
           <Form.Item name="minPasswordLength" label="密码最小长度">
             <InputNumber min={6} max={20} style={{ width: '100%' }} />
           </Form.Item>
+
           <Form.Item
             name="requireUppercase"
             label="要求大写字母"
@@ -55,6 +57,7 @@ const SecuritySettings: React.FC = () => {
           >
             <Switch />
           </Form.Item>
+
           <Form.Item
             name="requireNumber"
             label="要求数字"
@@ -62,6 +65,7 @@ const SecuritySettings: React.FC = () => {
           >
             <Switch />
           </Form.Item>
+
           <Form.Item
             name="requireSpecialChar"
             label="要求特殊字符"
@@ -69,12 +73,15 @@ const SecuritySettings: React.FC = () => {
           >
             <Switch />
           </Form.Item>
+
           <Form.Item name="loginMaxAttempts" label="登录最大尝试次数">
             <InputNumber min={1} max={10} style={{ width: '100%' }} />
           </Form.Item>
+
           <Form.Item name="lockoutDuration" label="锁定时间（分钟）">
             <InputNumber min={1} max={60} style={{ width: '100%' }} />
           </Form.Item>
+
           <Form.Item>
             <Button
               type="primary"

@@ -17,7 +17,7 @@ const SystemConfig: React.FC = () => {
       const res = await getSystemConfig();
       form.setFieldsValue(res);
     } catch (error) {
-      console.error('获取配置失败');
+      console.error('获取配置失败', error);
     } finally {
       setLoading(false);
     }
@@ -28,7 +28,7 @@ const SystemConfig: React.FC = () => {
       const res = await getLevelList();
       setLevelList(res);
     } catch (error) {
-      console.error('获取等级列表失败');
+      console.error('获取等级列表失败', error);
     }
   };
 
@@ -43,12 +43,12 @@ const SystemConfig: React.FC = () => {
       await updateSystemConfig(values);
       message.success('配置保存成功，即时生效');
     } catch (error) {
-      console.error('保存失败');
+      console.error('保存失败', error);
     }
   };
 
   return (
-    <PageContainer>
+    <PageContainer breadcrumbRender={() => null}>
       <ProCard title="通用配置" loading={loading}>
         <Form form={form} layout="vertical" style={{ maxWidth: 600 }}>
           <Form.Item

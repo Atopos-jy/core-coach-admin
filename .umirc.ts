@@ -11,51 +11,17 @@ export default defineConfig({
     'process.env.APP_TITLE': process.env.APP_TITLE || 'React Admin',
     'process.env.MOCK': process.env.MOCK || 'false',
   },
-  antd: {
-    theme: {
-      components: {
-        Menu: {
-          // 消除菜单项的圆角、外边距和容器内边距，让 hover/选中背景铺满整行
-          itemBorderRadius: 0,
-          subMenuItemBorderRadius: 0,
-          itemMarginInline: 0,
-          itemMarginBlock: 0,
-          itemPaddingInline: 16,
-          padding: 0,
-        },
-      },
-    },
-  },
-  access: {
-    StrictMode: false,
-  },
+  antd: {},
+  access: {},
   model: {},
   initialState: {},
   request: {},
 
-  /**
-   * Tailwind CSS 全局样式
-   */
   cssLoaderModules: {
     exportLocalsConvention: 'camelCase',
   },
 
-  /**
-   * ✅ 核心：使用 Umi 自带 Layout
-   */
-  layout: {
-    layout: 'mix',
-    navTheme: 'dark',
-    siderWidth: 220,
-    contentWidth: 'Fluid',
-    fixedHeader: false,
-    fixSiderbar: true,
-    splitMenus: true,
-  },
-
-  /**
-   * ✅ 路由（菜单来源）
-   */
+  layout: {},
   routes: [
     {
       path: '/login',
