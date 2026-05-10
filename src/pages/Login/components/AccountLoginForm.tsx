@@ -46,7 +46,7 @@ const AccountLoginForm: React.FC<AccountLoginFormProps> = ({
             prefix: <SafetyOutlined />,
             placeholder: '验证码',
           }}
-          rules={[{ required: true, message: '请输入验证码！' }]}
+          rules={[{ required: true, message: '请输入验证码' }]}
         />
         <div
           onClick={onRefreshCaptcha}

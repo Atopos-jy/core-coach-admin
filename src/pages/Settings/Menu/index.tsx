@@ -231,7 +231,7 @@ const MenuList: React.FC = () => {
   ];
 
   return (
-    <PageContainer>
+    <PageContainer breadcrumbRender={() => null}>
       <ProTable<MenuInfo>
         headerTitle="菜单列表"
         actionRef={actionRef}

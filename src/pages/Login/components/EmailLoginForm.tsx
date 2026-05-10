@@ -32,7 +32,7 @@ const EmailLoginForm: React.FC<EmailLoginFormProps> = ({ onGetCaptcha }) => {
         }}
         placeholder={'请输入邮箱验证码'}
         name="captcha"
-        rules={[{ required: true, message: '请输入验证码！' }]}
+        rules={[{ required: true, message: '请输入验证码' }]}
         onGetCaptcha={async (email) => {
           if (!email) {
             message.error('请先输入邮箱');

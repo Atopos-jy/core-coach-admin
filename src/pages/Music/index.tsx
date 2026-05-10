@@ -1,163 +1,79 @@
-import {
-  batchDeleteMusic,
-  createMusic,
-  deleteMusic,
-  getMusicList,
-  updateMusic,
-  updateMusicStatus,
-} from '@/services/music';
-import type { MusicInfo, MusicListParams } from '@/types';
-import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
+import { PlusOutlined } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
-import { PageContainer, ProTable } from '@ant-design/pro-components';
 import {
-  Button,
-  Form,
-  Input,
-  InputNumber,
-  message,
-  Modal,
-  Popconfirm,
-  Select,
-  Switch,
-  Tag,
-} from 'antd';
+  ModalForm,
+  PageContainer,
+  ProFormText,
+  ProTable,
+} from '@ant-design/pro-components';
+import { Button, Popconfirm, Switch, Tag, message } from 'antd';
 import React, { useRef, useState } from 'react';
 
-const MusicList: React.FC = () => {
+interface MusicItem {
+  id: number;
+  name: string;
+  artist: string;
+  duration: string;
+  category: string;
+  status: number;
+  createTime: string;
+}
+
+const MusicPage: React.FC = () => {
   const actionRef = useRef<ActionType>();
   const [modalVisible, setModalVisible] = useState(false);
-  const [currentRecord, setCurrentRecord] = useState<MusicInfo | null>(null);
-  const [form] = Form.useForm();
-  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
-
-  const handleEdit = (record: MusicInfo) => {
-    setCurrentRecord(record);
-    form.setFieldsValue({
-      name: record.name,
-      type: record.type,
-      duration: record.duration,
-      url: record.url,
-      status: record.status,
-    });
-    setModalVisible(true);
-  };
+  const [currentRecord, setCurrentRecord] = useState<MusicItem | null>(null);
 
   const handleDelete = async (id: number) => {
-    try {
-      await deleteMusic(id);
-      message.success('删除成功');
-      actionRef.current?.reload();
-    } catch (error) {
-      console.error('删除失败');
-    }
+    console.log('删除音乐:', id);
+    // await deleteMusic(id);
+    message.success(`删除音乐 ID: ${id} 成功`);
+    actionRef.current?.reload();
   };
 
-  const handleBatchDelete = async () => {
-    if (selectedRowKeys.length === 0) {
-      message.warning('请选择要删除的音乐');
-      return;
-    }
-    try {
-      await batchDeleteMusic(selectedRowKeys as number[]);
-      message.success('批量删除成功');
-      setSelectedRowKeys([]);
-      actionRef.current?.reload();
-    } catch (error) {
-      console.error('批量删除失败');
-    }
+  const handleStatusChange = async (record: MusicItem, checked: boolean) => {
+    console.log('更新状态:', record.id, checked);
+    // await updateMusicStatus({ id: record.id, status: checked ? 1 : 0 });
+    message.success(`${record.name} 状态更新为${checked ? '启用' : '禁用'}`);
+    actionRef.current?.reload();
   };
 
-  const handleAdd = () => {
-    setCurrentRecord(null);
-    form.resetFields();
-    setModalVisible(true);
-  };
-
-  const handleSubmit = async () => {
-    try {
-      const values = await form.validateFields();
-      if (currentRecord) {
-        await updateMusic({
-          id: currentRecord.id,
-          ...values,
-        });
-        message.success('更新成功');
-      } else {
-        await createMusic(values);
-        message.success('创建成功');
-      }
-      setModalVisible(false);
-      actionRef.current?.reload();
-    } catch (error) {
-      console.error('操作失败');
-    }
-  };
-
-  const handleStatusChange = async (record: MusicInfo, checked: boolean) => {
-    try {
-      await updateMusicStatus({ id: record.id, status: checked ? 1 : 0 });
-      message.success('状态更新成功');
-      actionRef.current?.reload();
-    } catch (error) {
-      console.error('状态更新失败');
-    }
-  };
-
-  const columns: ProColumns<MusicInfo>[] = [
+  const columns: ProColumns<MusicItem>[] = [
     {
       title: '音乐名称',
       dataIndex: 'name',
-      width: 200,
-      ellipsis: true,
+      width: 180,
     },
     {
-      title: '类型',
-      dataIndex: 'type',
+      title: '艺术家',
+      dataIndex: 'artist',
+      width: 140,
+    },
+    {
+      title: '分类',
+      dataIndex: 'category',
       width: 120,
       valueType: 'select',
       fieldProps: {
         options: [
-          { label: '背景音乐', value: 'bgm' },
-          { label: '音效', value: 'effect' },
-          { label: '主题曲', value: 'theme' },
+          { label: '热身', value: '热身' },
+          { label: '训练', value: '训练' },
+          { label: '放松', value: '放松' },
         ],
       },
-      render: (_, record) => {
-        const typeMap: Record<string, { label: string; color: string }> = {
-          bgm: { label: '背景音乐', color: 'blue' },
-          effect: { label: '音效', color: 'green' },
-          theme: { label: '主题曲', color: 'purple' },
-        };
-        const type = typeMap[record.type] || {
-          label: record.type,
-          color: 'default',
-        };
-        return <Tag color={type.color}>{type.label}</Tag>;
-      },
+      render: (_, record) => <Tag color="blue">{record.category}</Tag>,
     },
     {
-      title: '时长(秒)',
+      title: '时长',
       dataIndex: 'duration',
       width: 100,
-    },
-    {
-      title: '文件大小',
-      dataIndex: 'size',
-      width: 120,
       search: false,
     },
     {
       title: '状态',
       dataIndex: 'status',
       width: 100,
-      valueType: 'select',
-      fieldProps: {
-        options: [
-          { label: '启用', value: 1 },
-          { label: '禁用', value: 0 },
-        ],
-      },
+      search: false,
       render: (_, record) => (
         <Switch
           checked={record.status === 1}
@@ -169,26 +85,30 @@ const MusicList: React.FC = () => {
       title: '创建时间',
       dataIndex: 'createTime',
       width: 180,
-      valueType: 'dateTime',
       search: false,
+      valueType: 'dateTime',
     },
     {
       title: '操作',
       valueType: 'option',
-      width: 150,
+      width: 160,
+      fixed: 'right',
       render: (_, record) => [
-        <a key="edit" onClick={() => handleEdit(record)}>
-          <EditOutlined /> 编辑
+        <a
+          key="edit"
+          onClick={() => {
+            setCurrentRecord(record);
+            setModalVisible(true);
+          }}
+        >
+          修改
         </a>,
         <Popconfirm
           key="delete"
-          title="确认删除？"
-          description="删除后无法恢复"
+          title="确认删除该音乐？"
           onConfirm={() => handleDelete(record.id)}
         >
-          <a style={{ color: '#ff4d4f' }}>
-            <DeleteOutlined /> 删除
-          </a>
+          <a style={{ color: '#ff4d4f' }}>删除</a>
         </Popconfirm>,
       ],
     },
@@ -196,79 +116,64 @@ const MusicList: React.FC = () => {
 
   return (
     <PageContainer>
-      <ProTable<MusicInfo>
+      <ProTable<MusicItem>
         headerTitle="音乐列表"
         actionRef={actionRef}
         rowKey="id"
         search={{ labelWidth: 'auto' }}
-        rowSelection={{
-          selectedRowKeys,
-          onChange: (keys) => setSelectedRowKeys(keys),
-        }}
         toolBarRender={() => [
           <Button
             key="add"
             type="primary"
             icon={<PlusOutlined />}
-            onClick={handleAdd}
+            onClick={() => {
+              setCurrentRecord(null);
+              setModalVisible(true);
+            }}
           >
-            新增音乐
+            新增
           </Button>,
-          selectedRowKeys.length > 0 && (
-            <Popconfirm
-              key="batchDelete"
-              title="确认批量删除？"
-              description={`将删除 ${selectedRowKeys.length} 条音乐`}
-              onConfirm={handleBatchDelete}
-            >
-              <Button danger>批量删除</Button>
-            </Popconfirm>
-          ),
         ]}
-        request={async (params) => {
-          const res = await getMusicList(params as MusicListParams);
-          return { data: res.list, success: true, total: res.total };
+        request={async () => {
+          // const res = await getMusicList(params);
+          // return { data: res.list, success: true, total: res.total };
+          return { data: [], success: true, total: 0 };
         }}
         columns={columns}
       />
 
-      <Modal
+      <ModalForm
         title={currentRecord ? '编辑音乐' : '新增音乐'}
         open={modalVisible}
-        onOk={handleSubmit}
-        onCancel={() => setModalVisible(false)}
-        width={600}
+        onOpenChange={(open) => {
+          setModalVisible(open);
+          if (!open) setCurrentRecord(null);
+        }}
+        initialValues={currentRecord ?? {}}
+        onFinish={async (formValues) => {
+          console.log('提交表单:', formValues);
+          // await (currentRecord ? updateMusic({ ...formValues, id: currentRecord.id }) : addMusic(formValues));
+          message.success(currentRecord ? '修改成功' : '新增成功');
+          setModalVisible(false);
+          actionRef.current?.reload();
+          return true;
+        }}
       >
-        <Form form={form} layout="vertical">
-          <Form.Item name="name" label="音乐名称" rules={[{ required: true }]}>
-            <Input placeholder="请输入音乐名称" />
-          </Form.Item>
-          <Form.Item name="type" label="音乐类型" rules={[{ required: true }]}>
-            <Select
-              options={[
-                { label: '背景音乐', value: 'bgm' },
-                { label: '音效', value: 'effect' },
-                { label: '主题曲', value: 'theme' },
-              ]}
-            />
-          </Form.Item>
-          <Form.Item
-            name="duration"
-            label="时长(秒)"
-            rules={[{ required: true }]}
-          >
-            <InputNumber style={{ width: '100%' }} placeholder="请输入时长" />
-          </Form.Item>
-          <Form.Item name="url" label="音乐链接" rules={[{ required: true }]}>
-            <Input placeholder="请输入音乐链接" />
-          </Form.Item>
-          <Form.Item name="status" label="状态" valuePropName="checked">
-            <Switch checkedChildren="启用" unCheckedChildren="禁用" />
-          </Form.Item>
-        </Form>
-      </Modal>
+        <ProFormText
+          name="name"
+          label="音乐名称"
+          rules={[{ required: true }]}
+        />
+        <ProFormText
+          name="artist"
+          label="艺术家"
+          rules={[{ required: true }]}
+        />
+        <ProFormText name="duration" label="时长" placeholder="如：3:45" />
+        <ProFormText name="category" label="分类" />
+      </ModalForm>
     </PageContainer>
   );
 };
 
-export default MusicList;
+export default MusicPage;

@@ -226,7 +226,7 @@ const RoleList: React.FC = () => {
   ];
 
   return (
-    <PageContainer>
+    <PageContainer breadcrumbRender={() => null}>
       <ProTable<RoleInfo>
         headerTitle="角色列表"
         actionRef={actionRef}

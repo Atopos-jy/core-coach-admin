@@ -6,7 +6,7 @@ import { useModel } from '@umijs/max';
 const HomePage: React.FC = () => {
   const { name } = useModel('global');
   return (
-    <PageContainer ghost>
+    <PageContainer ghost breadcrumbRender={() => null}>
       <div className="pt-20">
         <Guide name={trim(name)} />
       </div>
