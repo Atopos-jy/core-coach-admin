@@ -58,7 +58,7 @@ export const onRouteChange = ({
   const isLogin = isLoggedIn();
   const { pathname } = location;
 
-  if (!isLogin && pathname !== '/login') {
+  if (!isLogin && pathname !== '/login' && pathname !== '/forgot-password') {
     history.push('/login');
   } else if (isLogin && pathname === '/login') {
     history.push('/dashboard');

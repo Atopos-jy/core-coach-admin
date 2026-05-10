@@ -1,3 +1,9 @@
+import bgImage from '@/assets/images/images.png';
+import {
+  loginComponentToken,
+  loginDarkToken,
+  PRIMARY_COLOR,
+} from '@/config/theme';
 import { sendEmailCode } from '@/services/login';
 import {
   LoginFormPage,
@@ -8,11 +14,14 @@ import { ConfigProvider, message, Tabs, theme } from 'antd';
 import React, { useEffect, useRef, useState } from 'react';
 import AccountLoginForm from './components/AccountLoginForm';
 import EmailLoginForm from './components/EmailLoginForm';
+import ForgotPassword from './components/ForgotPassword';
 import { useLogin } from './hooks/useLogin';
+import styles from './index.module.less';
 
 const Login: React.FC = () => {
   const formRef = useRef<ProFormInstance>();
   const [loginType, setLoginType] = useState<'account' | 'email'>('account');
+  const [pageType, setPageType] = useState<'login' | 'forgot'>('login');
   const { loading, captchaData, fetchCaptcha, handleLogin } = useLogin();
 
   useEffect(() => {
@@ -23,83 +32,41 @@ const Login: React.FC = () => {
 
   const rememberedUsername = localStorage.getItem('rememberedUsername') || '';
 
+  if (pageType === 'forgot') {
+    return <ForgotPassword onBack={() => setPageType('login')} />;
+  }
+
   return (
-    <div
-      style={{
-        backgroundColor: '#0d0d0d',
-        height: '100vh',
-      }}
-    >
+    <div className={styles['login-page']}>
       <ConfigProvider
         theme={{
           algorithm: theme.darkAlgorithm,
-          token: {
-            colorPrimary: '#FF7A00',
-            borderRadius: 8,
-            colorBgContainer: 'rgba(255, 255, 255, 0.05)',
-            colorBorder: '#333',
-          },
-          components: {
-            Input: {
-              colorBgContainer: 'rgba(255, 255, 255, 0.05)',
-              colorBorder: '#333',
-              activeBorderColor: '#FF7A00',
-              hoverBorderColor: '#FF7A00',
-            },
-            Tabs: {
-              itemActiveColor: '#FF7A00',
-              itemHoverColor: '#FF7A00',
-              itemSelectedColor: '#FF7A00',
-              inkBarColor: '#FF7A00',
-            },
-            Checkbox: {
-              colorPrimary: '#FF7A00',
-              colorPrimaryHover: '#FF7A00',
-            },
-          },
+          token: loginDarkToken,
+          components: loginComponentToken,
         }}
       >
         <LoginFormPage
           formRef={formRef}
-          backgroundVideoUrl="https://gw.alipayobjects.com/v/huamei_gcee1x/afts/video/jXRBRK_VAwoAAAAAAAAAAAAAK4eUAQBr"
+          backgroundImageUrl={bgImage}
           logo="/favicon.ico"
           title="核心力量"
           subTitle="少儿跑酷品牌数字化管理中心"
+          activityConfig={undefined}
           containerStyle={{
-            backgroundColor: 'rgba(0, 0, 0, 0.65)',
+            backgroundColor: 'rgba(20, 19, 19, 0.65)',
             backdropFilter: 'blur(4px)',
             width: 500,
             borderRadius: 16,
           }}
-          activityConfig={{
-            style: {
-              boxShadow: '0px 0px 8px rgba(0, 0, 0, 0.2)',
-              color: '#fff',
-              borderRadius: 8,
-              backgroundColor: 'rgba(255,255,255,0.15)',
-              backdropFilter: 'blur(4px)',
-            },
-            title: '掌控核心，引领未来',
-            subTitle: '为品牌提供全方位数字化管理方案',
-            action: (
-              <div
-                style={{ color: '#FF7A00', fontWeight: 600, cursor: 'pointer' }}
-              >
-                了解更多
-              </div>
-            ),
-          }}
           onFinish={handleLogin}
           submitter={{
-            searchConfig: {
-              submitText: '登录',
-            },
+            searchConfig: { submitText: '登录' },
             submitButtonProps: {
               loading: loading,
               size: 'large',
               style: {
                 width: '100%',
-                background: '#FF7A00',
+                background: PRIMARY_COLOR,
                 border: 'none',
                 borderRadius: 8,
                 height: 48,
@@ -130,7 +97,7 @@ const Login: React.FC = () => {
               { key: 'account', label: '账号密码登录' },
               { key: 'email', label: '邮箱登录' },
             ]}
-            style={{ marginBottom: 24 }}
+            className="mb-6"
           />
 
           {loginType === 'account' && (
@@ -149,26 +116,22 @@ const Login: React.FC = () => {
             />
           )}
 
-          <div
-            style={{
-              marginBottom: 24,
-              display: 'flex',
-              justifyContent: 'space-between',
-            }}
-          >
+          <div className="flex justify-between items-center mb-6">
             <ProFormCheckbox name="rememberMe" noStyle>
-              <span style={{ color: 'rgba(255,255,255,0.6)' }}>记住密码</span>
+              <span className="text-white/60 text-sm text-primary">
+                记住密码
+              </span>
             </ProFormCheckbox>
             <span
-              style={{ color: '#FF7A00', fontSize: 13, cursor: 'pointer' }}
-              onClick={() => message.info('请联系超级管理员重置密码')}
+              className="cursor-pointer text-theme text-sm"
+              onClick={() => setPageType('forgot')}
             >
               忘记密码？
             </span>
           </div>
 
-          <div style={{ textAlign: 'center', marginTop: 12 }}>
-            <span style={{ color: 'rgba(255,255,255,0.3)', fontSize: 13 }}>
+          <div className="text-center mt-3">
+            <span className="text-white/30 text-s">
               还没有账号？请联系管理员尽快注册
             </span>
           </div>

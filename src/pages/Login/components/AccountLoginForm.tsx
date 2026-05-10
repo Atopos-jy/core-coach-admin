@@ -19,6 +19,7 @@ const AccountLoginForm: React.FC<AccountLoginFormProps> = ({
   return (
     <>
       <ProFormText
+        width="lg"
         name="username"
         fieldProps={{
           size: 'large',
