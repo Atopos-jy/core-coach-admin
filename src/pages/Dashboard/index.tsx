@@ -181,7 +181,7 @@ const Dashboard: React.FC = () => {
                 <Button
                   type="link"
                   size="small"
-                  onClick={() => navigate('/audit')}
+                  onClick={() => navigate('/Log')}
                 >
                   查看更多 →
                 </Button>
@@ -192,17 +192,20 @@ const Dashboard: React.FC = () => {
               items={safeTimeline.map((item) => ({
                 // 自定义内容
                 children: (
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      width: '100%',
-                    }}
-                  >
-                    <span>{item.event}</span>
-                    <span style={{ color: '#888888', fontSize: '12px' }}>
-                      {item.time}
-                    </span>
+                  <div>
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        width: '100%',
+                      }}
+                    >
+                      <span>{item.event}</span>
+                      <span style={{ color: '#888888', fontSize: '12px' }}>
+                        {item.time}
+                      </span>
+                    </div>
+                    <div>操作结果：{item.state}</div>
                   </div>
                 ),
                 // 可以根据需要设置其他属性，比如 color

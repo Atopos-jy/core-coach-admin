@@ -27,9 +27,9 @@ const Quick: React.FC = () => {
     },
     {
       icon: <UploadOutlined style={{ fontSize: '40px', color: '#faad14' }} />,
-      title: '升级会员',
+      title: '标签管理',
       value: '提升会员等级',
-      path: '/game',
+      path: '/Tag',
     },
     {
       icon: (
@@ -37,11 +37,11 @@ const Quick: React.FC = () => {
       ),
       title: '动作管理',
       value: '管理动作库',
-      path: '/action',
+      path: '/game',
     },
     {
       icon: <DownloadOutlined style={{ fontSize: '40px', color: '#faad14' }} />,
-      title: '数据导入',
+      title: '教案管理',
       value: '导出各类运营数据',
       path: '/lesson',
     },
@@ -49,7 +49,7 @@ const Quick: React.FC = () => {
       icon: <SettingOutlined style={{ fontSize: '40px', color: '#faad14' }} />,
       title: '系统设置',
       value: '系统设置',
-      path: '/settings',
+      path: '/settings/admin',
     },
   ]);
 

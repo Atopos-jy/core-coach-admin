@@ -15,4 +15,5 @@ export interface QuickAction {
 export interface TimelineItem {
   event: string;
   time: string;
+  state: string;
 }
