@@ -1,0 +1,158 @@
+// 会员标签 mock 数据
+const mockTags = [
+  {
+    id: 1001,
+    name: '核心教练',
+    code: 'core_coach',
+    color: '#ff7a45',
+    status: 1,
+    createdAt: '2024-05-01 12:00:00',
+    updatedAt: '2024-05-01 12:00:00',
+    features: ['查看动作库', '查看教案', '教案导', '会员中心', '个人中心'],
+  },
+  {
+    id: 1002,
+    name: 'VIP会员',
+    code: 'vip_member',
+    color: '#1677ff',
+    status: 1,
+    createdAt: '2024-05-03 14:20:30',
+    updatedAt: '2024-05-03 14:20:30',
+    features: ['查看动作库', '查看游戏', '视频学习', '课程预约', '个人中心'],
+  },
+  {
+    id: 1003,
+    name: '试用用户',
+    code: 'trial_user',
+    color: '#52c41a',
+    status: 1,
+    createdAt: '2024-05-06 09:15:45',
+    updatedAt: '2024-05-06 09:15:45',
+    features: ['查看动作库', '查看游戏', '视频学习'],
+  },
+  {
+    id: 1004,
+    name: '普通会员',
+    code: 'normal_member',
+    color: '#8c8c8c',
+    status: 1,
+    createdAt: '2024-05-08 16:40:20',
+    updatedAt: '2024-05-08 16:40:20',
+    features: ['查看动作库', '会员中心'],
+  },
+  {
+    id: 1005,
+    name: '禁用标签',
+    code: 'disabled_tag',
+    color: '#595959',
+    status: 0,
+    createdAt: '2024-05-07 11:30:10',
+    updatedAt: '2024-05-07 11:30:10',
+    features: [],
+  },
+];
+
+export default {
+  'GET /api/tag/list': (req: any, res: any) => {
+    const { current = 1, pageSize = 10, name, status } = req.query;
+
+    let filtered = [...mockTags];
+
+    if (name) {
+      filtered = filtered.filter((tag) => tag.name.includes(name));
+    }
+    if (status !== undefined) {
+      filtered = filtered.filter((tag) => tag.status === Number(status));
+    }
+
+    const start = (current - 1) * pageSize;
+    const end = start + pageSize;
+
+    res.json({
+      code: 200,
+      data: {
+        list: filtered.slice(start, end),
+        total: filtered.length,
+        current: Number(current),
+        pageSize: Number(pageSize),
+      },
+      message: '获取成功',
+      success: true,
+    });
+  },
+
+  'GET /api/tag/:id': (req: any, res: any) => {
+    const id = Number(req.params.id);
+    const tag = mockTags.find((t) => t.id === id);
+
+    if (tag) {
+      res.json({
+        code: 200,
+        data: tag,
+        message: '获取成功',
+        success: true,
+      });
+    } else {
+      res.status(404).json({
+        code: 404,
+        data: null,
+        message: '标签不存在',
+        success: false,
+      });
+    }
+  },
+
+  'POST /api/tag/create': (req: any, res: any) => {
+    const { name, code, color, status, features } = req.body;
+    const newTag = {
+      id: Math.max(...mockTags.map((t) => t.id)) + 1,
+      name,
+      code,
+      color,
+      status: status ?? 1,
+      features: features || [],
+      createdAt: new Date().toLocaleString('zh-CN'),
+      updatedAt: new Date().toLocaleString('zh-CN'),
+    };
+    mockTags.push(newTag);
+
+    res.json({
+      code: 200,
+      data: newTag,
+      message: '创建成功',
+      success: true,
+    });
+  },
+
+  'PUT /api/tag/update': (req: any, res: any) => {
+    const { id, ...updates } = req.body;
+    const tag = mockTags.find((t) => t.id === id);
+    if (tag) {
+      Object.assign(tag, updates, {
+        updatedAt: new Date().toLocaleString('zh-CN'),
+      });
+    }
+
+    res.json({
+      code: 200,
+      data: null,
+      message: '更新成功',
+      success: true,
+    });
+  },
+
+  'DELETE /api/tag/:id': (req: any, res: any) => {
+    const id = Number(req.params.id);
+    const index = mockTags.findIndex((t) => t.id === id);
+    if (index > -1) {
+      mockTags.splice(index, 1);
+    }
+
+    res.json({
+      code: 200,
+      data: null,
+      message: '删除成功',
+      success: true,
+    });
+  },
+};
