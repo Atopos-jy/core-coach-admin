@@ -34,7 +34,7 @@ export default defineConfig({
     },
     {
       path: '/dashboard',
-      name: '控制台',
+      name: '数据看板',
       icon: 'DashboardOutlined',
       component: './Dashboard',
     },

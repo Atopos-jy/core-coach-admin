@@ -194,5 +194,4 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onBack }) => {
     </div>
   );
 };
-
 export default ForgotPassword;
