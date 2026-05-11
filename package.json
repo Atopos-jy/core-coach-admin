@@ -19,7 +19,7 @@
     "dayjs": "^1.11.20",
     "echarts": "^6.0.0",
     "echarts-for-react": "^3.0.6",
-    "zustand": "^5.0.12"
+    "zustand": "^5.0.13"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.2.4",
@@ -28,12 +28,12 @@
     "@types/react-dom": "^18.0.11",
     "autoprefixer": "^10.5.0",
     "eslint-plugin-boundaries": "^6.0.2",
-    "husky": "^9",
-    "lint-staged": "^13.2.0",
-    "prettier": "^2.8.7",
-    "prettier-plugin-organize-imports": "^3.2.2",
-    "prettier-plugin-packagejson": "^2.4.3",
+    "husky": "^9.1.7",
+    "lint-staged": "^13.3.0",
+    "prettier": "^2.8.8",
+    "prettier-plugin-organize-imports": "^3.2.4",
+    "prettier-plugin-packagejson": "^2.5.22",
     "tailwindcss": "^4.2.4",
-    "typescript": "^5.0.3"
+    "typescript": "^5.9.3"
   }
 }

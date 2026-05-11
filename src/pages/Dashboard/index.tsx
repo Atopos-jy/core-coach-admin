@@ -1,127 +1,222 @@
-import { getDashboardStats } from '@/services/dashboard';
-import type { DashboardStats } from '@/types';
+import { getDashboardStats, getDashboardTimeline } from '@/services/dashboard';
+import type { DashboardStats, TimelineItem } from '@/types/dashboard';
 import {
   CrownOutlined,
   ThunderboltOutlined,
+  UserAddOutlined,
   UserOutlined,
 } from '@ant-design/icons';
-import { PageContainer } from '@ant-design/pro-components';
-import { Card, Col, Row, Statistic } from 'antd';
-import * as echarts from 'echarts';
-import ReactECharts from 'echarts-for-react';
+
+// ✅ 保留 feat/csh-dashboard 的导入
+import { ProCard } from '@ant-design/pro-components';
+import { useNavigate } from '@umijs/max';
+import { Breadcrumb, Button, Col, Row, Statistic, Timeline } from 'antd';
 import React, { useEffect, useState } from 'react';
+import Quick from './components/Quick';
+import bgIcon1 from './icons/icon-1.svg';
+import bgIcon2 from './icons/icon-2.svg';
+import bgIcon3 from './icons/icon-3.svg';
+import bgIcon4 from './icons/icon-4.svg';
 
 const Dashboard: React.FC = () => {
-  const [stats, setStats] = useState<DashboardStats>({
+  const [safeStats, setSafeStats] = useState<DashboardStats>({
     totalCoaches: 0,
     levelDistribution: [],
     todayActive: 0,
     coachCountByStore: [],
   });
 
-  const fetchStats = async () => {
+  const fetchDashboardStats = async () => {
     try {
       const res = await getDashboardStats();
-      setStats(res);
+      setSafeStats(res);
     } catch (error) {
-      console.error('获取统计数据失败');
+      console.log('获取数据失败', error);
     }
   };
 
   useEffect(() => {
-    fetchStats();
+    fetchDashboardStats();
   }, []);
 
-  const pieOption = {
-    title: { text: '等级分布', left: 'center' },
-    tooltip: { trigger: 'item' },
-    legend: { bottom: '5%', left: 'center' },
-    series: [
-      {
-        name: '等级分布',
-        type: 'pie',
-        radius: ['40%', '70%'],
-        avoidLabelOverlap: false,
-        itemStyle: { borderRadius: 10, borderColor: '#fff', borderWidth: 2 },
-        label: { show: false, position: 'center' },
-        emphasis: {
-          label: { show: true, fontSize: 20, fontWeight: 'bold' },
-        },
-        data: stats.levelDistribution,
-      },
-    ],
+  // ✅ 获取时间线数据
+  const [safeTimeline, setSafeTimeline] = useState<TimelineItem[]>([]);
+  const fetchDashboardTimeline = async () => {
+    try {
+      const res = await getDashboardTimeline();
+      setSafeTimeline(res);
+    } catch (error) {
+      console.log('获取数据失败', error);
+    }
   };
 
-  const barOption = {
-    title: { text: '各门店教练数', left: 'center' },
-    tooltip: { trigger: 'axis' },
-    xAxis: {
-      type: 'category',
-      data: stats.coachCountByStore.map((item) => item.name),
-    },
-    yAxis: { type: 'value' },
-    series: [
-      {
-        data: stats.coachCountByStore.map((item) => item.value),
-        type: 'bar',
-        itemStyle: {
-          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: '#83bff6' },
-            { offset: 0.5, color: '#188df0' },
-            { offset: 1, color: '#188df0' },
-          ]),
-        },
-      },
-    ],
-  };
+  useEffect(() => {
+    fetchDashboardTimeline();
+  }, []);
+
+  const navigate = useNavigate();
 
   return (
-    <PageContainer breadcrumbRender={() => null}>
+    <div>
+      {/* 面包屑 */}
+      <Breadcrumb items={[{ title: 'Home' }, { title: '数据看板' }]} />
+
+      {/* 欢迎语 */}
+      <div style={{ margin: '16px 0' }}>
+        <span>欢迎回来, admin</span>
+        <br />
+        <span>今天是 2026年5月</span>
+      </div>
+
+      {/* 第一行卡片 */}
       <Row gutter={[16, 16]}>
-        <Col span={8}>
-          <Card>
+        <Col span={6}>
+          <ProCard
+            style={{
+              position: 'relative',
+              backgroundImage: `url(${bgIcon1})`,
+              backgroundRepeat: 'no-repeat',
+              borderRadius: '8px',
+              backgroundPosition: 'right -20px bottom -20px',
+              backgroundSize: '50px 80px',
+            }}
+          >
             <Statistic
               title="教练总数"
-              value={stats.totalCoaches}
+              value={safeStats.totalCoaches}
               prefix={<UserOutlined />}
-              valueStyle={{ color: '#1677ff' }}
+              styles={{
+                content: {
+                  color: '#a7d7f1',
+                },
+              }}
             />
-          </Card>
+          </ProCard>
         </Col>
-        <Col span={8}>
-          <Card>
+        <Col span={6}>
+          <ProCard
+            style={{
+              position: 'relative',
+              backgroundImage: `url(${bgIcon2})`,
+              backgroundRepeat: 'no-repeat',
+              borderRadius: '8px',
+              backgroundPosition: 'right -20px bottom -20px',
+              backgroundSize: '50px 80px',
+            }}
+          >
             <Statistic
               title="今日活跃教练"
-              value={stats.todayActive}
+              value={safeStats.todayActive}
               prefix={<ThunderboltOutlined />}
-              valueStyle={{ color: '#52c41a' }}
+              styles={{
+                content: {
+                  color: '#93e499',
+                },
+              }}
             />
-          </Card>
+          </ProCard>
         </Col>
-        <Col span={8}>
-          <Card>
+        <Col span={6}>
+          <ProCard
+            style={{
+              position: 'relative',
+              backgroundImage: `url(${bgIcon3})`,
+              backgroundRepeat: 'no-repeat',
+              borderRadius: '8px',
+              backgroundPosition: 'right -20px bottom -20px',
+              backgroundSize: '50px 80px',
+            }}
+          >
             <Statistic
               title="会员等级数"
-              value={stats.levelDistribution.length}
+              value={safeStats.levelDistribution.length}
               prefix={<CrownOutlined />}
-              valueStyle={{ color: '#faad14' }}
+              styles={{
+                content: {
+                  color: '#d79992',
+                },
+              }}
             />
-          </Card>
+          </ProCard>
+        </Col>
+        <Col span={6}>
+          <ProCard
+            style={{
+              position: 'relative',
+              backgroundImage: `url(${bgIcon4})`,
+              backgroundRepeat: 'no-repeat',
+              borderRadius: '8px',
+              backgroundPosition: 'right -20px bottom -20px',
+              backgroundSize: '50px 80px',
+            }}
+          >
+            <Statistic
+              title="新增用户"
+              value={safeStats.levelDistribution.length}
+              prefix={<UserAddOutlined />}
+              styles={{
+                content: {
+                  color: '#eedfc0',
+                },
+              }}
+            />
+          </ProCard>
         </Col>
       </Row>
+
+      {/* 第二行：左侧小卡片 + 右侧时间线 */}
       <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
         <Col span={12}>
-          <Card>
-            <ReactECharts option={pieOption} style={{ height: 400 }} />
-          </Card>
+          <Quick />
         </Col>
         <Col span={12}>
-          <Card>
-            <ReactECharts option={barOption} style={{ height: 400 }} />
-          </Card>
+          <ProCard
+            title={
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  width: '100%',
+                }}
+              >
+                <span>最新动态</span>
+                <Button
+                  type="link"
+                  size="small"
+                  onClick={() => navigate('/Log')}
+                >
+                  查看更多 →
+                </Button>
+              </div>
+            }
+          >
+            <Timeline
+              items={safeTimeline.map((item) => ({
+                children: (
+                  <div>
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        width: '100%',
+                      }}
+                    >
+                      <span>{item.event}</span>
+                      <span style={{ color: '#888888', fontSize: '12px' }}>
+                        {item.time}
+                      </span>
+                    </div>
+                    <div>操作结果：{item.state}</div>
+                  </div>
+                ),
+                color: 'red',
+              }))}
+            />
+          </ProCard>
         </Col>
       </Row>
-    </PageContainer>
+    </div>
   );
 };
 

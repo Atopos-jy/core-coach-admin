@@ -16,9 +16,6 @@ export {
   sendEmailCode,
 } from './login';
 
-// 仪表盘相关 API
-export { getDashboardStats } from './dashboard';
-
 // 管理员相关 API
 export {
   createAdmin,
@@ -29,6 +26,8 @@ export {
   updateAdmin,
   updateSystemConfig,
 } from './admin';
+
+export { getDashboardStats, getDashboardTimeline } from './dashboard';
 
 // 用户相关 API
 export {
