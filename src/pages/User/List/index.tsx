@@ -1,13 +1,9 @@
-import { getLevelList } from '@/services/level';
 import {
-  batchUpdateCoachLevel,
+  batchUpdateCoachStatus,
   exportCoachList,
-  getCoachDetail,
   getCoachList,
-  updateCoachInfo,
-  updateCoachLevel,
 } from '@/services/user';
-import type { CoachListParams, LevelInfo, UserInfo } from '@/types';
+import type { CoachListParams, UserInfo } from '@/types';
 import {
   DeleteOutlined,
   DownloadOutlined,
@@ -17,71 +13,52 @@ import {
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
 import { useNavigate } from '@umijs/max';
-import {
-  Avatar,
-  Button,
-  Form,
-  Input,
-  Modal,
-  Select,
-  Switch,
-  Tag,
-  message,
-} from 'antd';
+import { Avatar, Button, Modal, Switch, Tag, message } from 'antd';
 import dayjs from 'dayjs';
 import React, { useRef, useState } from 'react';
+import EditModal from '../components/EditModal';
+
+// 会员标签配置
+const MEMBER_TAGS = [
+  { id: 1, name: '普通会员', color: '#1677ff' },
+  { id: 2, name: 'VIP会员', color: '#ff7a45' },
+  { id: 3, name: 'SVIP会员', color: '#9254de' },
+  { id: 4, name: '体验会员', color: '#13c2c2' },
+  { id: 5, name: '黑金会员', color: '#faad14' },
+  { id: 6, name: '学生用户', color: '#52c41a' },
+  { id: 7, name: '企业用户', color: '#1677ff' },
+  { id: 8, name: '新注册用户', color: '#f759ab' },
+  { id: 9, name: '活跃用户', color: '#2f54eb' },
+  { id: 10, name: '沉睡用户', color: '#8c8c8c' },
+  { id: 11, name: '高价值用户', color: '#b37feb' },
+  { id: 12, name: '潜力用户', color: '#ff9c6e' },
+  { id: 13, name: '流失预警', color: '#ff4d4f' },
+  { id: 14, name: '已流失用户', color: '#595959' },
+];
 
 const CoachList: React.FC = () => {
   const navigate = useNavigate();
   const actionRef = useRef<ActionType>();
-  const [levelList, setLevelList] = useState<LevelInfo[]>([]);
-  const [modalVisible, setModalVisible] = useState(false);
   const [editModalVisible, setEditModalVisible] = useState(false);
+  const [editUserId, setEditUserId] = useState<number | null>(null);
   const [batchModalVisible, setBatchModalVisible] = useState(false);
-  const [currentRecord, setCurrentRecord] = useState<UserInfo | null>(null);
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
-  const [form] = Form.useForm();
-  const [editForm] = Form.useForm();
-  const [batchForm] = Form.useForm();
+  const [batchStatus, setBatchStatus] = useState<number | null>(null);
 
-  const fetchLevelList = async () => {
-    try {
-      const res = await getLevelList();
-      setLevelList(res);
-    } catch (error) {
-      console.error('获取等级列表失败');
-    }
+  const handleEdit = (record: UserInfo) => {
+    setEditUserId(record.id);
+    setEditModalVisible(true);
   };
 
-  const handleEdit = async (record: UserInfo) => {
-    setCurrentRecord(record);
-    try {
-      const res = await getCoachDetail(record.id);
-      editForm.setFieldsValue({
-        nickname: res.nickname,
-        phone: res.phone,
-        status: res.status === 1,
-      });
-      setEditModalVisible(true);
-    } catch (error) {
-      message.error('获取用户信息失败');
-    }
+  const handleEditSuccess = () => {
+    setEditModalVisible(false);
+    setEditUserId(null);
+    actionRef.current?.reload();
   };
 
-  const handleEditSubmit = async () => {
-    try {
-      const values = await editForm.validateFields();
-      await updateCoachInfo({
-        id: currentRecord!.id,
-        ...values,
-        status: values.status ? 1 : 0,
-      });
-      message.success('保存成功');
-      setEditModalVisible(false);
-      actionRef.current?.reload();
-    } catch (error) {
-      message.error('保存失败');
-    }
+  const handleEditCancel = () => {
+    setEditModalVisible(false);
+    setEditUserId(null);
   };
 
   const handleDelete = (record: UserInfo) => {
@@ -104,10 +81,6 @@ const CoachList: React.FC = () => {
     });
   };
 
-  React.useEffect(() => {
-    fetchLevelList();
-  }, []);
-
   const columns: ProColumns<UserInfo>[] = [
     {
       title: '用户ID',
@@ -129,22 +102,14 @@ const CoachList: React.FC = () => {
     },
     {
       title: '会员标签',
-      dataIndex: 'tags',
-      width: 200,
+      dataIndex: 'tagId',
+      width: 120,
       search: false,
-      render: (_, record) => (
-        <>
-          {record.tags?.map((tag, index) => {
-            // 根据标签内容设置不同颜色
-            const colors = ['orange', 'blue', 'purple', 'green', 'red'];
-            return (
-              <Tag key={index} color={colors[index % colors.length]}>
-                {tag}
-              </Tag>
-            );
-          })}
-        </>
-      ),
+      render: (_, record) => {
+        if (!record.tagId) return '-';
+        const tag = MEMBER_TAGS.find((t) => t.id === record.tagId);
+        return tag ? <Tag color={tag.color}>{tag.name}</Tag> : null;
+      },
     },
     {
       title: '状态',
@@ -189,16 +154,30 @@ const CoachList: React.FC = () => {
       width: 200,
       fixed: 'right',
       render: (_, record) => [
-        <a key="view" onClick={() => navigate(`/user/detail/${record.id}`)}>
+        <a
+          key="view"
+          onClick={() => navigate(`/user/detail/${record.id}`)}
+          style={{ color: '#1677ff' }}
+          onMouseEnter={(e) => (e.currentTarget.style.color = '#0d47a1')}
+          onMouseLeave={(e) => (e.currentTarget.style.color = '#1677ff')}
+        >
           <EyeOutlined /> 查看
         </a>,
-        <a key="edit" onClick={() => handleEdit(record)}>
+        <a
+          key="edit"
+          onClick={() => handleEdit(record)}
+          style={{ color: '#fa8c16' }}
+          onMouseEnter={(e) => (e.currentTarget.style.color = '#c46210')}
+          onMouseLeave={(e) => (e.currentTarget.style.color = '#fa8c16')}
+        >
           <EditOutlined /> 编辑
         </a>,
         <a
           key="delete"
           onClick={() => handleDelete(record)}
           style={{ color: '#ff4d4f' }}
+          onMouseEnter={(e) => (e.currentTarget.style.color = '#cf1322')}
+          onMouseLeave={(e) => (e.currentTarget.style.color = '#ff4d4f')}
         >
           <DeleteOutlined /> 删除
         </a>,
@@ -206,34 +185,23 @@ const CoachList: React.FC = () => {
     },
   ];
 
-  const handleUpdateLevel = async () => {
-    try {
-      const values = await form.validateFields();
-      await updateCoachLevel({
-        id: currentRecord!.id,
-        levelId: values.levelId,
-      });
-      message.success('修改成功');
-      setModalVisible(false);
-      actionRef.current?.reload();
-    } catch (error) {
-      console.error('修改失败');
+  const handleBatchUpdateStatus = async () => {
+    if (batchStatus === null) {
+      message.error('请选择要修改的状态');
+      return;
     }
-  };
-
-  const handleBatchUpdateLevel = async () => {
     try {
-      const values = await batchForm.validateFields();
-      await batchUpdateCoachLevel({
+      await batchUpdateCoachStatus({
         ids: selectedRowKeys as number[],
-        levelId: values.levelId,
+        status: batchStatus,
       });
       message.success('批量修改成功');
       setBatchModalVisible(false);
+      setBatchStatus(null);
       setSelectedRowKeys([]);
       actionRef.current?.reload();
     } catch (error) {
-      console.error('批量修改失败');
+      message.error('批量修改失败');
     }
   };
 
@@ -268,7 +236,7 @@ const CoachList: React.FC = () => {
             disabled={selectedRowKeys.length === 0}
             onClick={() => setBatchModalVisible(true)}
           >
-            批量修改等级
+            批量修改状态
           </Button>,
           <Button
             key="export"
@@ -289,90 +257,42 @@ const CoachList: React.FC = () => {
         }}
       />
 
-      <Modal
-        title="修改会员等级"
-        open={modalVisible}
-        onOk={handleUpdateLevel}
-        onCancel={() => setModalVisible(false)}
-      >
-        <Form form={form}>
-          <Form.Item
-            name="levelId"
-            label="会员等级"
-            rules={[{ required: true }]}
-          >
-            <Select
-              options={levelList.map((item) => ({
-                label: item.name,
-                value: item.id,
-              }))}
-            />
-          </Form.Item>
-        </Form>
-      </Modal>
+      <EditModal
+        visible={editModalVisible}
+        userId={editUserId}
+        onCancel={handleEditCancel}
+        onSuccess={handleEditSuccess}
+      />
 
       <Modal
-        title="编辑用户"
-        open={editModalVisible}
-        onOk={handleEditSubmit}
-        onCancel={() => setEditModalVisible(false)}
-        width={600}
-      >
-        <Form form={editForm} layout="vertical">
-          <Form.Item
-            label="昵称"
-            name="nickname"
-            rules={[{ required: true, message: '请输入昵称' }]}
-          >
-            <Input placeholder="请输入昵称" />
-          </Form.Item>
-
-          <Form.Item
-            label="手机号"
-            name="phone"
-            rules={[
-              { required: true, message: '请输入手机号' },
-              {
-                pattern: /^1[3-9]\d{9}$/,
-                message: '请输入正确的手机号',
-              },
-            ]}
-          >
-            <Input placeholder="请输入手机号" />
-          </Form.Item>
-
-          <Form.Item
-            label="状态"
-            name="status"
-            valuePropName="checked"
-            extra="启用后用户可以正常登录使用"
-          >
-            <Switch checkedChildren="启用" unCheckedChildren="禁用" />
-          </Form.Item>
-        </Form>
-      </Modal>
-
-      <Modal
-        title="批量修改会员等级"
+        title="批量修改状态"
         open={batchModalVisible}
-        onOk={handleBatchUpdateLevel}
-        onCancel={() => setBatchModalVisible(false)}
+        onOk={handleBatchUpdateStatus}
+        onCancel={() => {
+          setBatchModalVisible(false);
+          setBatchStatus(null);
+        }}
       >
         <p>已选择 {selectedRowKeys.length} 位教练</p>
-        <Form form={batchForm}>
-          <Form.Item
-            name="levelId"
-            label="目标等级"
-            rules={[{ required: true }]}
-          >
-            <Select
-              options={levelList.map((item) => ({
-                label: item.name,
-                value: item.id,
-              }))}
-            />
-          </Form.Item>
-        </Form>
+        <div style={{ marginTop: 16 }}>
+          <label style={{ display: 'block', marginBottom: 8 }}>
+            选择状态：
+          </label>
+          <div style={{ display: 'flex', gap: 16 }}>
+            <Button
+              type={batchStatus === 1 ? 'primary' : 'default'}
+              onClick={() => setBatchStatus(1)}
+            >
+              启用
+            </Button>
+            <Button
+              type={batchStatus === 0 ? 'primary' : 'default'}
+              onClick={() => setBatchStatus(0)}
+            >
+              禁用
+            </Button>
+          </div>
+        </div>
       </Modal>
     </PageContainer>
   );

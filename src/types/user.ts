@@ -12,7 +12,8 @@ export interface UserInfo {
   storeName?: string;
   levelId: number;
   levelName: string;
-  tags?: string[]; // 会员标签
+  tagId?: number; // 会员标签ID（单个）
+  maxDevices?: number; // 最大登录设备数
   registerTime: string;
   lastLoginTime: string;
   createdAt?: string; // 创建时间
@@ -27,4 +28,18 @@ export interface AdminInfo {
   lastLoginTime?: string;
   status: number;
   permissions?: string[];
+}
+
+/**
+ * 会员标签相关类型
+ */
+export interface TagInfo {
+  id: number;
+  name: string;
+  code: string;
+  color: string;
+  status: number; // 0-禁用，1-启用
+  createdAt: string;
+  updatedAt: string;
+  features?: string[]; // 绑定的小程序功能
 }
