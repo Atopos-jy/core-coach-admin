@@ -19,6 +19,3 @@ node_modules/.cache
 
 # Local environment
 /.env.local
-
-# Style files
-*.less
