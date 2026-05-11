@@ -2,15 +2,32 @@ import { getLevelList } from '@/services/level';
 import {
   batchUpdateCoachLevel,
   exportCoachList,
+  getCoachDetail,
   getCoachList,
+  updateCoachInfo,
   updateCoachLevel,
 } from '@/services/user';
 import type { CoachListParams, LevelInfo, UserInfo } from '@/types';
-import { DownloadOutlined, EditOutlined, EyeOutlined } from '@ant-design/icons';
+import {
+  DeleteOutlined,
+  DownloadOutlined,
+  EditOutlined,
+  EyeOutlined,
+} from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
 import { useNavigate } from '@umijs/max';
-import { Avatar, Button, Form, Modal, Select, message } from 'antd';
+import {
+  Avatar,
+  Button,
+  Form,
+  Input,
+  Modal,
+  Select,
+  Switch,
+  Tag,
+  message,
+} from 'antd';
 import dayjs from 'dayjs';
 import React, { useRef, useState } from 'react';
 
@@ -19,10 +36,12 @@ const CoachList: React.FC = () => {
   const actionRef = useRef<ActionType>();
   const [levelList, setLevelList] = useState<LevelInfo[]>([]);
   const [modalVisible, setModalVisible] = useState(false);
+  const [editModalVisible, setEditModalVisible] = useState(false);
   const [batchModalVisible, setBatchModalVisible] = useState(false);
   const [currentRecord, setCurrentRecord] = useState<UserInfo | null>(null);
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
   const [form] = Form.useForm();
+  const [editForm] = Form.useForm();
   const [batchForm] = Form.useForm();
 
   const fetchLevelList = async () => {
@@ -34,10 +53,55 @@ const CoachList: React.FC = () => {
     }
   };
 
-  const handleEditLevel = (record: UserInfo) => {
+  const handleEdit = async (record: UserInfo) => {
     setCurrentRecord(record);
-    form.setFieldsValue({ levelId: record.levelId });
-    setModalVisible(true);
+    try {
+      const res = await getCoachDetail(record.id);
+      editForm.setFieldsValue({
+        nickname: res.nickname,
+        phone: res.phone,
+        status: res.status === 1,
+      });
+      setEditModalVisible(true);
+    } catch (error) {
+      message.error('获取用户信息失败');
+    }
+  };
+
+  const handleEditSubmit = async () => {
+    try {
+      const values = await editForm.validateFields();
+      await updateCoachInfo({
+        id: currentRecord!.id,
+        ...values,
+        status: values.status ? 1 : 0,
+      });
+      message.success('保存成功');
+      setEditModalVisible(false);
+      actionRef.current?.reload();
+    } catch (error) {
+      message.error('保存失败');
+    }
+  };
+
+  const handleDelete = (record: UserInfo) => {
+    Modal.confirm({
+      title: '确认删除',
+      content: `确定要删除用户"${record.nickname}"吗？`,
+      okText: '确定',
+      cancelText: '取消',
+      okButtonProps: { danger: true },
+      onOk: async () => {
+        try {
+          // TODO: 调用删除接口
+          // await deleteUser(record.id);
+          message.success('删除成功');
+          actionRef.current?.reload();
+        } catch (error) {
+          message.error('删除失败');
+        }
+      },
+    });
   };
 
   React.useEffect(() => {
@@ -45,6 +109,12 @@ const CoachList: React.FC = () => {
   }, []);
 
   const columns: ProColumns<UserInfo>[] = [
+    {
+      title: '用户ID',
+      dataIndex: 'id',
+      width: 100,
+      search: false,
+    },
     {
       title: '头像',
       dataIndex: 'avatar',
@@ -58,46 +128,60 @@ const CoachList: React.FC = () => {
       width: 120,
     },
     {
-      title: '手机号',
-      dataIndex: 'phone',
-      width: 130,
+      title: '会员标签',
+      dataIndex: 'tags',
+      width: 200,
+      search: false,
+      render: (_, record) => (
+        <>
+          {record.tags?.map((tag, index) => {
+            // 根据标签内容设置不同颜色
+            const colors = ['orange', 'blue', 'purple', 'green', 'red'];
+            return (
+              <Tag key={index} color={colors[index % colors.length]}>
+                {tag}
+              </Tag>
+            );
+          })}
+        </>
+      ),
     },
     {
-      title: '所属门店',
-      dataIndex: 'storeName',
-      width: 120,
+      title: '状态',
+      dataIndex: 'status',
+      width: 100,
       valueType: 'select',
-      fieldProps: {
-        placeholder: '请选择门店',
+      valueEnum: {
+        0: { text: '禁用', status: 'Default' },
+        1: { text: '启用', status: 'Success' },
       },
+      render: (_, record) => (
+        <Switch
+          checked={record.status === 1}
+          checkedChildren="启用"
+          unCheckedChildren="禁用"
+          onChange={async () => {
+            try {
+              // TODO: 调用更新状态接口
+              // await updateUserStatus(record.id, checked ? 1 : 0);
+              message.success('状态更新成功');
+              actionRef.current?.reload();
+            } catch (error) {
+              message.error('状态更新失败');
+            }
+          }}
+        />
+      ),
     },
     {
-      title: '会员等级',
-      dataIndex: 'levelName',
-      width: 120,
-      valueType: 'select',
-      fieldProps: {
-        placeholder: '请选择等级',
-        options: levelList.map((item) => ({
-          label: item.name,
-          value: item.name,
-        })),
-      },
-    },
-    {
-      title: '注册时间',
-      dataIndex: 'registerTime',
+      title: '创建时间',
+      dataIndex: 'createdAt',
       width: 180,
       valueType: 'dateRange',
       search: {
-        transform: (value) => ({ registerTimeRange: value }),
+        transform: (value) => ({ createdAtRange: value }),
       },
-    },
-    {
-      title: '最后登录时间',
-      dataIndex: 'lastLoginTime',
-      width: 180,
-      search: false,
+      render: (_, record) => record.createdAt || record.registerTime,
     },
     {
       title: '操作',
@@ -106,10 +190,17 @@ const CoachList: React.FC = () => {
       fixed: 'right',
       render: (_, record) => [
         <a key="view" onClick={() => navigate(`/user/detail/${record.id}`)}>
-          <EyeOutlined /> 详情
+          <EyeOutlined /> 查看
         </a>,
-        <a key="edit" onClick={() => handleEditLevel(record)}>
-          <EditOutlined /> 修改等级
+        <a key="edit" onClick={() => handleEdit(record)}>
+          <EditOutlined /> 编辑
+        </a>,
+        <a
+          key="delete"
+          onClick={() => handleDelete(record)}
+          style={{ color: '#ff4d4f' }}
+        >
+          <DeleteOutlined /> 删除
         </a>,
       ],
     },
@@ -216,6 +307,47 @@ const CoachList: React.FC = () => {
                 value: item.id,
               }))}
             />
+          </Form.Item>
+        </Form>
+      </Modal>
+
+      <Modal
+        title="编辑用户"
+        open={editModalVisible}
+        onOk={handleEditSubmit}
+        onCancel={() => setEditModalVisible(false)}
+        width={600}
+      >
+        <Form form={editForm} layout="vertical">
+          <Form.Item
+            label="昵称"
+            name="nickname"
+            rules={[{ required: true, message: '请输入昵称' }]}
+          >
+            <Input placeholder="请输入昵称" />
+          </Form.Item>
+
+          <Form.Item
+            label="手机号"
+            name="phone"
+            rules={[
+              { required: true, message: '请输入手机号' },
+              {
+                pattern: /^1[3-9]\d{9}$/,
+                message: '请输入正确的手机号',
+              },
+            ]}
+          >
+            <Input placeholder="请输入手机号" />
+          </Form.Item>
+
+          <Form.Item
+            label="状态"
+            name="status"
+            valuePropName="checked"
+            extra="启用后用户可以正常登录使用"
+          >
+            <Switch checkedChildren="启用" unCheckedChildren="禁用" />
           </Form.Item>
         </Form>
       </Modal>

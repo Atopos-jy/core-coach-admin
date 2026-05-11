@@ -12,9 +12,9 @@
   },
   "dependencies": {
     "@ant-design/icons": "^5.0.1",
-    "@ant-design/pro-components": "^2.4.4",
+    "@ant-design/pro-components": "^2.8.10",
     "@umijs/max": "^4.6.48",
-    "antd": "^5.4.0",
+    "antd": "^5.22.6",
     "axios": "^1.16.0",
     "dayjs": "^1.11.20",
     "echarts": "^6.0.0",
@@ -23,6 +23,7 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.2.4",
+    "@types/node": "^25.6.2",
     "@types/react": "^18.0.33",
     "@types/react-dom": "^18.0.11",
     "autoprefixer": "^10.5.0",

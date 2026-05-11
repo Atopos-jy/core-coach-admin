@@ -12,9 +12,11 @@ export interface UserInfo {
   storeName?: string;
   levelId: number;
   levelName: string;
+  tags?: string[]; // 会员标签
   registerTime: string;
   lastLoginTime: string;
-  status: number;
+  createdAt?: string; // 创建时间
+  status: number; // 状态：0-禁用，1-启用
 }
 
 export interface AdminInfo {

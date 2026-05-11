@@ -1,13 +1,12 @@
-import { getCoachDetail, updateCoachInfo } from '@/services/user';
+import { getCoachDetail } from '@/services/user';
 import type { UserInfo } from '@/types';
-import { SaveOutlined } from '@ant-design/icons';
 import {
   PageContainer,
   ProCard,
   ProDescriptions,
 } from '@ant-design/pro-components';
 import { useNavigate, useParams } from '@umijs/max';
-import { Button, Form, Input, message, Space, Table, Tag } from 'antd';
+import { Table, Tag } from 'antd';
 import React, { useEffect, useState } from 'react';
 
 const CoachDetail: React.FC = () => {
@@ -15,15 +14,12 @@ const CoachDetail: React.FC = () => {
   const navigate = useNavigate();
   const [coachInfo, setCoachInfo] = useState<UserInfo | null>(null);
   const [loading, setLoading] = useState(false);
-  const [editMode, setEditMode] = useState(false);
-  const [form] = Form.useForm();
 
   const fetchCoachDetail = async () => {
     setLoading(true);
     try {
       const res = await getCoachDetail(Number(id));
       setCoachInfo(res);
-      form.setFieldsValue(res);
     } catch (error) {
       console.error('获取教练详情失败', error);
     } finally {
@@ -34,18 +30,6 @@ const CoachDetail: React.FC = () => {
   useEffect(() => {
     fetchCoachDetail();
   }, [id]);
-
-  const handleSave = async () => {
-    try {
-      const values = await form.validateFields();
-      await updateCoachInfo({ id: Number(id), ...values });
-      message.success('保存成功');
-      setEditMode(false);
-      fetchCoachDetail();
-    } catch (error) {
-      console.error('保存失败', error);
-    }
-  };
 
   const levelHistoryData = [
     {
@@ -73,10 +57,10 @@ const CoachDetail: React.FC = () => {
 
   return (
     <PageContainer
-      breadcrumbRender={() => null}
+      breadcrumb={{}}
       header={{
         title: '教练详情',
-        onBack: () => navigate('/user/list'),
+        onBack: () => navigate('/user'),
       }}
     >
       <ProCard loading={loading}>
@@ -88,62 +72,32 @@ const CoachDetail: React.FC = () => {
           }}
         >
           <h3>个人资料</h3>
-          {!editMode ? (
-            <Button icon={<SaveOutlined />} onClick={() => setEditMode(true)}>
-              编辑
-            </Button>
-          ) : (
-            <Space>
-              <Button onClick={() => setEditMode(false)}>取消</Button>
-              <Button
-                type="primary"
-                icon={<SaveOutlined />}
-                onClick={handleSave}
-              >
-                保存
-              </Button>
-            </Space>
-          )}
         </div>
-        <Form form={form}>
-          <ProDescriptions column={2}>
-            <ProDescriptions.Item label="昵称">
-              {editMode ? (
-                <Form.Item name="nickname" noStyle>
-                  <Input />
-                </Form.Item>
-              ) : (
-                coachInfo?.nickname
-              )}
-            </ProDescriptions.Item>
+        <ProDescriptions column={2}>
+          <ProDescriptions.Item label="昵称">
+            {coachInfo?.nickname}
+          </ProDescriptions.Item>
 
-            <ProDescriptions.Item label="手机号">
-              {editMode ? (
-                <Form.Item name="phone" noStyle>
-                  <Input />
-                </Form.Item>
-              ) : (
-                coachInfo?.phone
-              )}
-            </ProDescriptions.Item>
+          <ProDescriptions.Item label="手机号">
+            {coachInfo?.phone}
+          </ProDescriptions.Item>
 
-            <ProDescriptions.Item label="所属门店">
-              {coachInfo?.storeName}
-            </ProDescriptions.Item>
+          <ProDescriptions.Item label="所属门店">
+            {coachInfo?.storeName}
+          </ProDescriptions.Item>
 
-            <ProDescriptions.Item label="会员等级">
-              <Tag color="blue">{coachInfo?.levelName}</Tag>
-            </ProDescriptions.Item>
+          <ProDescriptions.Item label="会员等级">
+            <Tag color="blue">{coachInfo?.levelName}</Tag>
+          </ProDescriptions.Item>
 
-            <ProDescriptions.Item label="注册时间">
-              {coachInfo?.registerTime}
-            </ProDescriptions.Item>
+          <ProDescriptions.Item label="注册时间">
+            {coachInfo?.registerTime}
+          </ProDescriptions.Item>
 
-            <ProDescriptions.Item label="最后登录">
-              {coachInfo?.lastLoginTime}
-            </ProDescriptions.Item>
-          </ProDescriptions>
-        </Form>
+          <ProDescriptions.Item label="最后登录">
+            {coachInfo?.lastLoginTime}
+          </ProDescriptions.Item>
+        </ProDescriptions>
       </ProCard>
 
       <ProCard title="会员等级变更历史" style={{ marginTop: 16 }}>
