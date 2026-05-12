@@ -16,13 +16,13 @@ const Quick: React.FC = () => {
     {
       icon: <UserOutlined style={{ fontSize: '40px', color: '#faad14' }} />,
       title: '用户管理',
-      value: '添加新的教练账号',
+      value: '添加新的账号',
       path: '/user',
     },
     {
       icon: <UserAddOutlined style={{ fontSize: '40px', color: '#faad14' }} />,
       title: '标签管理',
-      value: '添加新的会员信息',
+      value: '添加新的信息',
       path: '/tag',
     },
     {
@@ -42,7 +42,7 @@ const Quick: React.FC = () => {
     {
       icon: <DownloadOutlined style={{ fontSize: '40px', color: '#faad14' }} />,
       title: '教案管理',
-      value: '导出各类运营数据',
+      value: '导出教案',
       path: '/lesson',
     },
     {
@@ -63,13 +63,13 @@ const Quick: React.FC = () => {
   return (
     <ProCard>
       <h3>快捷入口</h3>
-      <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+      <Row gutter={[5, 16]} style={{ marginTop: 16 }}>
         {quick.map((item, index) => (
           <Col span={12} key={index}>
             <ProCard
               style={{
                 height: '90px',
-                border: '1px solid #dfb910',
+                border: '1px solid #ff7a00',
                 cursor: 'pointer',
               }}
               hoverable // 可选：增加悬停效果
@@ -80,8 +80,12 @@ const Quick: React.FC = () => {
                 value={item.value}
                 prefix={item.icon}
                 styles={{
+                  title: {
+                    color: '#000000',
+                    fontSize: '10px',
+                  },
                   content: {
-                    color: '#eedfc0',
+                    color: '1#88887b',
                     fontSize: '10px',
                   },
                 }}
