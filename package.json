@@ -3,6 +3,7 @@
   "author": "“霁月” <“1423154431@qq.com”>",
   "scripts": {
     "build": "max build",
+    "clean": "node -e \"const fs = require('fs'); const path = require('path'); ['dist', 'node_modules', '.umi', '.umi-production', '.eslintcache'].forEach(dir => { const p = path.join(__dirname, dir); if (fs.existsSync(p)) { fs.rmSync(p, { recursive: true, force: true }); console.log('Deleted:', dir); } });\"",
     "dev": "max dev",
     "format": "prettier --cache --write .",
     "postinstall": "max setup",
@@ -33,6 +34,7 @@
     "prettier": "^2.8.8",
     "prettier-plugin-organize-imports": "^3.2.4",
     "prettier-plugin-packagejson": "^2.5.22",
+    "rimraf": "^5.0.5",
     "tailwindcss": "^4.2.4",
     "typescript": "^5.9.3"
   }
