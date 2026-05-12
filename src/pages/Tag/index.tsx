@@ -1,41 +1,35 @@
-import { getTagList } from '@/services/tag';
 import type { TagInfo } from '@/types';
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
-import { Button, Space, Tag, message } from 'antd';
-import React, { useRef, useState } from 'react';
+import { useModel } from '@umijs/max';
+import { Button, Space, Switch, Tag } from 'antd';
+import React, { useRef } from 'react';
 import EditModal from './components/EditModal';
 
 /**
  * 会员标签管理页面
+ *
+ * - 所有数据操作通过 useModel('tag') 完成
+ * - 弹窗开关由 model 控制，无需本地 state
+ * - EditModal 也通过 useModel('tag') 通信，自动同步
  */
 const TagPage: React.FC = () => {
   const actionRef = useRef<ActionType>();
-  const [editModalVisible, setEditModalVisible] = useState(false);
-  const [selectedTagId, setSelectedTagId] = useState<number | null>(null);
+  const tagModel = useModel('tag');
 
-  const handleAdd = () => {
-    setSelectedTagId(null);
-    setEditModalVisible(true);
-  };
+  // model 未初始化时显示加载状态
+  if (!tagModel) {
+    return <PageContainer loading />;
+  }
 
-  const handleEdit = (tagId: number) => {
-    setSelectedTagId(tagId);
-    setEditModalVisible(true);
-  };
-
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const handleDelete = async (_tagId: number) => {
-    // TODO: 实现删除逻辑
-    message.success('删除成功');
-    actionRef.current?.reload();
-  };
-
-  const handleModalSuccess = () => {
-    setEditModalVisible(false);
-    actionRef.current?.reload();
-  };
+  const {
+    fetchTagList = async () => ({ data: [], total: 0 }),
+    removeTag = async () => {},
+    editTag = async () => {},
+    openAddModal = () => {},
+    openEditModal = () => {},
+  } = tagModel;
 
   const columns: ProColumns<TagInfo>[] = [
     {
@@ -53,6 +47,28 @@ const TagPage: React.FC = () => {
       title: '标签标识',
       dataIndex: 'code',
       width: 150,
+      search: false,
+    },
+    {
+      title: '标签预览',
+      dataIndex: 'color',
+      width: 150,
+      search: false,
+      render: (_, record: TagInfo) => (
+        <span
+          style={{
+            display: 'inline-block',
+            padding: '4px 14px',
+            backgroundColor: record.color,
+            color: '#fff',
+            fontSize: '13px',
+            fontWeight: 500,
+            borderRadius: '6px',
+          }}
+        >
+          {record.name}
+        </span>
+      ),
     },
     {
       title: '绑定小程序功能',
@@ -68,7 +84,6 @@ const TagPage: React.FC = () => {
                 color={record.color}
                 style={{
                   padding: '4px 12px',
-                  borderRadius: '16px',
                   fontSize: '12px',
                   fontWeight: 500,
                   border: `1px solid ${record.color}`,
@@ -95,9 +110,15 @@ const TagPage: React.FC = () => {
         1: { text: '启用', status: 'success' },
       },
       render: (_, record) => (
-        <Tag color={record.status === 1 ? 'success' : 'default'}>
-          {record.status === 1 ? '启用' : '禁用'}
-        </Tag>
+        <Switch
+          checked={record.status === 1}
+          checkedChildren="启用"
+          unCheckedChildren="禁用"
+          onChange={async (checked) => {
+            await editTag({ id: record.id, status: checked ? 1 : 0 });
+            actionRef.current?.reload();
+          }}
+        />
       ),
     },
     {
@@ -117,7 +138,7 @@ const TagPage: React.FC = () => {
             type="link"
             size="small"
             icon={<EditOutlined />}
-            onClick={() => handleEdit(record.id)}
+            onClick={() => openEditModal(record.id)}
           >
             编辑
           </Button>
@@ -126,7 +147,10 @@ const TagPage: React.FC = () => {
             danger
             size="small"
             icon={<DeleteOutlined />}
-            onClick={() => handleDelete(record.id)}
+            onClick={async () => {
+              await removeTag(record.id);
+              actionRef.current?.reload();
+            }}
           >
             删除
           </Button>
@@ -152,48 +176,35 @@ const TagPage: React.FC = () => {
             key="add"
             type="primary"
             icon={<PlusOutlined />}
-            onClick={handleAdd}
+            onClick={openAddModal}
           >
             新建标签
           </Button>,
         ]}
         request={async (params) => {
-          try {
-            const res = await getTagList({
-              current: params.current,
-              pageSize: params.pageSize,
-              name: params.name,
-              status: params.status,
-            });
-            return {
-              data: res.data.list || [],
-              success: true,
-              total: res.data.total || 0,
-            };
-          } catch (error) {
-            message.error('获取标签列表失败');
-            return {
-              data: [],
-              success: false,
-            };
-          }
+          const result = await fetchTagList({
+            current: params.current,
+            pageSize: params.pageSize,
+            name: params.name,
+            status: params.status,
+          });
+          return {
+            data: result.data,
+            success: true,
+            total: result.total,
+          };
         }}
         columns={columns}
         pagination={{
           pageSize: 10,
           showSizeChanger: true,
           showQuickJumper: true,
-          showTotal: (total) => `共 ${total} 条`,
+          showTotal: (total: number) => `共 ${total} 条`,
         }}
       />
 
-      {/* 编辑弹窗 */}
-      <EditModal
-        visible={editModalVisible}
-        tagId={selectedTagId}
-        onCancel={() => setEditModalVisible(false)}
-        onSuccess={handleModalSuccess}
-      />
+      {/* EditModal 通过 useModel('tag') 与列表通信，无需传 props */}
+      <EditModal />
     </PageContainer>
   );
 };
