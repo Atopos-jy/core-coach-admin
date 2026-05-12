@@ -16,4 +16,6 @@ export interface TimelineItem {
   event: string;
   time: string;
   state: string;
+  username: string;
+  avatar: string;
 }
