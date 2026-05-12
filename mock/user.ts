@@ -1,3 +1,9 @@
+// 生成随机标签ID（每个用户随机分配1个标签）
+const generateRandomTag = (userId: number) => {
+  const allTagIds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
+  return allTagIds[userId % allTagIds.length];
+};
+
 const mockCoaches = Array.from({ length: 50 }, (_, i) => ({
   id: i + 1,
   avatar: '',
@@ -14,6 +20,8 @@ const mockCoaches = Array.from({ length: 50 }, (_, i) => ({
     i % 24,
   ).padStart(2, '0')}:${String(i % 60).padStart(2, '0')}:00`,
   status: 1,
+  tagId: generateRandomTag(i + 1), // 添加单个标签ID
+  maxDevices: [0, 1, 2, 3, 5][i % 5], // 添加最大设备数
 }));
 
 export default {
@@ -117,11 +125,36 @@ export default {
     });
   },
 
+  'POST /api/coach/batchUpdateStatus': (req: any, res: any) => {
+    const { ids, status } = req.body;
+    ids.forEach((id: number) => {
+      const coach = mockCoaches.find((c) => c.id === id);
+      if (coach) {
+        coach.status = status;
+      }
+    });
+
+    res.json({
+      code: 200,
+      data: null,
+      message: '批量修改成功',
+      success: true,
+    });
+  },
+
   'PUT /api/coach/update': (req: any, res: any) => {
-    const { id, ...updates } = req.body;
+    const { id, tagId, maxDevices, ...updates } = req.body;
     const coach = mockCoaches.find((c) => c.id === id);
     if (coach) {
       Object.assign(coach, updates);
+      // 更新标签
+      if (tagId !== undefined) {
+        coach.tagId = tagId;
+      }
+      // 更新最大设备数
+      if (maxDevices !== undefined) {
+        coach.maxDevices = maxDevices;
+      }
     }
 
     res.json({

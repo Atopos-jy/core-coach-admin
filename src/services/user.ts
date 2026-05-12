@@ -37,6 +37,16 @@ export const batchUpdateCoachLevel = (data: {
 };
 
 /**
+ * 批量更新教练状态
+ */
+export const batchUpdateCoachStatus = (data: {
+  ids: number[];
+  status: number;
+}) => {
+  return http.post<void>('/coach/batchUpdateStatus', data);
+};
+
+/**
  * 更新教练信息
  */
 export const updateCoachInfo = (data: Partial<UserInfo>) => {

@@ -1,13 +1,15 @@
-import { getCoachDetail, updateCoachInfo } from '@/services/user';
+import { getCoachDetail } from '@/services/user';
 import type { UserInfo } from '@/types';
-import { SaveOutlined } from '@ant-design/icons';
 import {
-  PageContainer,
-  ProCard,
-  ProDescriptions,
-} from '@ant-design/pro-components';
+  CalendarOutlined,
+  LockOutlined,
+  LoginOutlined,
+  PhoneOutlined,
+  UserOutlined,
+} from '@ant-design/icons';
+import { PageContainer, ProCard } from '@ant-design/pro-components';
 import { useNavigate, useParams } from '@umijs/max';
-import { Button, Form, Input, message, Space, Table, Tag } from 'antd';
+import { Avatar, Badge, Col, Row, Table, Tag } from 'antd';
 import React, { useEffect, useState } from 'react';
 
 const CoachDetail: React.FC = () => {
@@ -15,15 +17,18 @@ const CoachDetail: React.FC = () => {
   const navigate = useNavigate();
   const [coachInfo, setCoachInfo] = useState<UserInfo | null>(null);
   const [loading, setLoading] = useState(false);
-  const [editMode, setEditMode] = useState(false);
-  const [form] = Form.useForm();
+
+  // 格式化最大设备数显示
+  const formatMaxDevices = (maxDevices?: number) => {
+    if (!maxDevices || maxDevices === 0) return '不限制';
+    return `${maxDevices}台设备`;
+  };
 
   const fetchCoachDetail = async () => {
     setLoading(true);
     try {
       const res = await getCoachDetail(Number(id));
       setCoachInfo(res);
-      form.setFieldsValue(res);
     } catch (error) {
       console.error('获取教练详情失败', error);
     } finally {
@@ -34,18 +39,6 @@ const CoachDetail: React.FC = () => {
   useEffect(() => {
     fetchCoachDetail();
   }, [id]);
-
-  const handleSave = async () => {
-    try {
-      const values = await form.validateFields();
-      await updateCoachInfo({ id: Number(id), ...values });
-      message.success('保存成功');
-      setEditMode(false);
-      fetchCoachDetail();
-    } catch (error) {
-      console.error('保存失败', error);
-    }
-  };
 
   const levelHistoryData = [
     {
@@ -64,86 +57,129 @@ const CoachDetail: React.FC = () => {
     },
   ];
 
-  const usageStats = [
-    { key: '1', type: '问答次数', value: 128, limit: 100 },
-    { key: '2', type: '游戏创作次数', value: 15, limit: 10 },
-    { key: '3', type: '视频分析次数', value: 8, limit: 20 },
-    { key: '4', type: '教案生成次数', value: 5, limit: 15 },
-  ];
-
   return (
     <PageContainer
-      breadcrumbRender={() => null}
+      breadcrumb={{}}
       header={{
         title: '教练详情',
-        onBack: () => navigate('/user/list'),
+        onBack: () => navigate('/user'),
       }}
     >
-      <ProCard loading={loading}>
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            marginBottom: 16,
-          }}
-        >
-          <h3>个人资料</h3>
-          {!editMode ? (
-            <Button icon={<SaveOutlined />} onClick={() => setEditMode(true)}>
-              编辑
-            </Button>
-          ) : (
-            <Space>
-              <Button onClick={() => setEditMode(false)}>取消</Button>
-              <Button
-                type="primary"
-                icon={<SaveOutlined />}
-                onClick={handleSave}
+      <ProCard loading={loading} title="个人资料">
+        <Row gutter={[24, 24]}>
+          {/* 左侧：头像、昵称、状态、标签 */}
+          <Col xs={24} md={12} lg={10}>
+            <div className="flex flex-row items-center py-6">
+              {/* 头像 */}
+              <Badge
+                status={coachInfo?.status === 1 ? 'success' : 'default'}
+                offset={[-10, 10]}
               >
-                保存
-              </Button>
-            </Space>
-          )}
-        </div>
-        <Form form={form}>
-          <ProDescriptions column={2}>
-            <ProDescriptions.Item label="昵称">
-              {editMode ? (
-                <Form.Item name="nickname" noStyle>
-                  <Input />
-                </Form.Item>
-              ) : (
-                coachInfo?.nickname
-              )}
-            </ProDescriptions.Item>
+                <Avatar
+                  size={200}
+                  src={coachInfo?.avatar}
+                  icon={!coachInfo?.avatar && <UserOutlined />}
+                  className="bg-gray-100 border-4 border-white shadow-md"
+                />
+              </Badge>
 
-            <ProDescriptions.Item label="手机号">
-              {editMode ? (
-                <Form.Item name="phone" noStyle>
-                  <Input />
-                </Form.Item>
-              ) : (
-                coachInfo?.phone
-              )}
-            </ProDescriptions.Item>
+              <div>
+                {/* 昵称 */}
+                <h2 className="mt-5 ml-10 mb-3 text-2xl font-semibold text-gray-900">
+                  {coachInfo?.nickname || '未设置昵称'}
+                </h2>
 
-            <ProDescriptions.Item label="所属门店">
-              {coachInfo?.storeName}
-            </ProDescriptions.Item>
+                {/* 状态标签 */}
+                <div className="mb-4 ml-10">
+                  <Tag
+                    color={coachInfo?.status === 1 ? 'success' : 'default'}
+                    className="text-sm px-4 py-1 rounded"
+                  >
+                    {coachInfo?.status === 1 ? '启用' : '禁用'}
+                  </Tag>
+                  <Tag color="blue" className="text-sm px-4 py-1 rounded">
+                    {coachInfo?.levelName || '未设置等级'}
+                  </Tag>
+                </div>
+              </div>
+            </div>
+          </Col>
 
-            <ProDescriptions.Item label="会员等级">
-              <Tag color="blue">{coachInfo?.levelName}</Tag>
-            </ProDescriptions.Item>
+          {/* 右侧：详细信息 */}
+          <Col xs={24} md={12} lg={14}>
+            <div className="grid grid-cols-2 gap-x-12 gap-y-4 mt-10">
+              {/* 邮箱 */}
+              <div className="flex items-start">
+                <PhoneOutlined
+                  className="mr-2 text-base"
+                  style={{ color: 'var(--primary-color)' }}
+                />
+                <div className="flex-1">
+                  <div className="text-base text-gray-600">邮箱：</div>
+                  <div
+                    className="text-base"
+                    style={{ color: 'var(--text-primary)' }}
+                  >
+                    {coachInfo?.phone || '-'}
+                  </div>
+                </div>
+              </div>
 
-            <ProDescriptions.Item label="注册时间">
-              {coachInfo?.registerTime}
-            </ProDescriptions.Item>
+              {/* 最大手机登录限制 */}
+              <div className="flex items-start">
+                <LockOutlined
+                  className="mr-2 text-base"
+                  style={{ color: 'var(--primary-color)' }}
+                />
+                <div className="flex-1">
+                  <div className="text-base text-gray-600">
+                    最大手机登录限制：
+                  </div>
+                  <div
+                    className="text-base"
+                    style={{ color: 'var(--text-primary)' }}
+                  >
+                    {formatMaxDevices(coachInfo?.maxDevices)}
+                  </div>
+                </div>
+              </div>
 
-            <ProDescriptions.Item label="最后登录">
-              {coachInfo?.lastLoginTime}
-            </ProDescriptions.Item>
-          </ProDescriptions>
-        </Form>
+              {/* 注册时间 */}
+              <div className="flex items-start">
+                <CalendarOutlined
+                  className="mr-2 text-base"
+                  style={{ color: 'var(--primary-color)' }}
+                />
+                <div className="flex-1">
+                  <div className="text-base text-gray-600">注册时间：</div>
+                  <div
+                    className="text-base"
+                    style={{ color: 'var(--text-primary)' }}
+                  >
+                    {coachInfo?.registerTime || '-'}
+                  </div>
+                </div>
+              </div>
+
+              {/* 最后登录时间 */}
+              <div className="flex items-start">
+                <LoginOutlined
+                  className="mr-2 text-base"
+                  style={{ color: 'var(--primary-color)' }}
+                />
+                <div className="flex-1">
+                  <div className="text-base text-gray-600">最后登录时间：</div>
+                  <div
+                    className="text-base"
+                    style={{ color: 'var(--text-primary)' }}
+                  >
+                    {coachInfo?.lastLoginTime || '-'}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Col>
+        </Row>
       </ProCard>
 
       <ProCard title="会员等级变更历史" style={{ marginTop: 16 }}>
@@ -159,22 +195,6 @@ const CoachDetail: React.FC = () => {
                   {record.from} <Tag color="red">→</Tag> {record.to}
                 </span>
               ),
-            },
-          ]}
-          pagination={false}
-        />
-      </ProCard>
-
-      <ProCard title="使用统计" style={{ marginTop: 16 }}>
-        <Table
-          dataSource={usageStats}
-          columns={[
-            { title: '类型', dataIndex: 'type' },
-            { title: '已用次数', dataIndex: 'value' },
-            {
-              title: '次数上限',
-              dataIndex: 'limit',
-              render: (value) => (value === -1 ? '无限' : value),
             },
           ]}
           pagination={false}

@@ -45,6 +45,12 @@ export default defineConfig({
       component: './User/List',
     },
     {
+      path: '/user/detail/:id',
+      name: '用户详情',
+      component: './User/Detail',
+      hideInMenu: true,
+    },
+    {
       path: '/tag',
       name: '会员标签管理',
       icon: 'TagsOutlined',
