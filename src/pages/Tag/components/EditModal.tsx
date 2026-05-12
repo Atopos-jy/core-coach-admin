@@ -51,11 +51,6 @@ const EditModal: React.FC = () => {
     }
   }, [editModalVisible, selectedTagId, fetchTagDetail, form, isEdit]);
 
-  // model 未初始化时不渲染
-  if (!tagModel) {
-    return null;
-  }
-
   const handleSubmit = async () => {
     try {
       const values = await form.validateFields();
