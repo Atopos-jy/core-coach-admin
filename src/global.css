@@ -1,4 +1,4 @@
-@import (css) 'tailwindcss';
+@import 'tailwindcss';
 
 /* =========================
     CSS 变量定义
@@ -70,11 +70,11 @@ body {
   box-shadow: var(--box-shadow-base);
   border: none;
   transition: transform 0.2s ease;
+}
 
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--box-shadow-hover);
-  }
+.ant-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--box-shadow-hover);
 }
 
 /* =========================
@@ -105,10 +105,10 @@ body {
   );
   border: none;
   transition: opacity 0.2s ease;
+}
 
-  &:hover {
-    opacity: 0.9;
-  }
+.ant-btn-primary:hover {
+  opacity: 0.9;
 }
 
 /* =========================
