@@ -104,19 +104,12 @@ const TagPage: React.FC = () => {
       width: 150,
       search: false,
       render: (_, record: TagInfo) => (
-        <span
-          style={{
-            display: 'inline-block',
-            padding: '4px 14px',
-            backgroundColor: record.color,
-            color: '#fff',
-            fontSize: '13px',
-            fontWeight: 500,
-            borderRadius: '6px',
-          }}
+        <div
+          className="inline-block px-3.5 py-1 text-sm font-medium text-white rounded"
+          style={{ backgroundColor: record.color }}
         >
           {record.name}
-        </span>
+        </div>
       ),
     },
     {
@@ -125,7 +118,7 @@ const TagPage: React.FC = () => {
       width: 300,
       search: false,
       render: (_, record: TagInfo) => (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1">
           {record.features && record.features.length > 0 ? (
             record.features.map((feature, index) => (
               <Tag
@@ -144,7 +137,7 @@ const TagPage: React.FC = () => {
               </Tag>
             ))
           ) : (
-            <span className="text-gray-400">未绑定功能</span>
+            <span className="text-gray-400 text-sm">未绑定功能</span>
           )}
         </div>
       ),
@@ -201,7 +194,7 @@ const TagPage: React.FC = () => {
                   // 跳转到用户列表页，并筛选该标签的用户
                   history.push(`/user?tagId=${record.id}`);
                 }}
-                style={{ padding: 0 }}
+                className="p-0"
               >
                 查看
               </Button>

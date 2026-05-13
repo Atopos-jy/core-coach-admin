@@ -126,49 +126,25 @@ const EditModal: React.FC = () => {
           name="color"
           rules={[{ required: true, message: '请选择标签颜色' }]}
         >
-          <div
-            style={{ display: 'flex', alignItems: 'flex-start', gap: '24px' }}
-          >
+          <div className="flex items-start gap-6">
             {/* 颜色选择区（选项来自 model） */}
-            <div
-              style={{
-                display: 'flex',
-                gap: '12px',
-                flexWrap: 'wrap',
-                flex: 1,
-              }}
-            >
+            <div className="flex flex-wrap gap-3 flex-1">
               {colorOptions.map((color) => (
                 <div
                   key={color.value}
                   onClick={() => form.setFieldsValue({ color: color.value })}
+                  className="w-16 h-16 rounded-lg cursor-pointer transition-all flex items-center justify-center"
                   style={{
-                    width: '64px',
-                    height: '64px',
-                    borderRadius: '12px',
                     backgroundColor: color.value,
-                    cursor: 'pointer',
                     border:
                       watchedColor === color.value
                         ? '3px solid #000'
                         : '2px solid #eee',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    transition: 'all 0.2s',
                   }}
                   title={color.label}
                 >
                   {watchedColor === color.value && (
-                    <span
-                      style={{
-                        color: '#fff',
-                        fontSize: '24px',
-                        fontWeight: 'bold',
-                      }}
-                    >
-                      ✓
-                    </span>
+                    <span className="text-white text-2xl font-bold">✓</span>
                   )}
                 </div>
               ))}
@@ -176,34 +152,11 @@ const EditModal: React.FC = () => {
 
             {/* 预览区 */}
             {watchedColor && (
-              <div
-                style={{
-                  flexShrink: 0,
-                  width: '200px',
-                  padding: '16px',
-                  backgroundColor: '#f5f5f5',
-                  borderRadius: '8px',
-                }}
-              >
+              <div className="flex-shrink-0 w-48 p-4 bg-gray-100 rounded-lg">
+                <div className="text-xs mb-3 text-gray-600">预览效果</div>
                 <div
-                  style={{
-                    fontSize: '12px',
-                    marginBottom: '12px',
-                    color: '#666',
-                  }}
-                >
-                  预览效果
-                </div>
-                <div
-                  style={{
-                    display: 'inline-block',
-                    padding: '8px 20px',
-                    backgroundColor: watchedColor,
-                    color: '#fff',
-                    fontSize: '14px',
-                    fontWeight: 500,
-                    borderRadius: '8px',
-                  }}
+                  className="inline-block px-5 py-2 text-white text-sm font-medium rounded-lg"
+                  style={{ backgroundColor: watchedColor }}
                 >
                   {watchedName || '标签名称'}
                 </div>
@@ -214,14 +167,8 @@ const EditModal: React.FC = () => {
 
         {/* 功能权限选项来自 model */}
         <Form.Item label="绑定小程序功能" name="features">
-          <Checkbox.Group style={{ width: '100%' }}>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(4, 1fr)',
-                gap: '16px',
-              }}
-            >
+          <Checkbox.Group className="w-full">
+            <div className="grid grid-cols-4 gap-4">
               {featureOptions.map((option) => (
                 <Checkbox key={option.value} value={option.value}>
                   {option.label}

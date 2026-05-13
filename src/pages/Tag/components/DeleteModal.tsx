@@ -73,35 +73,17 @@ const DeleteModal: React.FC<DeleteModalProps> = ({
   return (
     <Modal
       title={
-        <div style={{ fontSize: 16, fontWeight: 600, color: '#1f2329' }}>
-          删除标签
-        </div>
+        <div className="text-base font-semibold text-gray-900">删除标签</div>
       }
       open={visible}
       onCancel={onCancel}
       width={520}
       footer={
-        <div
-          style={{
-            borderTop: '1px solid #f0f0f0',
-            paddingTop: 16,
-            display: 'flex',
-            justifyContent: 'flex-end',
-            gap: 12,
-          }}
-        >
+        <div className="border-t border-gray-200 pt-4 flex justify-end gap-3">
           <button
             type="button"
             onClick={onCancel}
-            style={{
-              padding: '6px 16px',
-              border: '1px solid #d9d9d9',
-              borderRadius: 6,
-              background: '#fff',
-              cursor: 'pointer',
-              fontSize: 14,
-              color: '#333',
-            }}
+            className="px-4 py-1.5 border border-gray-300 rounded bg-white cursor-pointer text-sm text-gray-800 hover:bg-gray-50 transition-colors"
           >
             取消
           </button>
@@ -109,27 +91,11 @@ const DeleteModal: React.FC<DeleteModalProps> = ({
             type="button"
             onClick={handleConfirm}
             disabled={!canConfirm || loading}
-            style={{
-              padding: '6px 16px',
-              border: 'none',
-              borderRadius: 6,
-              background: canConfirm && !loading ? '#f53f3f' : '#d9d9d9',
-              color: '#fff',
-              cursor: canConfirm && !loading ? 'pointer' : 'not-allowed',
-              fontSize: 14,
-              fontWeight: 500,
-              transition: 'background 0.3s',
-            }}
-            onMouseEnter={(e) => {
-              if (canConfirm && !loading) {
-                e.currentTarget.style.background = '#d93026';
-              }
-            }}
-            onMouseLeave={(e) => {
-              if (canConfirm && !loading) {
-                e.currentTarget.style.background = '#f53f3f';
-              }
-            }}
+            className={`px-4 py-1.5 border-none rounded text-white text-sm font-medium transition-colors ${
+              canConfirm && !loading
+                ? 'bg-red-600 cursor-pointer hover:bg-red-700'
+                : 'bg-gray-300 cursor-not-allowed'
+            }`}
           >
             {loading ? '删除中...' : '确认删除'}
           </button>
@@ -139,14 +105,12 @@ const DeleteModal: React.FC<DeleteModalProps> = ({
         body: { paddingTop: 12 },
       }}
     >
-      <div style={{ fontSize: 14, color: '#666', marginBottom: 16 }}>
+      <div className="text-sm text-gray-600 mb-4">
         是否确定删除
-        <span style={{ color: '#fa8c16', fontWeight: 600, margin: '0 4px' }}>
-          【{tagName}】
-        </span>
+        <span className="text-amber-600 font-semibold mx-1">【{tagName}】</span>
         ？删除后不可恢复。
         {isDisabled && (
-          <div style={{ fontSize: 12, color: '#999', marginTop: 4 }}>
+          <div className="text-xs text-gray-500 mt-1">
             该标签已禁用，删除不影响历史用户数据
           </div>
         )}
@@ -158,13 +122,7 @@ const DeleteModal: React.FC<DeleteModalProps> = ({
           message="当前标签下无关联用户，可直接删除"
           type="success"
           showIcon
-          style={{
-            marginBottom: 16,
-            borderRadius: 6,
-            backgroundColor: '#f6ffed',
-            borderColor: '#b7eb8f',
-          }}
-          icon={<span style={{ color: '#52c41a', fontSize: 16 }}>✓</span>}
+          className="mb-4 rounded"
         />
       ) : (
         <>
@@ -172,33 +130,12 @@ const DeleteModal: React.FC<DeleteModalProps> = ({
             message={`该标签下共有 ${userCount} 名关联用户，删除前需选择用户迁移方式`}
             type="warning"
             showIcon
-            style={{
-              marginBottom: 16,
-              borderRadius: 6,
-              backgroundColor: '#fff7e6',
-              borderColor: '#ffd591',
-            }}
-            icon={<span style={{ color: '#fa8c16', fontSize: 16 }}>⚠</span>}
+            className="mb-4 rounded"
           />
 
           {/* 迁移选项区域 */}
-          <div
-            style={{
-              background: '#fff',
-              border: '1px solid #e8e8e8',
-              borderRadius: 8,
-              padding: 16,
-              marginBottom: 16,
-            }}
-          >
-            <div
-              style={{
-                fontSize: 14,
-                fontWeight: 600,
-                color: '#333',
-                marginBottom: 12,
-              }}
-            >
+          <div className="bg-white border border-gray-200 rounded-lg p-4 mb-4">
+            <div className="text-sm font-semibold text-gray-900 mb-3">
               选择用户迁移方式
             </div>
 
@@ -210,37 +147,27 @@ const DeleteModal: React.FC<DeleteModalProps> = ({
                   setTargetTagId(null);
                 }
               }}
-              style={{ width: '100%' }}
+              className="w-full"
             >
-              <Space direction="vertical" size={12} style={{ width: '100%' }}>
+              <Space direction="vertical" size={12} className="w-full">
                 {/* 选项1：一键迁移为基础问答功能（默认标签） */}
                 <div>
                   <Radio
                     value="default"
-                    style={{ fontSize: 14, color: '#333' }}
+                    className="text-sm text-gray-900"
                     disabled={!defaultTag}
                   >
                     一键迁移为基础问答功能（默认权限）
                     {defaultTag && (
                       <span
-                        style={{
-                          marginLeft: 8,
-                          color: defaultTag.color,
-                          fontWeight: 600,
-                        }}
+                        className="ml-2 font-semibold"
+                        style={{ color: defaultTag.color }}
                       >
                         【{defaultTag.name}】
                       </span>
                     )}
                   </Radio>
-                  <div
-                    style={{
-                      fontSize: 12,
-                      color: '#999',
-                      marginLeft: 24,
-                      marginTop: 4,
-                    }}
-                  >
+                  <div className="text-xs text-gray-500 ml-6 mt-1">
                     {defaultTag
                       ? `自动将所有关联用户迁移至【${defaultTag.name}】标签，用户将拥有默认权限`
                       : '系统未设置默认标签，请选择手动迁移'}
@@ -249,11 +176,11 @@ const DeleteModal: React.FC<DeleteModalProps> = ({
 
                 {/* 选项2：手动迁移至其他指定标签 */}
                 <div>
-                  <Radio value="custom" style={{ fontSize: 14, color: '#333' }}>
+                  <Radio value="custom" className="text-sm text-gray-900">
                     手动迁移至其他指定标签
                   </Radio>
                   {migrateType === 'custom' && (
-                    <div style={{ marginLeft: 24, marginTop: 8 }}>
+                    <div className="ml-6 mt-2">
                       <TagSelector
                         tagList={availableTags}
                         value={targetTagId}
@@ -261,13 +188,7 @@ const DeleteModal: React.FC<DeleteModalProps> = ({
                         allowClear={false}
                         onlyEnabled={false}
                       />
-                      <div
-                        style={{
-                          fontSize: 12,
-                          color: '#999',
-                          marginTop: 4,
-                        }}
-                      >
+                      <div className="text-xs text-gray-500 mt-1">
                         仅显示正常启用、未删除的标签
                       </div>
                     </div>
