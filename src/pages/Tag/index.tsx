@@ -276,8 +276,12 @@ const TagPage: React.FC = () => {
         }}
       />
 
-      {/* EditModal 通过 useModel('tag') 与列表通信，无需传 props */}
-      <EditModal />
+      {/* EditModal 通过 useModel('tag') 与列表通信，完成后刷新列表 */}
+      <EditModal
+        onSuccess={() => {
+          actionRef.current?.reload();
+        }}
+      />
 
       {/* 删除确认弹窗 */}
       {deleteTagInfo && (

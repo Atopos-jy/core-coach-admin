@@ -6,11 +6,18 @@ import React, { useEffect } from 'react';
  * 标签编辑弹窗
  *
  * - 弹窗开关、tagId 来自 useModel('tag')，无需 props 传递
- * - 颜色选项、功能权限选项来自 useModel('tag')（全局配置）
+ * - 颜色选项来自 useModel('tag')（全局配置）
+ * - 功能权限选项来自 useModel('skill')（全局配置）
  * - 表单字段由 Form 内部管理，颜色预览用 Form.useWatch
+ * - 完成编辑后通过 onSuccess 回调通知父组件刷新列表
  */
-const EditModal: React.FC = () => {
+interface EditModalProps {
+  onSuccess?: () => void;
+}
+
+const EditModal: React.FC<EditModalProps> = ({ onSuccess }) => {
   const tagModel = useModel('tag');
+  const skillModel = useModel('skill');
   const [form] = Form.useForm();
   const [loading, setLoading] = React.useState(false);
 
@@ -25,8 +32,9 @@ const EditModal: React.FC = () => {
     addTag = async () => {},
     editTag = async () => {},
     colorOptions = [],
-    featureOptions = [],
   } = tagModel ?? {};
+
+  const { skillOptions = [] } = skillModel ?? {};
 
   const isEdit = selectedTagId !== null;
 
@@ -80,6 +88,8 @@ const EditModal: React.FC = () => {
       }
 
       closeModal();
+      // 编辑完成后调用回调函数刷新列表
+      onSuccess?.();
     } catch {
       // validateFields 失败时不处理，antd 会自动显示校验信息
     } finally {
@@ -165,11 +175,11 @@ const EditModal: React.FC = () => {
           </div>
         </Form.Item>
 
-        {/* 功能权限选项来自 model */}
+        {/* 功能权限选项来自 skill model */}
         <Form.Item label="绑定小程序功能" name="features">
           <Checkbox.Group className="w-full">
             <div className="grid grid-cols-4 gap-4">
-              {featureOptions.map((option) => (
+              {skillOptions.map((option) => (
                 <Checkbox key={option.value} value={option.value}>
                   {option.label}
                 </Checkbox>

@@ -3,11 +3,12 @@
  *
  * 职责：
  * - 标签列表的增删改查
- * - 颜色选项、功能权限选项（静态配置）
+ * - 颜色选项（静态配置）
  * - 弹窗开关与当前编辑的 tagId
  *
  * 不在此处管理：
  * - 弹窗内部表单字段（由 Form 自己管理）
+ * - 功能权限选项（由 skill model 管理）
  */
 
 import {
@@ -29,19 +30,6 @@ export const COLOR_OPTIONS = [
   { label: '紫色', value: '#9254de' },
   { label: '红色', value: '#ff4d4f' },
   { label: '灰色', value: '#8c8c8c' },
-];
-
-/** 小程序功能权限选项（全局共享） */
-export const FEATURE_OPTIONS = [
-  { label: '查看动作库', value: '查看动作库' },
-  { label: '查看教案', value: '查看教案' },
-  { label: '教案导', value: '教案导' },
-  { label: '会员中心', value: '会员中心' },
-  { label: '个人中心', value: '个人中心' },
-  { label: '查看游戏', value: '查看游戏' },
-  { label: '视频学习', value: '视频学习' },
-  { label: '课程预约', value: '课程预约' },
-  { label: '校案导', value: '校案导' },
 ];
 
 const useTagModel = () => {
@@ -149,7 +137,6 @@ const useTagModel = () => {
     getDefaultTag,
     // 静态配置
     colorOptions: COLOR_OPTIONS,
-    featureOptions: FEATURE_OPTIONS,
   };
 };
 
