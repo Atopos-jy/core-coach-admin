@@ -54,6 +54,13 @@ export const updateCoachInfo = (data: Partial<UserInfo>) => {
 };
 
 /**
+ * 删除用户
+ */
+export const deleteUser = (id: number) => {
+  return http.delete<void>(`/coach/${id}`);
+};
+
+/**
  * 更新个人信息
  */
 export const updateUserInfo = (data: any) => {

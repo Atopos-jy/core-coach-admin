@@ -44,11 +44,9 @@ const EditModal: React.FC<EditModalProps> = ({
     try {
       const res = await getCoachDetail(userId);
       form.setFieldsValue({
-        tagId: res.tagId,
         nickname: res.nickname,
-        phone: res.phone,
         status: res.status === 1,
-        maxDevices: 0, // 默认不限制，需要从后端获取
+        maxDevices: res.maxDevices || 0,
       });
       // 回填用户已选标签
       setSelectedTag(res.tagId || null);
@@ -113,20 +111,6 @@ const EditModal: React.FC<EditModalProps> = ({
             rules={[{ required: true, message: '请输入昵称' }]}
           >
             <Input placeholder="请输入昵称" size="large" />
-          </Form.Item>
-
-          <Form.Item
-            label={<span className="text-gray-700">手机号</span>}
-            name="phone"
-            rules={[
-              { required: true, message: '请输入手机号' },
-              {
-                pattern: /^1[3-9]\d{9}$/,
-                message: '请输入正确的手机号',
-              },
-            ]}
-          >
-            <Input placeholder="请输入手机号" size="large" />
           </Form.Item>
 
           <Form.Item name="status" valuePropName="checked">

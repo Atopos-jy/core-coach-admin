@@ -1,5 +1,6 @@
 import {
   batchUpdateCoachStatus,
+  deleteUser,
   exportCoachList,
   getCoachList,
 } from '@/services/user';
@@ -52,14 +53,13 @@ const CoachList: React.FC = () => {
   const handleDelete = (record: UserInfo) => {
     Modal.confirm({
       title: '确认删除',
-      content: `确定要删除用户"${record.nickname}"吗？`,
+      content: `确定要删除用户"${record.nickname}"吗？此操作不可恢复。`,
       okText: '确定',
       cancelText: '取消',
       okButtonProps: { danger: true },
       onOk: async () => {
         try {
-          // TODO: 调用删除接口
-          // await deleteUser(record.id);
+          await deleteUser(record.id);
           message.success('删除成功');
           actionRef.current?.reload();
         } catch (error) {
@@ -92,7 +92,6 @@ const CoachList: React.FC = () => {
       title: '会员标签',
       dataIndex: 'tagId',
       width: 120,
-      search: false,
       render: (_, record) => {
         if (!record.tagId) return '-';
         const tag = tagList.find((t) => t.id === record.tagId);

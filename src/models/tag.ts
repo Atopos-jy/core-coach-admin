@@ -66,9 +66,9 @@ const useTagModel = () => {
     setListLoading(true);
     try {
       const res = await getTagList(params);
-      setTagList(res.data.list || []);
-      setTotal(res.data.total || 0);
-      return { data: res.data.list || [], total: res.data.total || 0 };
+      setTagList(res.list || []);
+      setTotal(res.total || 0);
+      return { data: res.list || [], total: res.total || 0 };
     } catch {
       message.error('获取标签列表失败');
       return { data: [], total: 0 };

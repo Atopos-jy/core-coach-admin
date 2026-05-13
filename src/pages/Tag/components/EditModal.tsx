@@ -32,24 +32,40 @@ const EditModal: React.FC = () => {
 
   // 打开时：编辑则回填，新建则重置
   useEffect(() => {
-    if (editModalVisible && isEdit && fetchTagDetail) {
+    if (!editModalVisible) {
+      // 弹窗关闭时不做任何操作
+      return;
+    }
+
+    if (isEdit && fetchTagDetail && selectedTagId) {
+      // 编辑模式：获取详情并回填
       setLoading(true);
-      fetchTagDetail(selectedTagId!)
+      fetchTagDetail(selectedTagId)
         .then((res: any) => {
-          form.setFieldsValue({
+          console.log('标签详情数据:', res); // 调试日志
+          const formData = {
             name: res.name,
             code: res.code,
             color: res.color,
             features: res.features || [],
             status: res.status === 1,
-          });
+          };
+          console.log('表单回填数据:', formData); // 调试日志
+          form.setFieldsValue(formData);
         })
-        .catch(() => {})
+        .catch((err) => {
+          console.error('获取标签详情失败:', err);
+        })
         .finally(() => setLoading(false));
-    } else if (editModalVisible) {
+    } else {
+      // 新建模式：重置表单并设置默认值
       form.resetFields();
+      form.setFieldsValue({
+        status: true, // 默认启用
+        features: [],
+      });
     }
-  }, [editModalVisible, selectedTagId, fetchTagDetail, form, isEdit]);
+  }, [editModalVisible, selectedTagId, isEdit]);
 
   const handleSubmit = async () => {
     try {

@@ -7,10 +7,9 @@ import { UserInfo } from './user';
 
 export interface CoachListParams extends PageParams {
   nickname?: string;
-  phone?: string;
-  storeId?: number;
-  levelId?: number;
-  registerTimeRange?: [string, string];
+  tagId?: number; // 会员标签筛选
+  status?: number; // 状态筛选
+  createdAtRange?: [string, string]; // 创建时间范围
 }
 
 export type CoachListResponse = PageResult<UserInfo>;
