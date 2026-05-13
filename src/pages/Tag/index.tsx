@@ -8,8 +8,9 @@ import {
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
 import { history, useModel } from '@umijs/max';
-import { Badge, Button, Space, Switch, Tag } from 'antd';
-import React, { useRef } from 'react';
+import { Badge, Button, Space, Switch, Tag, message } from 'antd';
+import React, { useRef, useState } from 'react';
+import DeleteModal from './components/DeleteModal';
 import EditModal from './components/EditModal';
 
 /**
@@ -23,6 +24,15 @@ const TagPage: React.FC = () => {
   const actionRef = useRef<ActionType>();
   const tagModel = useModel('tag');
 
+  // 删除弹窗状态
+  const [deleteModalVisible, setDeleteModalVisible] = useState(false);
+  const [deleteTagInfo, setDeleteTagInfo] = useState<{
+    id: number;
+    name: string;
+    userCount: number;
+    status: number;
+  } | null>(null);
+
   // model 未初始化时显示加载状态
   if (!tagModel) {
     return <PageContainer loading />;
@@ -35,6 +45,40 @@ const TagPage: React.FC = () => {
     openAddModal = () => {},
     openEditModal = () => {},
   } = tagModel;
+
+  // 打开删除弹窗
+  const handleDelete = (record: TagInfo) => {
+    setDeleteTagInfo({
+      id: record.id,
+      name: record.name,
+      userCount: record.userCount || 0,
+      status: record.status,
+    });
+    setDeleteModalVisible(true);
+  };
+
+  // 确认删除
+  const handleConfirmDelete = async (migrateToTagId?: number) => {
+    if (!deleteTagInfo) return;
+
+    try {
+      // 如果有迁移目标标签，先迁移用户
+      if (migrateToTagId) {
+        // TODO: 调用用户迁移接口
+        // await migrateUsers(deleteTagInfo.id, migrateToTagId);
+        console.log(`迁移用户从标签 ${deleteTagInfo.id} 到 ${migrateToTagId}`);
+      }
+
+      // 删除标签
+      await removeTag(deleteTagInfo.id);
+      message.success('删除成功');
+      setDeleteModalVisible(false);
+      setDeleteTagInfo(null);
+      actionRef.current?.reload();
+    } catch (error) {
+      message.error('删除失败');
+    }
+  };
 
   const columns: ProColumns<TagInfo>[] = [
     {
@@ -186,10 +230,7 @@ const TagPage: React.FC = () => {
             danger
             size="small"
             icon={<DeleteOutlined />}
-            onClick={async () => {
-              await removeTag(record.id);
-              actionRef.current?.reload();
-            }}
+            onClick={() => handleDelete(record)}
           >
             删除
           </Button>
@@ -201,7 +242,7 @@ const TagPage: React.FC = () => {
   return (
     <PageContainer
       header={{
-        title: '会员标签管理',
+        title: '会员等级管理',
         subTitle: '管理会员标签，为用户分类和标记',
       }}
     >
@@ -244,6 +285,22 @@ const TagPage: React.FC = () => {
 
       {/* EditModal 通过 useModel('tag') 与列表通信，无需传 props */}
       <EditModal />
+
+      {/* 删除确认弹窗 */}
+      {deleteTagInfo && (
+        <DeleteModal
+          visible={deleteModalVisible}
+          tagId={deleteTagInfo.id}
+          tagName={deleteTagInfo.name}
+          userCount={deleteTagInfo.userCount}
+          isDisabled={deleteTagInfo.status === 0}
+          onCancel={() => {
+            setDeleteModalVisible(false);
+            setDeleteTagInfo(null);
+          }}
+          onConfirm={handleConfirmDelete}
+        />
+      )}
     </PageContainer>
   );
 };

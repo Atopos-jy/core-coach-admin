@@ -52,7 +52,7 @@ export default defineConfig({
     },
     {
       path: '/tag',
-      name: '会员标签管理',
+      name: '会员等级管理',
       icon: 'TagsOutlined',
       component: './Tag',
     },

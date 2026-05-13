@@ -122,6 +122,11 @@ const useTagModel = () => {
     setSelectedTagId(null);
   };
 
+  /** 获取默认标签 */
+  const getDefaultTag = () => {
+    return tagList.find((tag) => tag.isDefault && tag.status === 1);
+  };
+
   return {
     // 列表数据
     tagList,
@@ -140,6 +145,8 @@ const useTagModel = () => {
     openAddModal,
     openEditModal,
     closeModal,
+    // 辅助方法
+    getDefaultTag,
     // 静态配置
     colorOptions: COLOR_OPTIONS,
     featureOptions: FEATURE_OPTIONS,

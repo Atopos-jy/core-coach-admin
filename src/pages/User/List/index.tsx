@@ -92,10 +92,37 @@ const CoachList: React.FC = () => {
       title: '会员标签',
       dataIndex: 'tagId',
       width: 120,
+      search: false,
       render: (_, record) => {
         if (!record.tagId) return '-';
         const tag = tagList.find((t) => t.id === record.tagId);
-        return tag ? <Tag color={tag.color}>{tag.name}</Tag> : null;
+
+        // 标签已被删除
+        if (!tag) {
+          return (
+            <Tag color="#d9d9d9" style={{ color: '#999' }}>
+              已删除
+            </Tag>
+          );
+        }
+
+        // 标签已禁用（显示灰色，半透明）
+        if (tag.status === 0) {
+          return (
+            <Tag
+              color={tag.color}
+              style={{
+                opacity: 0.5,
+                filter: 'grayscale(50%)',
+              }}
+            >
+              {tag.name}
+            </Tag>
+          );
+        }
+
+        // 正常标签
+        return <Tag color={tag.color}>{tag.name}</Tag>;
       },
     },
     {

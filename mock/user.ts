@@ -1,6 +1,6 @@
 // 生成随机标签ID（每个用户随机分配1个标签）
 const generateRandomTag = (userId: number) => {
-  const allTagIds = [1001, 1002, 1003, 1004]; // 对应新的标签ID
+  const allTagIds = [1000, 1001, 1002, 1003, 1004]; // 1000 是默认标签
   return allTagIds[userId % allTagIds.length];
 };
 
@@ -155,6 +155,34 @@ export default {
       code: 200,
       data: coach,
       message: '更新成功',
+      success: true,
+    });
+  },
+
+  'POST /api/coach/create': (req: any, res: any) => {
+    const { nickname, phone, avatar } = req.body;
+    const newId = Math.max(...mockCoaches.map((c) => c.id)) + 1;
+    const now = new Date().toLocaleString('zh-CN', { hour12: false });
+
+    const newCoach = {
+      id: newId,
+      avatar: avatar || generateAvatar(newId),
+      nickname: nickname || `用户${newId}`,
+      phone: phone || `138${String(newId).padStart(8, '0')}`,
+      tagId: 1000, // 新用户默认使用基础问答功能标签
+      status: 1,
+      createdAt: now,
+      registerTime: now,
+      lastLoginTime: now,
+      maxDevices: 0, // 默认不限制设备数
+    };
+
+    mockCoaches.push(newCoach);
+
+    res.json({
+      code: 200,
+      data: newCoach,
+      message: '创建成功',
       success: true,
     });
   },

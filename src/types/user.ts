@@ -39,6 +39,7 @@ export interface TagInfo {
   code: string;
   color: string;
   status: number; // 0-禁用，1-启用
+  isDefault?: boolean; // 是否为默认标签
   createdAt: string;
   updatedAt: string;
   features?: string[]; // 绑定的小程序功能

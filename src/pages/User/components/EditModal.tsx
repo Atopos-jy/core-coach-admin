@@ -1,6 +1,7 @@
+import TagSelector from '@/components/TagSelector';
 import { getCoachDetail, updateCoachInfo } from '@/services/user';
 import { useModel } from '@umijs/max';
-import { Form, Input, message, Modal, Select, Switch, Tag } from 'antd';
+import { Form, Input, message, Modal, Select, Switch } from 'antd';
 import React, { useEffect, useState } from 'react';
 
 interface EditModalProps {
@@ -133,40 +134,13 @@ const EditModal: React.FC<EditModalProps> = ({
             会员标签
           </h3>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px 8px' }}>
-            {tagList
-              .filter((tag) => tag.status === 1)
-              .map((tag) => {
-                const isChecked = selectedTag === tag.id;
-                return (
-                  <Tag.CheckableTag
-                    key={tag.id}
-                    checked={isChecked}
-                    onChange={(checked) => {
-                      if (checked) {
-                        // 单选：只保留当前选中的
-                        setSelectedTag(tag.id);
-                      } else {
-                        // 取消选中
-                        setSelectedTag(null);
-                      }
-                    }}
-                    style={{
-                      borderColor: tag.color,
-                      color: isChecked ? '#fff' : tag.color,
-                      backgroundColor: isChecked ? tag.color : '#fff',
-                      padding: '4px 12px',
-                      borderRadius: 4,
-                      fontSize: 14,
-                      cursor: 'pointer',
-                      transition: 'all 0.3s ease',
-                    }}
-                  >
-                    {tag.name}
-                  </Tag.CheckableTag>
-                );
-              })}
-          </div>
+          <TagSelector
+            tagList={tagList}
+            value={selectedTag}
+            onChange={setSelectedTag}
+            allowClear={true}
+            onlyEnabled={true}
+          />
         </div>
 
         {/* 安全设置 */}

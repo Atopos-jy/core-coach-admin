@@ -1,5 +1,22 @@
 // 会员标签 mock 数据
+// 注意：
+// 1. id: 1000 是默认标签（基础问答功能），code 为 'default'
+// 2. 新用户首次登录时会自动分配默认标签
+// 3. 删除其他标签时，可以将用户迁移到默认标签
+// 4. 默认标签只有基础权限：个人中心
 const mockTags = [
+  {
+    id: 1000,
+    name: '基础问答功能',
+    code: 'default',
+    color: '#d9d9d9',
+    status: 1,
+    isDefault: true, // 默认标签
+    createdAt: '2024-01-01 00:00:00',
+    updatedAt: '2024-01-01 00:00:00',
+    features: ['个人中心'], // 默认权限：仅个人中心
+    userCount: 0, // 将在运行时计算
+  },
   {
     id: 1001,
     name: '核心教练',
@@ -9,7 +26,7 @@ const mockTags = [
     createdAt: '2024-05-01 12:00:00',
     updatedAt: '2024-05-01 12:00:00',
     features: ['查看动作库', '查看教案', '教案导', '会员中心', '个人中心'],
-    userCount: 0, // 将在运行时计算
+    userCount: 0,
   },
   {
     id: 1002,
