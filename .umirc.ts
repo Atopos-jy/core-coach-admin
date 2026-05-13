@@ -12,35 +12,16 @@ export default defineConfig({
     'process.env.MOCK': process.env.MOCK || 'false',
   },
   antd: {},
-  access: {
-    StrictMode: false,
-  },
+  access: {},
   model: {},
   initialState: {},
   request: {},
 
-  /**
-   * Tailwind CSS 全局样式
-   */
   cssLoaderModules: {
     exportLocalsConvention: 'camelCase',
   },
 
-  /**
-   * ✅ 核心：使用 Umi 自带 Layout
-   */
-  layout: {
-    layout: 'side',
-    navTheme: 'dark',
-    siderWidth: 220,
-    contentWidth: 'Fluid',
-    fixedHeader: false,
-    fixSiderbar: true,
-  },
-
-  /**
-   * ✅ 路由（菜单来源）
-   */
+  layout: {},
   routes: [
     {
       path: '/login',
@@ -53,7 +34,7 @@ export default defineConfig({
     },
     {
       path: '/dashboard',
-      name: '控制台',
+      name: '数据看板',
       icon: 'DashboardOutlined',
       component: './Dashboard',
     },
@@ -64,10 +45,22 @@ export default defineConfig({
       component: './User/List',
     },
     {
+      path: '/user/detail/:id',
+      name: '用户详情',
+      component: './User/Detail',
+      hideInMenu: true,
+    },
+    {
       path: '/tag',
-      name: '会员标签管理',
+      name: '会员等级管理',
       icon: 'TagsOutlined',
       component: './Tag',
+    },
+    {
+      path: '/skill',
+      name: '小程序技能管理',
+      icon: 'TagsOutlined',
+      component: './Skill',
     },
     {
       path: '/action',
@@ -75,19 +68,39 @@ export default defineConfig({
       icon: 'ThunderboltOutlined',
       routes: [
         {
-          path: '/action/game-property',
-          name: '游戏属性管理',
-          component: './Action/GameProperty',
+          path: '/action',
+          redirect: '/action/list',
+        },
+        {
+          path: '/action/list',
+          name: '动作列表',
+          component: './Action/List',
         },
         {
           path: '/action/props',
           name: '道具管理',
           component: './Action/Props',
         },
+      ],
+    },
+    {
+      path: '/game',
+      name: '游戏管理',
+      icon: 'PlayCircleOutlined',
+      routes: [
         {
-          path: '/action/game-list',
+          path: '/game',
+          redirect: '/game/list',
+        },
+        {
+          path: '/game/list',
           name: '游戏列表',
-          component: './Action/GameList',
+          component: './Game/List',
+        },
+        {
+          path: '/game/property',
+          name: '游戏属性',
+          component: './Game/Property',
         },
       ],
     },
@@ -98,15 +111,15 @@ export default defineConfig({
       component: './Lesson',
     },
     {
-      path: '/game',
-      name: '游戏管理',
-      icon: 'PlayCircleOutlined',
-      component: './Game',
+      path: '/music',
+      name: '音乐管理',
+      icon: 'AudioOutlined',
+      component: './Music',
     },
     {
       path: '/log',
       name: '操作日志',
-      icon: 'FileTextOutlined',
+      icon: 'HistoryOutlined',
       component: './Log',
     },
     {
@@ -115,13 +128,27 @@ export default defineConfig({
       icon: 'SettingOutlined',
       routes: [
         {
+          path: '/settings',
+          redirect: '/settings/admin',
+        },
+        {
           path: '/settings/admin',
           name: '管理员管理',
           component: './Settings/Admin',
         },
         {
+          path: '/settings/role',
+          name: '角色管理',
+          component: './Settings/Role',
+        },
+        {
+          path: '/settings/menu',
+          name: '菜单管理',
+          component: './Settings/Menu',
+        },
+        {
           path: '/settings/config',
-          name: '通用配置',
+          name: '系统配置',
           component: './Settings/Config',
         },
         {
@@ -130,6 +157,18 @@ export default defineConfig({
           component: './Settings/Security',
         },
       ],
+    },
+    {
+      path: '/profile',
+      name: '个人中心',
+      hideInMenu: true,
+      component: './Profile',
+    },
+    {
+      path: '/access',
+      name: '权限演示',
+      hideInMenu: true,
+      component: './Access',
     },
   ],
 

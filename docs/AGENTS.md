@@ -107,6 +107,15 @@ pages → models/hooks → services → utils/config
 13. 组件使用函数组件 + TypeScript
 14. 组件 Props 必须有类型定义
 
+### 状态管理规则
+
+15. 表单字段实时监听必须使用 `Form.useWatch`，禁止 `form.getFieldValue`
+16. 全局/跨组件状态使用 Umi Model（`src/models/`）+ `useModel`
+17. 组件内部状态使用 `React.useState`
+18. 禁止用 `useState` 存储表单字段值（会与 Form 状态不同步）
+
+**优先级：`Form.useWatch` → Umi 内置 hooks → `useState`**
+
 ### 样式规则
 
 15. 样式优先使用 Tailwind 类名

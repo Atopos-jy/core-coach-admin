@@ -18,7 +18,7 @@ const LogList: React.FC = () => {
       valueType: 'dateTime',
     },
     {
-      title: '操作人',
+      title: '操作者',
       dataIndex: 'operator',
       width: 120,
     },
@@ -67,7 +67,7 @@ const LogList: React.FC = () => {
   };
 
   return (
-    <PageContainer>
+    <PageContainer breadcrumbRender={() => null}>
       <ProTable<LogInfo>
         headerTitle="操作日志"
         actionRef={actionRef}
