@@ -13,7 +13,6 @@ const mockCoaches = Array.from({ length: 50 }, (_, i) => ({
   id: i + 1,
   avatar: generateAvatar(i + 1),
   nickname: `用户${i + 1}`,
-  phone: `138${String(i).padStart(8, '0')}`,
   tagId: generateRandomTag(i + 1), // 会员标签ID
   status: i % 10 === 0 ? 0 : 1, // 每10个用户有1个禁用
   createdAt: `2024-${String((i % 12) + 1).padStart(2, '0')}-${String(
@@ -115,6 +114,40 @@ export default {
       code: 200,
       data: null,
       message: `批量${status === 1 ? '启用' : '禁用'}成功`,
+      success: true,
+    });
+  },
+
+  'POST /api/coach/updateStatus': (req: any, res: any) => {
+    const { id, status } = req.body;
+
+    if (!id || status === undefined) {
+      res.status(400).json({
+        code: 400,
+        data: null,
+        message: '参数错误',
+        success: false,
+      });
+      return;
+    }
+
+    const coach = mockCoaches.find((c) => c.id === id);
+    if (!coach) {
+      res.status(404).json({
+        code: 404,
+        data: null,
+        message: '用户不存在',
+        success: false,
+      });
+      return;
+    }
+
+    coach.status = status;
+
+    res.json({
+      code: 200,
+      data: null,
+      message: `${status === 1 ? '启用' : '禁用'}成功`,
       success: true,
     });
   },

@@ -18,6 +18,7 @@ export interface UserInfo {
   lastLoginTime: string;
   createdAt?: string; // 创建时间
   status: number; // 状态：0-禁用，1-启用
+  tagStatus?: number; // 关联标签的状态（冗余字段，用于快速判断）
 }
 
 export interface AdminInfo {
