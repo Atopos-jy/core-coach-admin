@@ -92,7 +92,6 @@ const CoachList: React.FC = () => {
       title: '会员标签',
       dataIndex: 'tagId',
       width: 120,
-      search: false,
       render: (_, record) => {
         if (!record.tagId) return '-';
         const tag = tagList.find((t) => t.id === record.tagId);

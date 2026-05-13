@@ -4,17 +4,18 @@ import {
   CalendarOutlined,
   LockOutlined,
   LoginOutlined,
-  PhoneOutlined,
+  SafetyOutlined,
   UserOutlined,
 } from '@ant-design/icons';
 import { PageContainer, ProCard } from '@ant-design/pro-components';
-import { useNavigate, useParams } from '@umijs/max';
+import { useModel, useNavigate, useParams } from '@umijs/max';
 import { Avatar, Badge, Col, Row, Table, Tag } from 'antd';
 import React, { useEffect, useState } from 'react';
 
 const CoachDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { tagList, fetchTagList } = useModel('tag');
   const [coachInfo, setCoachInfo] = useState<UserInfo | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -22,6 +23,17 @@ const CoachDetail: React.FC = () => {
   const formatMaxDevices = (maxDevices?: number) => {
     if (!maxDevices || maxDevices === 0) return '不限制';
     return `${maxDevices}台设备`;
+  };
+
+  // 获取用户的权限列表（包含颜色信息）
+  const getUserPermissionsWithColor = () => {
+    if (!coachInfo?.tagId) return [];
+    const tag = tagList.find((t) => t.id === coachInfo.tagId);
+    if (!tag || !tag.features) return [];
+    return tag.features.map((feature) => ({
+      name: feature,
+      color: tag.color,
+    }));
   };
 
   const fetchCoachDetail = async () => {
@@ -35,6 +47,11 @@ const CoachDetail: React.FC = () => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    // 初始化时加载标签列表
+    fetchTagList({ current: 1, pageSize: 100 });
+  }, []);
 
   useEffect(() => {
     fetchCoachDetail();
@@ -97,9 +114,35 @@ const CoachDetail: React.FC = () => {
                   >
                     {coachInfo?.status === 1 ? '启用' : '禁用'}
                   </Tag>
-                  <Tag color="blue" className="text-sm px-4 py-1 rounded">
-                    {coachInfo?.levelName || '未设置等级'}
-                  </Tag>
+                  {/* 会员标签 */}
+                  {coachInfo?.tagId &&
+                    (() => {
+                      const tag = tagList.find((t) => t.id === coachInfo.tagId);
+                      if (!tag) {
+                        return (
+                          <Tag
+                            color="#d9d9d9"
+                            style={{ color: '#999' }}
+                            className="text-sm px-4 py-1 rounded"
+                          >
+                            已删除
+                          </Tag>
+                        );
+                      }
+                      return (
+                        <Tag
+                          color={tag.color}
+                          style={{
+                            opacity: tag.status === 0 ? 0.5 : 1,
+                            filter:
+                              tag.status === 0 ? 'grayscale(50%)' : 'none',
+                          }}
+                          className="text-sm px-4 py-1 rounded"
+                        >
+                          {tag.name}
+                        </Tag>
+                      );
+                    })()}
                 </div>
               </div>
             </div>
@@ -108,19 +151,44 @@ const CoachDetail: React.FC = () => {
           {/* 右侧：详细信息 */}
           <Col xs={24} md={12} lg={14}>
             <div className="grid grid-cols-2 gap-x-12 gap-y-4 mt-10">
-              {/* 邮箱 */}
+              {/* 拥有权限 */}
               <div className="flex items-start">
-                <PhoneOutlined
+                <SafetyOutlined
                   className="mr-2 text-base"
                   style={{ color: 'var(--primary-color)' }}
                 />
                 <div className="flex-1">
-                  <div className="text-base text-gray-600">邮箱：</div>
+                  <div className="text-base text-gray-600">拥有权限：</div>
                   <div
-                    className="text-base"
-                    style={{ color: 'var(--text-primary)' }}
+                    style={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      gap: '4px',
+                      marginTop: 4,
+                    }}
                   >
-                    {coachInfo?.phone || '-'}
+                    {getUserPermissionsWithColor().length > 0 ? (
+                      getUserPermissionsWithColor().map((permission, index) => (
+                        <Tag
+                          key={index}
+                          color={permission.color}
+                          style={{
+                            padding: '4px 12px',
+                            fontSize: '12px',
+                            fontWeight: 500,
+                            border: `1px solid ${permission.color}`,
+                            backgroundColor: `${permission.color}15`,
+                            color: permission.color,
+                          }}
+                        >
+                          {permission.name}
+                        </Tag>
+                      ))
+                    ) : (
+                      <span style={{ color: 'var(--text-secondary)' }}>
+                        {coachInfo?.tagId ? '该标签无权限' : '未设置标签'}
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>
