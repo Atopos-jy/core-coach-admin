@@ -110,104 +110,25 @@ export default UserList;
 - 单文件代码不超过 300 行
 - 默认导出组件
 
-## 状态管理规范
-
-**状态管理优先级（从高到低）：**
-
-```tsx
-// 1️⃣ 优先：Form.useWatch（Ant Design 表单字段监听）
-const watchedColor = Form.useWatch('color', form);
-const watchedName = Form.useWatch('name', form);
-
-// 2️⃣ 次选：Umi 内置 hooks（全局状态、路由、请求等）
-import { useModel, useRequest, useAccess } from 'umi';
-const { initialState } = useModel('@@initialState');
-const { data, loading } = useRequest(getUserList);
-
-// 3️⃣ 最后：React.useState（组件内部状态）
-const [visible, setVisible] = React.useState(false);
-```
-
-**规则：**
-
-- ✅ **表单字段实时监听**：必须使用 `Form.useWatch`，禁止 `form.getFieldValue`
-- ✅ **全局状态**：使用 Umi Model（`src/models/`）+ `useModel`
-- ✅ **组件内部状态**：使用 `React.useState`
-- ❌ **禁止**：在表单组件中用 `useState` 存储表单字段值（会导致不同步）
-
-**示例：**
-
-```tsx
-// ❌ 错误：用 getFieldValue 读取表单值（不会触发重渲染）
-<div style={{ color: form.getFieldValue('color') }}>
-  {form.getFieldValue('name')}
-</div>
-
-// ✅ 正确：用 useWatch 监听表单字段
-const watchedColor = Form.useWatch('color', form);
-const watchedName = Form.useWatch('name', form);
-
-<div style={{ color: watchedColor }}>
-  {watchedName}
-</div>
-
-// ❌ 错误：用 useState 存储表单字段（会与表单状态不同步）
-const [color, setColor] = useState('');
-<Input onChange={(e) => setColor(e.target.value)} />
-
-// ✅ 正确：表单字段由 Form 管理，用 useWatch 监听
-<Form.Item name="color">
-  <Input />
-</Form.Item>
-const watchedColor = Form.useWatch('color', form);
-```
-
 ## 样式规范
 
 ```tsx
-// ✅ 优先使用 Tailwind 类名
+// ✅ 简单样式 - Tailwind
 <div className="flex gap-4 p-6 bg-white rounded-lg">
 
-// ✅ 使用已配置的主题色 token（tailwind.config.js 中定义）
-<span className="text-primary">主题色文字</span>
-<div className="bg-primary">主题色背景</div>
+// ✅ 复杂样式 - CSS Modules
+import styles from './index.module.css';
+<div className={styles.complexLayout}>
 
-// ✅ 使用 global.less 中定义的 CSS 变量（用于 Ant Design 组件覆盖等无法用 Tailwind 的场景）
-// global.less 中已定义：--primary-color, --primary-color-hover, --text-primary 等
-
-// ✅ 使用 src/config/theme.ts 中的常量（用于 ConfigProvider Design Token）
-import { loginDarkToken, PRIMARY_COLOR } from '@/config/theme';
-
-// ❌ 禁止内联样式（除非动态值无法用 Tailwind 表达）
-<div style={{ color: '#FF7A00' }}>  // 错误！
-<div style={{ color: 'var(--primary-color)' }}>  // 错误！
-
-// ✅ 动态值确实无法用 Tailwind 时，才允许内联样式
-<div style={{ width: dynamicWidth }}>  // 可接受
-
-// ❌ 避免使用 CSS Modules（*.module.less / *.module.css）
-// import styles from './index.module.less';  // 避免使用
-
-// ✅ 需要覆盖 Ant Design 组件样式时，在 global.less 中用 :global() 选择器
-// global.less:
-// .ant-btn-primary { ... }
+// ❌ 禁止使用 Less
+// import './index.less';
 ```
 
-**样式优先级（从高到低）：**
+**样式优先级：**
 
-1. **Tailwind 类名**（首选，覆盖 90% 场景）
-2. **global.less 全局类**（用于跨页面复用的自定义类，如 `.login-forgot-link`）
-3. **内联 style**（仅限动态计算值，禁止硬编码颜色/间距）
-4. **CSS Modules**（不推荐，仅在极复杂布局且 Tailwind 无法满足时使用）
-
-**主题色使用规则：**
-
-| 场景 | 正确写法 | 错误写法 |
-| --- | --- | --- |
-| 文字颜色 | `className="text-primary"` | `style={{ color: '#FF7A00' }}` |
-| 背景颜色 | `className="bg-primary"` | `style={{ background: '#FF7A00' }}` |
-| ConfigProvider token | `import { PRIMARY_COLOR } from '@/config/theme'` | 直接写 `'#FF7A00'` |
-| Ant Design 组件覆盖 | `global.less` 中用 CSS 变量 | 组件内写内联样式 |
+1. Tailwind 类名（优先）
+2. CSS Modules（复杂样式）
+3. Ant Design 内置样式
 
 ## 类型规范
 

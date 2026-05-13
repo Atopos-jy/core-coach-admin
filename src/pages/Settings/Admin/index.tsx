@@ -4,7 +4,7 @@ import {
   getAdminList,
   resetAdminPassword,
   updateAdmin,
-} from '@/services/admin';
+} from '@/services/auth';
 import type { AdminInfo } from '@/types';
 import {
   DeleteOutlined,
@@ -29,7 +29,7 @@ const AdminManagement: React.FC = () => {
       const res = await getAdminList();
       setAdminList(res);
     } catch (error) {
-      console.error('获取管理员列表失败', error);
+      console.error('获取管理员列表失败');
     }
   };
 
@@ -159,13 +159,12 @@ const AdminManagement: React.FC = () => {
       setModalVisible(false);
       fetchAdminList();
     } catch (error) {
-      console.error('操作失败', error);
+      console.error('操作失败');
     }
   };
 
   return (
     <PageContainer
-      breadcrumbRender={() => null}
       tabList={[
         { key: 'admin', tab: '管理员管理' },
         { key: 'config', tab: '通用配置' },

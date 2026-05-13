@@ -1,4 +1,4 @@
-import { getSystemConfig, updateSystemConfig } from '@/services/admin';
+import { getSystemConfig, updateSystemConfig } from '@/services/auth';
 import { getLevelList } from '@/services/level';
 import type { LevelInfo } from '@/types';
 import { SaveOutlined } from '@ant-design/icons';
@@ -17,7 +17,7 @@ const SystemConfig: React.FC = () => {
       const res = await getSystemConfig();
       form.setFieldsValue(res);
     } catch (error) {
-      console.error('获取配置失败', error);
+      console.error('获取配置失败');
     } finally {
       setLoading(false);
     }
@@ -28,7 +28,7 @@ const SystemConfig: React.FC = () => {
       const res = await getLevelList();
       setLevelList(res);
     } catch (error) {
-      console.error('获取等级列表失败', error);
+      console.error('获取等级列表失败');
     }
   };
 
@@ -43,12 +43,12 @@ const SystemConfig: React.FC = () => {
       await updateSystemConfig(values);
       message.success('配置保存成功，即时生效');
     } catch (error) {
-      console.error('保存失败', error);
+      console.error('保存失败');
     }
   };
 
   return (
-    <PageContainer breadcrumbRender={() => null}>
+    <PageContainer>
       <ProCard title="通用配置" loading={loading}>
         <Form form={form} layout="vertical" style={{ maxWidth: 600 }}>
           <Form.Item
