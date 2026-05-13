@@ -1,8 +1,11 @@
-import {
-  batchUpdateCoachStatus,
-  exportCoachList,
-  getCoachList,
-} from '@/services/user';
+/**
+ * 文件名: src/pages/User/List/index.tsx
+ * 功能: 用户管理列表页面
+ * 所属模块: 用户管理
+ * 核心作用: 展示用户列表、管理用户权限状态、批量操作、导出数据
+ */
+
+import { exportCoachList } from '@/services/user';
 import type { CoachListParams, UserInfo } from '@/types';
 import {
   DeleteOutlined,
@@ -12,38 +15,33 @@ import {
 } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
-import { useNavigate } from '@umijs/max';
+import { useModel, useNavigate } from '@umijs/max';
 import { Avatar, Button, Modal, Switch, Tag, message } from 'antd';
 import dayjs from 'dayjs';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import EditModal from '../components/EditModal';
-
-// 会员标签配置
-const MEMBER_TAGS = [
-  { id: 1, name: '普通会员', color: '#1677ff' },
-  { id: 2, name: 'VIP会员', color: '#ff7a45' },
-  { id: 3, name: 'SVIP会员', color: '#9254de' },
-  { id: 4, name: '体验会员', color: '#13c2c2' },
-  { id: 5, name: '黑金会员', color: '#faad14' },
-  { id: 6, name: '学生用户', color: '#52c41a' },
-  { id: 7, name: '企业用户', color: '#1677ff' },
-  { id: 8, name: '新注册用户', color: '#f759ab' },
-  { id: 9, name: '活跃用户', color: '#2f54eb' },
-  { id: 10, name: '沉睡用户', color: '#8c8c8c' },
-  { id: 11, name: '高价值用户', color: '#b37feb' },
-  { id: 12, name: '潜力用户', color: '#ff9c6e' },
-  { id: 13, name: '流失预警', color: '#ff4d4f' },
-  { id: 14, name: '已流失用户', color: '#595959' },
-];
 
 const CoachList: React.FC = () => {
   const navigate = useNavigate();
+  const { tagList, fetchTagList } = useModel('tag');
+  const {
+    userList,
+    fetchUserList,
+    updateUserPermissionStatus,
+    batchUpdateUserPermissionStatus,
+    removeUser,
+  } = useModel('user');
   const actionRef = useRef<ActionType>();
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [editUserId, setEditUserId] = useState<number | null>(null);
   const [batchModalVisible, setBatchModalVisible] = useState(false);
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
   const [batchStatus, setBatchStatus] = useState<number | null>(null);
+
+  // 初始化时加载标签列表
+  useEffect(() => {
+    fetchTagList({ current: 1, pageSize: 100 });
+  }, []);
 
   const handleEdit = (record: UserInfo) => {
     setEditUserId(record.id);
@@ -64,21 +62,69 @@ const CoachList: React.FC = () => {
   const handleDelete = (record: UserInfo) => {
     Modal.confirm({
       title: '确认删除',
-      content: `确定要删除用户"${record.nickname}"吗？`,
+      content: `确定要删除用户"${record.nickname}"吗？此操作不可恢复。`,
       okText: '确定',
       cancelText: '取消',
       okButtonProps: { danger: true },
       onOk: async () => {
-        try {
-          // TODO: 调用删除接口
-          // await deleteUser(record.id);
-          message.success('删除成功');
-          actionRef.current?.reload();
-        } catch (error) {
-          message.error('删除失败');
-        }
+        await removeUser(record.id);
+        actionRef.current?.reload();
       },
     });
+  };
+
+  /**
+   * 处理用户权限状态切换
+   *
+   * 权限状态含义：
+   * - 启用（1）：用户可正常使用当前绑定标签的所有功能
+   * - 禁用（0）：用户仍可登录，但无法使用任何标签功能（冻结所有能力）
+   */
+  const handleStatusChange = async (record: UserInfo, newStatus: number) => {
+    // 如果要禁用用户权限，显示确认对话框
+    if (newStatus === 0) {
+      Modal.confirm({
+        title: '确认禁用用户权限',
+        content: `禁用用户"${record.nickname}"的权限后，用户仍可登录系统，但无法使用该标签下的小程序功能。确定要继续吗？`,
+        okText: '确定禁用',
+        cancelText: '取消',
+        okButtonProps: { danger: true },
+        onOk: async () => {
+          try {
+            await updateUserPermissionStatus(record.id, newStatus as 0 | 1);
+            actionRef.current?.reload();
+          } catch (error) {
+            // 错误已在 model 中处理
+          }
+        },
+      });
+      return;
+    }
+
+    // 如果要启用用户权限，需要检查关联的标签是否有效
+    if (newStatus === 1) {
+      // 获取用户关联的标签
+      const tag = record.tagId
+        ? tagList.find((t) => t.id === record.tagId)
+        : null;
+
+      // 用户有关联标签，但标签已被删除
+      if (record.tagId && !tag) {
+        message.error('无法启用：关联的标签已删除。请先更新用户的标签。');
+        return;
+      }
+
+      // 用户有关联标签，但标签已禁用
+      if (record.tagId && tag && tag.status === 0) {
+        message.error(
+          '无法启用：关联的标签已禁用。请先启用标签或更新用户的标签。',
+        );
+        return;
+      }
+    }
+
+    await updateUserPermissionStatus(record.id, newStatus as 0 | 1);
+    actionRef.current?.reload();
   };
 
   const columns: ProColumns<UserInfo>[] = [
@@ -86,7 +132,6 @@ const CoachList: React.FC = () => {
       title: '用户ID',
       dataIndex: 'id',
       width: 100,
-      search: false,
     },
     {
       title: '头像',
@@ -104,17 +149,43 @@ const CoachList: React.FC = () => {
       title: '会员标签',
       dataIndex: 'tagId',
       width: 120,
-      search: false,
       render: (_, record) => {
         if (!record.tagId) return '-';
-        const tag = MEMBER_TAGS.find((t) => t.id === record.tagId);
-        return tag ? <Tag color={tag.color}>{tag.name}</Tag> : null;
+        const tag = tagList.find((t) => t.id === record.tagId);
+
+        // 标签已被删除
+        if (!tag) {
+          return (
+            <Tag color="#d9d9d9" style={{ color: '#999' }}>
+              已删除
+            </Tag>
+          );
+        }
+
+        // 标签已禁用（显示灰色，半透明）
+        if (tag.status === 0) {
+          return (
+            <Tag
+              color={tag.color}
+              style={{
+                opacity: 0.5,
+                filter: 'grayscale(50%)',
+              }}
+            >
+              {tag.name}
+            </Tag>
+          );
+        }
+
+        // 正常标签
+        return <Tag color={tag.color}>{tag.name}</Tag>;
       },
     },
     {
-      title: '状态',
+      title: '权限状态',
       dataIndex: 'status',
       width: 100,
+      search: false,
       valueType: 'select',
       valueEnum: {
         0: { text: '禁用', status: 'Default' },
@@ -125,15 +196,8 @@ const CoachList: React.FC = () => {
           checked={record.status === 1}
           checkedChildren="启用"
           unCheckedChildren="禁用"
-          onChange={async () => {
-            try {
-              // TODO: 调用更新状态接口
-              // await updateUserStatus(record.id, checked ? 1 : 0);
-              message.success('状态更新成功');
-              actionRef.current?.reload();
-            } catch (error) {
-              message.error('状态更新失败');
-            }
+          onChange={async (checked) => {
+            await handleStatusChange(record, checked ? 1 : 0);
           }}
         />
       ),
@@ -185,24 +249,50 @@ const CoachList: React.FC = () => {
     },
   ];
 
+  /**
+   * 批量修改用户权限状态
+   *
+   * 校验规则：
+   * - 批量启用时：检查所有选中用户的标签是否有效
+   * - 批量禁用时：直接禁用，无需检查标签状态
+   */
   const handleBatchUpdateStatus = async () => {
     if (batchStatus === null) {
       message.error('请选择要修改的状态');
       return;
     }
-    try {
-      await batchUpdateCoachStatus({
-        ids: selectedRowKeys as number[],
-        status: batchStatus,
+
+    // 如果要批量启用用户权限，需要检查所有选中用户的标签有效性
+    if (batchStatus === 1) {
+      const invalidUsers = selectedRowKeys.filter((key) => {
+        const user = userList.find((u: UserInfo) => u.id === key);
+        if (!user) return false;
+
+        // 检查用户关联的标签是否有效
+        const tag = user.tagId
+          ? tagList.find((t) => t.id === user.tagId)
+          : null;
+
+        // 用户有关联标签，但标签已被删除或已禁用
+        return user.tagId && (!tag || tag.status === 0);
       });
-      message.success('批量修改成功');
-      setBatchModalVisible(false);
-      setBatchStatus(null);
-      setSelectedRowKeys([]);
-      actionRef.current?.reload();
-    } catch (error) {
-      message.error('批量修改失败');
+
+      if (invalidUsers.length > 0) {
+        message.error(
+          `${invalidUsers.length} 个用户的关联标签无效，无法启用。请先更新这些用户的标签。`,
+        );
+        return;
+      }
     }
+
+    await batchUpdateUserPermissionStatus(
+      selectedRowKeys as number[],
+      batchStatus as 0 | 1,
+    );
+    setBatchModalVisible(false);
+    setBatchStatus(null);
+    setSelectedRowKeys([]);
+    actionRef.current?.reload();
   };
 
   const handleExport = async () => {
@@ -236,7 +326,7 @@ const CoachList: React.FC = () => {
             disabled={selectedRowKeys.length === 0}
             onClick={() => setBatchModalVisible(true)}
           >
-            批量修改状态
+            批量修改权限状态
           </Button>,
           <Button
             key="export"
@@ -247,8 +337,8 @@ const CoachList: React.FC = () => {
           </Button>,
         ]}
         request={async (params) => {
-          const res = await getCoachList(params as CoachListParams);
-          return { data: res.list, success: true, total: res.total };
+          const res = await fetchUserList(params as CoachListParams);
+          return { data: res.data, success: true, total: res.total };
         }}
         columns={columns}
         rowSelection={{
@@ -265,7 +355,7 @@ const CoachList: React.FC = () => {
       />
 
       <Modal
-        title="批量修改状态"
+        title="批量修改权限状态"
         open={batchModalVisible}
         onOk={handleBatchUpdateStatus}
         onCancel={() => {
@@ -276,22 +366,14 @@ const CoachList: React.FC = () => {
         <p>已选择 {selectedRowKeys.length} 位教练</p>
         <div style={{ marginTop: 16 }}>
           <label style={{ display: 'block', marginBottom: 8 }}>
-            选择状态：
+            选择权限状态：
           </label>
-          <div style={{ display: 'flex', gap: 16 }}>
-            <Button
-              type={batchStatus === 1 ? 'primary' : 'default'}
-              onClick={() => setBatchStatus(1)}
-            >
-              启用
-            </Button>
-            <Button
-              type={batchStatus === 0 ? 'primary' : 'default'}
-              onClick={() => setBatchStatus(0)}
-            >
-              禁用
-            </Button>
-          </div>
+          <Switch
+            checked={batchStatus === 1}
+            checkedChildren="启用"
+            unCheckedChildren="禁用"
+            onChange={(checked) => setBatchStatus(checked ? 1 : 0)}
+          />
         </div>
       </Modal>
     </PageContainer>

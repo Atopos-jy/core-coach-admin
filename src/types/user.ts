@@ -18,6 +18,7 @@ export interface UserInfo {
   lastLoginTime: string;
   createdAt?: string; // 创建时间
   status: number; // 状态：0-禁用，1-启用
+  tagStatus?: number; // 关联标签的状态（冗余字段，用于快速判断）
 }
 
 export interface AdminInfo {
@@ -39,7 +40,9 @@ export interface TagInfo {
   code: string;
   color: string;
   status: number; // 0-禁用，1-启用
+  isDefault?: boolean; // 是否为默认标签
   createdAt: string;
   updatedAt: string;
   features?: string[]; // 绑定的小程序功能
+  userCount?: number; // 关联的用户数量
 }

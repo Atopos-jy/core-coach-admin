@@ -32,9 +32,6 @@ importers:
       echarts-for-react:
         specifier: ^3.0.6
         version: 3.0.6(echarts@6.0.0)(react@18.3.1)
-      zustand:
-        specifier: ^5.0.13
-        version: 5.0.13(@types/react@18.3.28)(react@18.3.1)(use-sync-external-store@1.6.0(react@18.3.1))
     devDependencies:
       '@tailwindcss/postcss':
         specifier: ^4.2.4
@@ -43,10 +40,10 @@ importers:
         specifier: ^25.6.2
         version: 25.6.2
       '@types/react':
-        specifier: ^18.0.33
+        specifier: ^18
         version: 18.3.28
       '@types/react-dom':
-        specifier: ^18.0.11
+        specifier: ^18
         version: 18.3.7(@types/react@18.3.28)
       autoprefixer:
         specifier: ^10.5.0
@@ -76,7 +73,7 @@ importers:
         specifier: ^4.2.4
         version: 4.3.0
       typescript:
-        specifier: ^5.9.3
+        specifier: ^5
         version: 5.9.3
 
 packages:
@@ -6798,24 +6795,6 @@ packages:
 
   zrender@6.0.0:
     resolution: {integrity: sha512-41dFXEEXuJpNecuUQq6JlbybmnHaqqpGlbH1yxnA5V9MMP4SbohSVZsJIwz+zdjQXSSlR1Vc34EgH1zxyTDvhg==, tarball: https://registry.npmjs.org/zrender/-/zrender-6.0.0.tgz}
-
-  zustand@5.0.13:
-    resolution: {integrity: sha512-efI2tVaVQPqtOh114loML/Z80Y4NP3yc+Ff0fYiZJPauNeWZeIp/bRFD7I9bfmCOYBh/PHxlglQ9+wvlwnPikQ==, tarball: https://registry.npmjs.org/zustand/-/zustand-5.0.13.tgz}
-    engines: {node: '>=12.20.0'}
-    peerDependencies:
-      '@types/react': '>=18.0.0'
-      immer: '>=9.0.6'
-      react: '>=18.0.0'
-      use-sync-external-store: '>=1.2.0'
-    peerDependenciesMeta:
-      '@types/react':
-        optional: true
-      immer:
-        optional: true
-      react:
-        optional: true
-      use-sync-external-store:
-        optional: true
 
 snapshots:
 
@@ -14979,9 +14958,3 @@ snapshots:
   zrender@6.0.0:
     dependencies:
       tslib: 2.3.0
-
-  zustand@5.0.13(@types/react@18.3.28)(react@18.3.1)(use-sync-external-store@1.6.0(react@18.3.1)):
-    optionalDependencies:
-      '@types/react': 18.3.28
-      react: 18.3.1
-      use-sync-external-store: 1.6.0(react@18.3.1)

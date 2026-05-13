@@ -1,0 +1,18 @@
+# 状态管理规范检查
+# 文件命名规范：kebab-case（小写-连字符）
+# 用途：检查组件状态管理是否遵循优先级规则
+
+name: state-check
+version: 1.0.0
+description: 检查状态管理是否按优先级使用（Form.useWatch → Umi hooks → useState）
+
+task: 状态管理规范检查
+
+steps:
+  - 检查表单组件是否使用 Form.useWatch 监听字段（禁止 form.getFieldValue 用于渲染）
+  - 检查是否用 useState 存储表单字段值（应由 Form 管理）
+  - 检查全局状态是否使用 Umi Model + useModel（禁止跨组件 useState 传递）
+  - 检查是否正确使用 useRequest 替代手动 loading/data state
+  - 检查组件内部 UI 状态（visible、loading 等）是否使用 useState
+
+severity: error

@@ -52,9 +52,15 @@ export default defineConfig({
     },
     {
       path: '/tag',
-      name: '会员标签管理',
+      name: '会员等级管理',
       icon: 'TagsOutlined',
       component: './Tag',
+    },
+    {
+      path: '/skill',
+      name: '小程序技能管理',
+      icon: 'TagsOutlined',
+      component: './Skill',
     },
     {
       path: '/action',
@@ -62,19 +68,39 @@ export default defineConfig({
       icon: 'ThunderboltOutlined',
       routes: [
         {
-          path: '/action/game-property',
-          name: '游戏属性管理',
-          component: './Action/GameProperty',
+          path: '/action',
+          redirect: '/action/list',
+        },
+        {
+          path: '/action/list',
+          name: '动作列表',
+          component: './Action/List',
         },
         {
           path: '/action/props',
           name: '道具管理',
           component: './Action/Props',
         },
+      ],
+    },
+    {
+      path: '/game',
+      name: '游戏管理',
+      icon: 'PlayCircleOutlined',
+      routes: [
         {
-          path: '/action/game-list',
+          path: '/game',
+          redirect: '/game/list',
+        },
+        {
+          path: '/game/list',
           name: '游戏列表',
-          component: './Action/GameList',
+          component: './Game/List',
+        },
+        {
+          path: '/game/property',
+          name: '游戏属性',
+          component: './Game/Property',
         },
       ],
     },
@@ -85,12 +111,6 @@ export default defineConfig({
       component: './Lesson',
     },
     {
-      path: '/game',
-      name: '游戏管理',
-      icon: 'PlayCircleOutlined',
-      component: './Game',
-    },
-    {
       path: '/music',
       name: '音乐管理',
       icon: 'AudioOutlined',
@@ -99,8 +119,44 @@ export default defineConfig({
     {
       path: '/log',
       name: '操作日志',
-      icon: 'FileTextOutlined',
+      icon: 'HistoryOutlined',
       component: './Log',
+    },
+    {
+      path: '/settings',
+      name: '系统设置',
+      icon: 'SettingOutlined',
+      routes: [
+        {
+          path: '/settings',
+          redirect: '/settings/admin',
+        },
+        {
+          path: '/settings/admin',
+          name: '管理员管理',
+          component: './Settings/Admin',
+        },
+        {
+          path: '/settings/role',
+          name: '角色管理',
+          component: './Settings/Role',
+        },
+        {
+          path: '/settings/menu',
+          name: '菜单管理',
+          component: './Settings/Menu',
+        },
+        {
+          path: '/settings/config',
+          name: '系统配置',
+          component: './Settings/Config',
+        },
+        {
+          path: '/settings/security',
+          name: '安全设置',
+          component: './Settings/Security',
+        },
+      ],
     },
     {
       path: '/profile',
@@ -109,21 +165,10 @@ export default defineConfig({
       component: './Profile',
     },
     {
-      path: '/settings',
-      name: '系统设置',
-      icon: 'SettingOutlined',
-      routes: [
-        {
-          path: '/settings/menu',
-          name: '菜单管理',
-          component: './Settings/Menu',
-        },
-        {
-          path: '/settings/role',
-          name: '角色管理',
-          component: './Settings/Role',
-        },
-      ],
+      path: '/access',
+      name: '权限演示',
+      hideInMenu: true,
+      component: './Access',
     },
   ],
 

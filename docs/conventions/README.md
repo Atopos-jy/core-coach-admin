@@ -110,6 +110,58 @@ export default UserList;
 - 单文件代码不超过 300 行
 - 默认导出组件
 
+## 状态管理规范
+
+**状态管理优先级（从高到低）：**
+
+```tsx
+// 1️⃣ 优先：Form.useWatch（Ant Design 表单字段监听）
+const watchedColor = Form.useWatch('color', form);
+const watchedName = Form.useWatch('name', form);
+
+// 2️⃣ 次选：Umi 内置 hooks（全局状态、路由、请求等）
+import { useModel, useRequest, useAccess } from 'umi';
+const { initialState } = useModel('@@initialState');
+const { data, loading } = useRequest(getUserList);
+
+// 3️⃣ 最后：React.useState（组件内部状态）
+const [visible, setVisible] = React.useState(false);
+```
+
+**规则：**
+
+- ✅ **表单字段实时监听**：必须使用 `Form.useWatch`，禁止 `form.getFieldValue`
+- ✅ **全局状态**：使用 Umi Model（`src/models/`）+ `useModel`
+- ✅ **组件内部状态**：使用 `React.useState`
+- ❌ **禁止**：在表单组件中用 `useState` 存储表单字段值（会导致不同步）
+
+**示例：**
+
+```tsx
+// ❌ 错误：用 getFieldValue 读取表单值（不会触发重渲染）
+<div style={{ color: form.getFieldValue('color') }}>
+  {form.getFieldValue('name')}
+</div>
+
+// ✅ 正确：用 useWatch 监听表单字段
+const watchedColor = Form.useWatch('color', form);
+const watchedName = Form.useWatch('name', form);
+
+<div style={{ color: watchedColor }}>
+  {watchedName}
+</div>
+
+// ❌ 错误：用 useState 存储表单字段（会与表单状态不同步）
+const [color, setColor] = useState('');
+<Input onChange={(e) => setColor(e.target.value)} />
+
+// ✅ 正确：表单字段由 Form 管理，用 useWatch 监听
+<Form.Item name="color">
+  <Input />
+</Form.Item>
+const watchedColor = Form.useWatch('color', form);
+```
+
 ## 样式规范
 
 ```tsx

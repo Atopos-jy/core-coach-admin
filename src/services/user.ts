@@ -37,6 +37,14 @@ export const batchUpdateCoachLevel = (data: {
 };
 
 /**
+ * 更新用户状态
+ * 注意：禁用用户后，小程序侧会直接拦截功能入口
+ */
+export const updateUserStatus = (id: number, status: number) => {
+  return http.post<void>('/coach/updateStatus', { id, status });
+};
+
+/**
  * 批量更新教练状态
  */
 export const batchUpdateCoachStatus = (data: {
@@ -51,6 +59,13 @@ export const batchUpdateCoachStatus = (data: {
  */
 export const updateCoachInfo = (data: Partial<UserInfo>) => {
   return http.put<void>('/coach/update', data);
+};
+
+/**
+ * 删除用户
+ */
+export const deleteUser = (id: number) => {
+  return http.delete<void>(`/coach/${id}`);
 };
 
 /**
