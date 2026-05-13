@@ -1,9 +1,14 @@
 import type { TagInfo } from '@/types';
-import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
+import {
+  DeleteOutlined,
+  EditOutlined,
+  PlusOutlined,
+  UserOutlined,
+} from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
-import { useModel } from '@umijs/max';
-import { Button, Space, Switch, Tag } from 'antd';
+import { history, useModel } from '@umijs/max';
+import { Badge, Button, Space, Switch, Tag } from 'antd';
 import React, { useRef } from 'react';
 import EditModal from './components/EditModal';
 
@@ -126,6 +131,40 @@ const TagPage: React.FC = () => {
       dataIndex: 'createdAt',
       width: 180,
       search: false,
+    },
+    {
+      title: '关联用户',
+      dataIndex: 'userCount',
+      width: 120,
+      search: false,
+      render: (_, record: TagInfo) => {
+        const count = record.userCount || 0;
+        return (
+          <div className="flex items-center gap-2">
+            <Badge
+              count={count}
+              showZero
+              style={{
+                backgroundColor: count > 0 ? record.color : '#d9d9d9',
+              }}
+            />
+            {count > 0 && (
+              <Button
+                type="link"
+                size="small"
+                icon={<UserOutlined />}
+                onClick={() => {
+                  // 跳转到用户列表页，并筛选该标签的用户
+                  history.push(`/user?tagId=${record.id}`);
+                }}
+                style={{ padding: 0 }}
+              >
+                查看
+              </Button>
+            )}
+          </div>
+        );
+      },
     },
     {
       title: '操作',

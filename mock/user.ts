@@ -1,6 +1,6 @@
 // 生成随机标签ID（每个用户随机分配1个标签）
 const generateRandomTag = (userId: number) => {
-  const allTagIds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
+  const allTagIds = [1001, 1002, 1003, 1004]; // 对应新的标签ID
   return allTagIds[userId % allTagIds.length];
 };
 
@@ -23,6 +23,9 @@ const mockCoaches = Array.from({ length: 50 }, (_, i) => ({
   tagId: generateRandomTag(i + 1), // 添加单个标签ID
   maxDevices: [0, 1, 2, 3, 5][i % 5], // 添加最大设备数
 }));
+
+// 导出 mockCoaches 供其他 mock 文件使用
+export { mockCoaches };
 
 export default {
   'GET /api/coach/list': (req: any, res: any) => {

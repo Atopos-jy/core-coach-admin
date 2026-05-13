@@ -12,38 +12,26 @@ import {
 } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
-import { useNavigate } from '@umijs/max';
+import { useModel, useNavigate } from '@umijs/max';
 import { Avatar, Button, Modal, Switch, Tag, message } from 'antd';
 import dayjs from 'dayjs';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import EditModal from '../components/EditModal';
-
-// 会员标签配置
-const MEMBER_TAGS = [
-  { id: 1, name: '普通会员', color: '#1677ff' },
-  { id: 2, name: 'VIP会员', color: '#ff7a45' },
-  { id: 3, name: 'SVIP会员', color: '#9254de' },
-  { id: 4, name: '体验会员', color: '#13c2c2' },
-  { id: 5, name: '黑金会员', color: '#faad14' },
-  { id: 6, name: '学生用户', color: '#52c41a' },
-  { id: 7, name: '企业用户', color: '#1677ff' },
-  { id: 8, name: '新注册用户', color: '#f759ab' },
-  { id: 9, name: '活跃用户', color: '#2f54eb' },
-  { id: 10, name: '沉睡用户', color: '#8c8c8c' },
-  { id: 11, name: '高价值用户', color: '#b37feb' },
-  { id: 12, name: '潜力用户', color: '#ff9c6e' },
-  { id: 13, name: '流失预警', color: '#ff4d4f' },
-  { id: 14, name: '已流失用户', color: '#595959' },
-];
 
 const CoachList: React.FC = () => {
   const navigate = useNavigate();
+  const { tagList, fetchTagList } = useModel('tag');
   const actionRef = useRef<ActionType>();
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [editUserId, setEditUserId] = useState<number | null>(null);
   const [batchModalVisible, setBatchModalVisible] = useState(false);
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
   const [batchStatus, setBatchStatus] = useState<number | null>(null);
+
+  // 初始化时加载标签列表
+  useEffect(() => {
+    fetchTagList({ current: 1, pageSize: 100 });
+  }, []);
 
   const handleEdit = (record: UserInfo) => {
     setEditUserId(record.id);
@@ -107,7 +95,7 @@ const CoachList: React.FC = () => {
       search: false,
       render: (_, record) => {
         if (!record.tagId) return '-';
-        const tag = MEMBER_TAGS.find((t) => t.id === record.tagId);
+        const tag = tagList.find((t) => t.id === record.tagId);
         return tag ? <Tag color={tag.color}>{tag.name}</Tag> : null;
       },
     },

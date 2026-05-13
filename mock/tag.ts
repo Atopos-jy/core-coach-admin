@@ -9,6 +9,7 @@ const mockTags = [
     createdAt: '2024-05-01 12:00:00',
     updatedAt: '2024-05-01 12:00:00',
     features: ['查看动作库', '查看教案', '教案导', '会员中心', '个人中心'],
+    userCount: 0, // 将在运行时计算
   },
   {
     id: 1002,
@@ -19,6 +20,7 @@ const mockTags = [
     createdAt: '2024-05-03 14:20:30',
     updatedAt: '2024-05-03 14:20:30',
     features: ['查看动作库', '查看游戏', '视频学习', '课程预约', '个人中心'],
+    userCount: 0,
   },
   {
     id: 1003,
@@ -29,6 +31,7 @@ const mockTags = [
     createdAt: '2024-05-06 09:15:45',
     updatedAt: '2024-05-06 09:15:45',
     features: ['查看动作库', '查看游戏', '视频学习'],
+    userCount: 0,
   },
   {
     id: 1004,
@@ -39,6 +42,7 @@ const mockTags = [
     createdAt: '2024-05-08 16:40:20',
     updatedAt: '2024-05-08 16:40:20',
     features: ['查看动作库', '会员中心'],
+    userCount: 0,
   },
   {
     id: 1005,
@@ -49,12 +53,36 @@ const mockTags = [
     createdAt: '2024-05-07 11:30:10',
     updatedAt: '2024-05-07 11:30:10',
     features: [],
+    userCount: 0,
   },
 ];
+
+// 从用户数据中导入，用于统计标签关联的用户数
+let mockCoaches: any[] = [];
+try {
+  // 动态导入用户数据
+  const userModule = require('./user');
+  if (userModule && userModule.mockCoaches) {
+    mockCoaches = userModule.mockCoaches;
+  }
+} catch (e) {
+  // 如果导入失败，使用空数组
+  mockCoaches = [];
+}
+
+// 计算每个标签关联的用户数量
+const calculateUserCount = () => {
+  mockTags.forEach((tag) => {
+    tag.userCount = mockCoaches.filter((user) => user.tagId === tag.id).length;
+  });
+};
 
 export default {
   'GET /api/tag/list': (req: any, res: any) => {
     const { current = 1, pageSize = 10, name, status } = req.query;
+
+    // 每次请求时重新计算用户数量
+    calculateUserCount();
 
     let filtered = [...mockTags];
 
@@ -111,6 +139,7 @@ export default {
       color,
       status: status ?? 1,
       features: features || [],
+      userCount: 0, // 新标签初始用户数为0
       createdAt: new Date().toLocaleString('zh-CN'),
       updatedAt: new Date().toLocaleString('zh-CN'),
     };

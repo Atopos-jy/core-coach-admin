@@ -42,4 +42,5 @@ export interface TagInfo {
   createdAt: string;
   updatedAt: string;
   features?: string[]; // 绑定的小程序功能
+  userCount?: number; // 关联的用户数量
 }
