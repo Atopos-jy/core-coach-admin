@@ -139,7 +139,7 @@ const GamePropertyPage: React.FC = () => {
   ];
 
   return (
-    <PageContainer title="游戏属性管理" breadcrumbRender={() => null}>
+    <PageContainer title="游戏类型管理" breadcrumbRender={false}>
       <ProTable<GamePropertyInfo>
         headerTitle="游戏形式列表"
         actionRef={actionRef}

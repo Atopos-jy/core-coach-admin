@@ -17,15 +17,16 @@ import {
   DeleteOutlined,
   DownloadOutlined,
   EyeOutlined,
-  PlusOutlined,
 } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
+import { useNavigate } from '@umijs/max';
 import { Button, Modal, Switch, Tag, message } from 'antd';
 import dayjs from 'dayjs';
 import React, { useRef, useState } from 'react';
 
 const GameList: React.FC = () => {
+  const navigate = useNavigate();
   const actionRef = useRef<ActionType>();
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
 
@@ -128,39 +129,34 @@ const GameList: React.FC = () => {
       ellipsis: true,
     },
     {
-      title: '适用年龄',
-      dataIndex: 'ageRange',
+      title: '年龄段',
+      dataIndex: 'age',
       width: 120,
       search: false,
-      render: (_, record) => <Tag color="blue">{record.ageRange}</Tag>,
     },
     {
-      title: '游戏标签',
-      dataIndex: 'tags',
+      title: '游戏形式',
+      dataIndex: 'gameType',
       width: 180,
       valueType: 'select',
       valueEnum: {
-        热身类: { text: '热身类' },
-        协调类: { text: '协调类' },
-        团队互动类: { text: '团队互动类' },
-        体能类: { text: '体能类' },
+        循环式: { text: '循环式' },
+        '奔跑/追逐类': { text: '奔跑/追逐类' },
+        '反应/指令类': { text: '反应/指令类' },
+        '模仿/表演类': { text: '模仿/表演类' },
+        '角色扮演/情境类': { text: '角色扮演/情境类' },
+        '障碍/路线类': { text: '障碍/路线类' },
       },
-      render: (_, record) => (
-        <>
-          {record.tags.map((tag, index) => {
-            let color = 'default';
-            if (tag === '热身类') color = 'orange';
-            else if (tag === '协调类') color = 'green';
-            else if (tag === '团队互动类') color = 'purple';
-            else if (tag === '体能类') color = 'blue';
-            return (
-              <Tag key={index} color={color}>
-                {tag}
-              </Tag>
-            );
-          })}
-        </>
-      ),
+      render: (_, record) => {
+        let color = 'default';
+        if (record.gameType === '循环式') color = 'blue';
+        else if (record.gameType === '奔跑/追逐类') color = 'orange';
+        else if (record.gameType === '反应/指令类') color = 'green';
+        else if (record.gameType === '模仿/表演类') color = 'purple';
+        else if (record.gameType === '角色扮演/情境类') color = 'cyan';
+        else if (record.gameType === '障碍/路线类') color = 'red';
+        return <Tag color={color}>{record.gameType}</Tag>;
+      },
     },
     {
       title: '状态',
@@ -197,10 +193,11 @@ const GameList: React.FC = () => {
       fixed: 'right',
       render: (_, record) => [
         <a
-          key="edit"
-          style={{ color: '#fa8c16' }}
-          onMouseEnter={(e) => (e.currentTarget.style.color = '#c46210')}
-          onMouseLeave={(e) => (e.currentTarget.style.color = '#fa8c16')}
+          key="view"
+          onClick={() => navigate(`/game/detail/${record.id}`)}
+          style={{ color: '#1677ff' }}
+          onMouseEnter={(e) => (e.currentTarget.style.color = '#0d47a1')}
+          onMouseLeave={(e) => (e.currentTarget.style.color = '#1677ff')}
         >
           <EyeOutlined /> 查看
         </a>,
@@ -218,16 +215,13 @@ const GameList: React.FC = () => {
   ];
 
   return (
-    <PageContainer breadcrumbRender={() => null}>
+    <PageContainer breadcrumbRender={false}>
       <ProTable<GameInfo>
         headerTitle="游戏管理"
         actionRef={actionRef}
         rowKey="id"
         search={{ labelWidth: 'auto' }}
         toolBarRender={() => [
-          <Button key="add" type="primary" icon={<PlusOutlined />}>
-            新增游戏
-          </Button>,
           <Button
             key="batch-delete"
             danger

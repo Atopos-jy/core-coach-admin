@@ -11,48 +11,48 @@ const gameList: GameInfo[] = [
   {
     id: 20001,
     name: '椰树排力赛',
-    ageRange: '7-9岁',
-    tags: ['团队互动类', '热身类'],
+    age: 3,
+    gameType: '循环式',
     status: 1,
     createdAt: '2024-05-20 14:30',
   },
   {
     id: 20002,
     name: '彩虹跳跃',
-    ageRange: '3-6岁',
-    tags: ['热身类'],
+    age: 2,
+    gameType: '奔跑/追逐类',
     status: 1,
     createdAt: '2024-05-20 14:31',
   },
   {
     id: 20003,
     name: '海盗大冒险',
-    ageRange: '10-12岁',
-    tags: ['协调类'],
+    age: 4,
+    gameType: '反应/指令类',
     status: 1,
     createdAt: '2024-05-20 14:32',
   },
   {
     id: 20004,
     name: '丛林穿越',
-    ageRange: '混龄',
-    tags: ['团队互动类'],
+    age: 5,
+    gameType: '模仿/表演类',
     status: 0,
     createdAt: '2024-05-20 14:33',
   },
   {
     id: 20005,
     name: '跳跃乐园',
-    ageRange: '3-6岁',
-    tags: ['热身类'],
+    age: 2,
+    gameType: '角色扮演/情境类',
     status: 1,
     createdAt: '2024-05-20 14:34',
   },
   {
     id: 20006,
     name: '智慧小勇士',
-    ageRange: '7-9岁',
-    tags: ['体能类'],
+    age: 3,
+    gameType: '障碍/路线类',
     status: 1,
     createdAt: '2024-05-20 14:35',
   },
@@ -61,7 +61,7 @@ const gameList: GameInfo[] = [
 export default {
   // 获取游戏列表
   'GET /api/games/list': (req: any, res: any) => {
-    const { current = 1, pageSize = 10, name, tags, status } = req.query;
+    const { current = 1, pageSize = 10, name, gameType, status } = req.query;
 
     let filteredList = [...gameList];
 
@@ -70,9 +70,9 @@ export default {
       filteredList = filteredList.filter((item) => item.name.includes(name));
     }
 
-    // 按标签筛选
-    if (tags) {
-      filteredList = filteredList.filter((item) => item.tags.includes(tags));
+    // 按游戏形式筛选
+    if (gameType) {
+      filteredList = filteredList.filter((item) => item.gameType === gameType);
     }
 
     // 按状态筛选

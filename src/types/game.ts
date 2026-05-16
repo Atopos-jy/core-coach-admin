@@ -12,10 +12,10 @@ export interface GameInfo {
   id: number;
   /** 游戏名称 */
   name: string;
-  /** 适用年龄 */
-  ageRange: string;
-  /** 游戏标签 */
-  tags: string[];
+  /** 年龄段 */
+  age: number;
+  /** 游戏形式 */
+  gameType: string;
   /** 状态 (0-禁用 1-启用) */
   status: 0 | 1;
   /** 创建时间 */
@@ -32,8 +32,8 @@ export interface GameListParams {
   pageSize?: number;
   /** 游戏名称 */
   name?: string;
-  /** 游戏标签 */
-  tags?: string;
+  /** 游戏形式 */
+  gameType?: string;
   /** 状态 */
   status?: 0 | 1;
   /** 创建时间范围 */

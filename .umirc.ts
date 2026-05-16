@@ -99,10 +99,16 @@ export default defineConfig({
         },
         {
           path: '/game/property',
-          name: '游戏属性',
+          name: '游戏类型',
           component: './Game/Property',
         },
       ],
+    },
+    {
+      path: '/game/detail/:id',
+      name: '游戏详情',
+      component: './Game/Detail',
+      hideInMenu: true,
     },
     {
       path: '/lesson',
