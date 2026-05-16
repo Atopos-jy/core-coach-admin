@@ -6,6 +6,7 @@ export * from './api';
 export * from './coach';
 export * from './dashboard';
 export * from './game';
+export * from './gameProperty';
 export * from './level';
 export * from './log';
 export * from './login';

@@ -5,7 +5,14 @@
  */
 
 import type { GameInfo, GameListParams, GameListResponse } from '@/types/game';
+import type {
+  GamePropertyInfo,
+  GamePropertyListParams,
+  GamePropertyListResponse,
+} from '@/types/gameProperty';
 import { http } from './request';
+
+// ==================== 游戏管理 ====================
 
 /**
  * 获取游戏列表
@@ -70,4 +77,50 @@ export const batchImportGames = (file: File) => {
  */
 export const exportGameList = (params: GameListParams, filename?: string) => {
   return http.download('/games/export', params, filename);
+};
+
+// ==================== 游戏属性管理 ====================
+
+/**
+ * 获取游戏属性列表
+ */
+export const getGamePropertyList = (params: GamePropertyListParams) => {
+  return http.get<GamePropertyListResponse>('/game-properties/list', params);
+};
+
+/**
+ * 获取游戏属性详情
+ */
+export const getGamePropertyDetail = (id: number) => {
+  return http.get<GamePropertyInfo>(`/game-properties/${id}`);
+};
+
+/**
+ * 创建游戏属性
+ */
+export const createGameProperty = (data: Partial<GamePropertyInfo>) => {
+  return http.post<GamePropertyInfo>('/game-properties/create', data);
+};
+
+/**
+ * 更新游戏属性
+ */
+export const updateGameProperty = (
+  data: Partial<GamePropertyInfo> & { id: number },
+) => {
+  return http.put<void>('/game-properties/update', data);
+};
+
+/**
+ * 更新游戏属性状态
+ */
+export const updateGamePropertyStatus = (id: number, status: 0 | 1) => {
+  return http.post<void>('/game-properties/updateStatus', { id, status });
+};
+
+/**
+ * 删除游戏属性
+ */
+export const deleteGameProperty = (id: number) => {
+  return http.delete<void>(`/game-properties/${id}`);
 };
