@@ -111,12 +111,6 @@ export default defineConfig({
       component: './Lesson',
     },
     {
-      path: '/music',
-      name: '音乐管理',
-      icon: 'AudioOutlined',
-      component: './Music',
-    },
-    {
       path: '/log',
       name: '操作日志',
       icon: 'HistoryOutlined',
@@ -145,16 +139,6 @@ export default defineConfig({
           path: '/settings/menu',
           name: '菜单管理',
           component: './Settings/Menu',
-        },
-        {
-          path: '/settings/config',
-          name: '系统配置',
-          component: './Settings/Config',
-        },
-        {
-          path: '/settings/security',
-          name: '安全设置',
-          component: './Settings/Security',
         },
       ],
     },
