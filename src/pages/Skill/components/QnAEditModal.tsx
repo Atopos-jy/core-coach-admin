@@ -40,7 +40,6 @@ const QnAEditModal: React.FC<QnAEditModalProps> = ({ onSuccess }) => {
             form.setFieldsValue({
               name: res.name,
               workflowId: res.workflowId,
-              code: res.code,
               status: res.status === 1,
             });
           }
@@ -103,20 +102,6 @@ const QnAEditModal: React.FC<QnAEditModalProps> = ({ onSuccess }) => {
           rules={[{ required: true, message: '请输入工作流ID' }]}
         >
           <Input placeholder="请输入工作流ID" />
-        </Form.Item>
-
-        <Form.Item
-          label="权限标识key"
-          name="code"
-          rules={[
-            { required: true, message: '请输入权限标识key' },
-            {
-              pattern: /^[a-z_]+$/,
-              message: '只能包含小写字母和下划线',
-            },
-          ]}
-        >
-          <Input placeholder="如：view_action_library" />
         </Form.Item>
 
         <Form.Item label="是否启用" name="status" valuePropName="checked">

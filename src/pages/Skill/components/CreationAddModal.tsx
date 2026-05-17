@@ -77,20 +77,6 @@ const CreationAddModal: React.FC<CreationAddModalProps> = ({ onSuccess }) => {
         </Form.Item>
 
         <Form.Item
-          label="权限标识key"
-          name="code"
-          rules={[
-            { required: true, message: '请输入权限标识key' },
-            {
-              pattern: /^[a-z_]+$/,
-              message: '只能包含小写字母和下划线',
-            },
-          ]}
-        >
-          <Input placeholder="如：lesson_plan_guide" />
-        </Form.Item>
-
-        <Form.Item
           label="步骤数"
           name="stepCount"
           rules={[{ required: true, message: '请输入步骤数' }]}

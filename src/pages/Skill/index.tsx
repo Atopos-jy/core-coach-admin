@@ -57,13 +57,6 @@ const SkillPage: React.FC = () => {
       search: false,
     },
     {
-      title: '权限标识key',
-      dataIndex: 'code',
-      width: 180,
-      search: false,
-      render: (_, record) => <Tag>{record.code}</Tag>,
-    },
-    {
       title: '是否启用',
       dataIndex: 'status',
       width: 100,
@@ -135,13 +128,6 @@ const SkillPage: React.FC = () => {
       dataIndex: 'workflowId',
       width: 120,
       search: false,
-    },
-    {
-      title: '权限标识key',
-      dataIndex: 'code',
-      width: 180,
-      search: false,
-      render: (_, record) => <Tag>{record.code}</Tag>,
     },
     {
       title: '步骤数',
