@@ -152,16 +152,6 @@ export default defineConfig({
           name: '菜单管理',
           component: './Settings/Menu',
         },
-        {
-          path: '/settings/config',
-          name: '系统配置',
-          component: './Settings/Config',
-        },
-        {
-          path: '/settings/security',
-          name: '安全设置',
-          component: './Settings/Security',
-        },
       ],
     },
     {
