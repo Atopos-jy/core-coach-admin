@@ -2,22 +2,22 @@ import type { SkillInfo } from '@/models/skill';
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
-import { useModel, useNavigate, useSearchParams } from '@umijs/max';
+import { useModel, useSearchParams } from '@umijs/max';
 import { Button, Popconfirm, Space, Switch, Tabs, Tag, message } from 'antd';
 import React, { useRef } from 'react';
+import CreationAddModal from './components/CreationAddModal';
 import QnAEditModal from './components/QnAEditModal';
 
 /**
  * 技能管理页面
  *
  * - 两个 Tab：问答页面技能 / 创作页面技能
- * - 问答技能使用简单 Modal 编辑
- * - 创作技能使用 Drawer 编辑（含多步骤表单配置）
+ * - 问答技能使用 Modal 编辑
+ * - 创作技能使用 Modal 新建，仅支持删除操作
  * - 所有数据操作通过 useModel('skill') 完成
  */
 const SkillPage: React.FC = () => {
   const skillModel = useModel('skill');
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const defaultTab = searchParams.get('tab') || 'qna';
   const qnaActionRef = useRef<ActionType>();
@@ -33,6 +33,7 @@ const SkillPage: React.FC = () => {
     editSkill = async () => {},
     openAddModal = () => {},
     openEditModal = () => {},
+    openAddCreationModal = () => {},
   } = skillModel;
 
   // ── 问答表格列定义 ────────────────────────────────────────
@@ -179,28 +180,18 @@ const SkillPage: React.FC = () => {
       width: 150,
       fixed: 'right',
       render: (_, record) => (
-        <Space size="small">
-          <Button
-            type="link"
-            size="small"
-            icon={<EditOutlined />}
-            onClick={() => navigate(`/skill/creation-config/${record.id}`)}
-          >
-            编辑
+        <Popconfirm
+          title="确认删除该技能？"
+          onConfirm={async () => {
+            await removeSkill(record.id);
+            message.success('删除成功');
+            creationActionRef.current?.reload();
+          }}
+        >
+          <Button type="link" danger size="small" icon={<DeleteOutlined />}>
+            删除
           </Button>
-          <Popconfirm
-            title="确认删除该技能？"
-            onConfirm={async () => {
-              await removeSkill(record.id);
-              message.success('删除成功');
-              creationActionRef.current?.reload();
-            }}
-          >
-            <Button type="link" danger size="small" icon={<DeleteOutlined />}>
-              删除
-            </Button>
-          </Popconfirm>
-        </Space>
+        </Popconfirm>
       ),
     },
   ];
@@ -288,7 +279,7 @@ const SkillPage: React.FC = () => {
                       key="add"
                       type="primary"
                       icon={<PlusOutlined />}
-                      onClick={() => navigate('/skill/creation-config')}
+                      onClick={openAddCreationModal}
                     >
                       新建技能
                     </Button>,
@@ -302,7 +293,9 @@ const SkillPage: React.FC = () => {
                     showTotal: (total: number) => `共 ${total} 条`,
                   }}
                 />
-                {/* 创作技能编辑已迁移至独立页面 /skill/creation-config */}
+                <CreationAddModal
+                  onSuccess={() => creationActionRef.current?.reload()}
+                />
               </>
             ),
           },

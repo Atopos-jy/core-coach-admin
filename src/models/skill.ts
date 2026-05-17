@@ -407,11 +407,8 @@ const useSkillModel = () => {
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [selectedSkillId, setSelectedSkillId] = useState<number | null>(null);
 
-  // ── 创作抽屉状态 ──────────────────────────────────────────
-  const [drawerVisible, setDrawerVisible] = useState(false);
-  const [selectedCreationSkillId, setSelectedCreationSkillId] = useState<
-    number | null
-  >(null);
+  // ── 创作弹窗状态 ──────────────────────────────────────────
+  const [creationModalVisible, setCreationModalVisible] = useState(false);
 
   // ── 列表操作 ──────────────────────────────────────────────
 
@@ -518,24 +515,16 @@ const useSkillModel = () => {
     setSelectedSkillId(null);
   };
 
-  // ── 创作抽屉操作 ──────────────────────────────────────────
+  // ── 创作弹窗操作 ──────────────────────────────────────────
 
-  /** 打开新建创作技能抽屉 */
-  const openAddCreationDrawer = () => {
-    setSelectedCreationSkillId(null);
-    setDrawerVisible(true);
+  /** 打开新建创作技能弹窗 */
+  const openAddCreationModal = () => {
+    setCreationModalVisible(true);
   };
 
-  /** 打开编辑创作技能抽屉 */
-  const openEditCreationDrawer = (skillId: number) => {
-    setSelectedCreationSkillId(skillId);
-    setDrawerVisible(true);
-  };
-
-  /** 关闭抽屉 */
-  const closeDrawer = () => {
-    setDrawerVisible(false);
-    setSelectedCreationSkillId(null);
+  /** 关闭创作弹窗 */
+  const closeCreationModal = () => {
+    setCreationModalVisible(false);
   };
 
   // ── 创作配置页面状态 ─────────────────────────────────────
@@ -586,9 +575,8 @@ const useSkillModel = () => {
     // 问答弹窗状态
     editModalVisible,
     selectedSkillId,
-    // 创作抽屉状态
-    drawerVisible,
-    selectedCreationSkillId,
+    // 创作弹窗状态
+    creationModalVisible,
     // 列表操作
     fetchSkillList,
     fetchSkillDetail,
@@ -599,10 +587,9 @@ const useSkillModel = () => {
     openAddModal,
     openEditModal,
     closeModal,
-    // 创作抽屉操作
-    openAddCreationDrawer,
-    openEditCreationDrawer,
-    closeDrawer,
+    // 创作弹窗操作
+    openAddCreationModal,
+    closeCreationModal,
     // 创作配置页面
     creationConfigs,
     fetchCreationConfig,

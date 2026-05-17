@@ -63,18 +63,6 @@ export default defineConfig({
       component: './Skill',
     },
     {
-      path: '/skill/creation-config/:id',
-      name: '编辑创作技能配置',
-      component: './Skill/CreationConfig',
-      hideInMenu: true,
-    },
-    {
-      path: '/skill/creation-config',
-      name: '新建创作技能配置',
-      component: './Skill/CreationConfig',
-      hideInMenu: true,
-    },
-    {
       path: '/action',
       name: '动作库管理',
       icon: 'ThunderboltOutlined',
