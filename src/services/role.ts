@@ -2,14 +2,14 @@
  * 角色管理相关 API
  */
 
-import type { PageResult, RoleInfo, RoleListParams } from '@/types';
+import type { RoleInfo, RoleListParams } from '@/types';
 import { http } from './request';
 
 /**
  * 获取角色列表
  */
-export const getRoleList = (params: RoleListParams) => {
-  return http.get<PageResult<RoleInfo>>('/role/list', { params });
+export const getRoleList = (params?: RoleListParams) => {
+  return http.get<{ list: RoleInfo[]; total: number }>('/role/list', params);
 };
 
 /**
