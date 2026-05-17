@@ -2,12 +2,13 @@ import {
   deleteAdmin,
   getAdminList,
   resetAdminPassword,
+  updateAdmin,
 } from '@/services/admin';
 import type { AdminInfo } from '@/types';
 import { PlusOutlined } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
-import { Button, message, Modal, Popconfirm, Tag } from 'antd';
+import { Button, message, Modal, Popconfirm, Switch, Tag } from 'antd';
 import React, { useRef, useState } from 'react';
 import EditModal from './components/EditModal';
 
@@ -33,15 +34,15 @@ const AdminManagement: React.FC = () => {
 
   const handleResetPassword = async (id: number) => {
     Modal.confirm({
-      title: '确认删除',
-      content: '确定要删除该管理员吗？删除后将无法恢复，请谨慎操作！',
-      okText: '确定删除',
+      title: '确认重置密码',
+      content: '确定要重置该管理员的密码吗？密码将重置为默认密码：123456',
+      okText: '确定重置',
       okButtonProps: { danger: true },
       cancelText: '取消',
       onOk: async () => {
         try {
           await resetAdminPassword(id);
-          message.success('密码已重置为默认密码');
+          message.success('密码已重置为默认密码：123456');
         } catch (error) {
           message.error('重置失败');
         }
@@ -49,7 +50,28 @@ const AdminManagement: React.FC = () => {
     });
   };
 
+  const handleStatusChange = async (record: AdminInfo, checked: boolean) => {
+    try {
+      await updateAdmin({
+        id: record.id,
+        status: checked ? 1 : 0,
+      });
+      message.success(
+        `${record.realName} 状态更新为${checked ? '正常' : '禁用'}`,
+      );
+      actionRef.current?.reload();
+    } catch (error) {
+      message.error('状态更新失败');
+    }
+  };
+
   const columns: ProColumns<AdminInfo>[] = [
+    {
+      title: '管理员ID',
+      dataIndex: 'id',
+      width: 100,
+      search: false,
+    },
     {
       title: '登录账号',
       dataIndex: 'username',
@@ -106,9 +128,10 @@ const AdminManagement: React.FC = () => {
         ],
       },
       render: (_, record) => (
-        <Tag color={record.status === 1 ? 'success' : 'default'}>
-          {record.status === 1 ? '正常' : '禁用'}
-        </Tag>
+        <Switch
+          checked={record.status === 1}
+          onChange={(checked) => handleStatusChange(record, checked)}
+        />
       ),
     },
     {
@@ -136,7 +159,7 @@ const AdminManagement: React.FC = () => {
         <a key="reset" onClick={() => handleResetPassword(record.id)}>
           重置密码
         </a>,
-        <a key="disable">禁用</a>,
+
         <Popconfirm
           key="delete"
           title="确认删除该管理员？"

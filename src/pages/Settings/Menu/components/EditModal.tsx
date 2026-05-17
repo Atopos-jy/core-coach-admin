@@ -63,18 +63,16 @@ const EditModal: React.FC<EditModalProps> = ({
     }
   };
 
-  // 递归获取所有菜单选项（排除按钮类型）
+  // 递归获取所有菜单选项
   const getMenuOptions = (menus: MenuInfo[], level = 0): any[] => {
     const options: any[] = [];
     menus.forEach((menu) => {
-      if (menu.type !== 'button') {
-        options.push({
-          label: `${'　'.repeat(level)}${menu.name}`,
-          value: menu.id,
-        });
-        if (menu.children && menu.children.length > 0) {
-          options.push(...getMenuOptions(menu.children, level + 1));
-        }
+      options.push({
+        label: `${'　'.repeat(level)}${menu.name}`,
+        value: menu.id,
+      });
+      if (menu.children && menu.children.length > 0) {
+        options.push(...getMenuOptions(menu.children, level + 1));
       }
     });
     return options;
@@ -98,7 +96,6 @@ const EditModal: React.FC<EditModalProps> = ({
             options={[
               { label: '目录', value: 'directory' },
               { label: '菜单', value: 'menu' },
-              { label: '按钮', value: 'button' },
             ]}
           />
         </Form.Item>

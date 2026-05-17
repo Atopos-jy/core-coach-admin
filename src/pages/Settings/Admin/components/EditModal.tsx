@@ -7,8 +7,9 @@ import {
   ProFormSwitch,
   ProFormText,
 } from '@ant-design/pro-components';
+import { useModel } from '@umijs/max';
 import { message } from 'antd';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 
 interface EditModalProps {
   visible: boolean;
@@ -25,6 +26,36 @@ const EditModal: React.FC<EditModalProps> = ({
   onSuccess,
   actionRef,
 }) => {
+  const { roleList, loading, fetchRoleList, getActiveRoles } = useModel('role');
+  const [roleOptions, setRoleOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
+
+  // 加载角色数据
+  useEffect(() => {
+    if (visible) {
+      if (roleList.length > 0) {
+        // 使用缓存的角色数据
+        const activeRoles = getActiveRoles();
+        const options = activeRoles.map((role) => ({
+          label: role.name,
+          value: role.code,
+        }));
+        setRoleOptions(options);
+      } else {
+        // 加载角色数据
+        fetchRoleList().then((list) => {
+          const activeRoles = list.filter((role) => role.status === 1);
+          const options = activeRoles.map((role) => ({
+            label: role.name,
+            value: role.code,
+          }));
+          setRoleOptions(options);
+        });
+      }
+    }
+  }, [visible, roleList, fetchRoleList, getActiveRoles]);
+
   return (
     <ModalForm
       title={currentRecord ? '编辑管理员' : '新增系统管理员'}
@@ -82,12 +113,13 @@ const EditModal: React.FC<EditModalProps> = ({
         label="分配角色"
         placeholder="请选择角色"
         rules={[{ required: true, message: '请选择角色' }]}
-        options={[
-          { label: '系统管理员', value: 'super' },
-          { label: '内容管理员', value: 'normal' },
-          { label: '运营管理员', value: 'operation' },
-          { label: '财务管理员', value: 'finance' },
-        ]}
+        options={roleOptions}
+        fieldProps={{
+          loading,
+          showSearch: true,
+          filterOption: (input, option) =>
+            (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
+        }}
       />
       {!currentRecord && (
         <ProFormText.Password

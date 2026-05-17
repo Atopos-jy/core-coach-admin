@@ -15,12 +15,14 @@ import {
 } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
+import { useModel } from '@umijs/max';
 import { Button, InputNumber, message, Popconfirm, Switch, Tag } from 'antd';
 import React, { useRef, useState } from 'react';
 import EditModal from './components/EditModal';
 
 const MenuList: React.FC = () => {
   const actionRef = useRef<ActionType>();
+  const { refreshMenuList } = useModel('menu');
   const [modalVisible, setModalVisible] = useState(false);
   const [currentRecord, setCurrentRecord] = useState<MenuInfo | null>(null);
   const [menuList, setMenuList] = useState<MenuInfo[]>([]);
@@ -30,6 +32,8 @@ const MenuList: React.FC = () => {
     try {
       const res = await getMenuList(params);
       setMenuList(res);
+      // 同时刷新全局状态
+      refreshMenuList();
       return { data: res, success: true };
     } catch (error) {
       console.error('获取菜单列表失败');
@@ -100,14 +104,12 @@ const MenuList: React.FC = () => {
         options: [
           { label: '目录', value: 'directory' },
           { label: '菜单', value: 'menu' },
-          { label: '按钮', value: 'button' },
         ],
       },
       render: (_, record) => {
         const typeMap: Record<string, { label: string; color: string }> = {
           directory: { label: '目录', color: 'blue' },
           menu: { label: '菜单', color: 'green' },
-          button: { label: '按钮', color: 'orange' },
         };
         const type = typeMap[record.type] || {
           label: record.type,
@@ -188,7 +190,7 @@ const MenuList: React.FC = () => {
   ];
 
   return (
-    <PageContainer breadcrumbRender={() => null}>
+    <PageContainer breadcrumbRender={false}>
       <ProTable<MenuInfo>
         headerTitle="菜单列表"
         actionRef={actionRef}

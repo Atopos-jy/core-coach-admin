@@ -1,14 +1,16 @@
-import { deleteRole, getRoleList } from '@/services/role';
+import { deleteRole, getRoleList, updateRole } from '@/services/role';
 import type { RoleInfo } from '@/types';
 import { PlusOutlined } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
-import { Button, message, Popconfirm, Tag } from 'antd';
+import { useModel } from '@umijs/max';
+import { Button, message, Popconfirm, Switch } from 'antd';
 import React, { useRef, useState } from 'react';
 import EditModal from './components/EditModal';
 
 const RoleManagement: React.FC = () => {
   const actionRef = useRef<ActionType>();
+  const { refreshRoleList } = useModel('role');
   const [modalVisible, setModalVisible] = useState(false);
   const [currentRecord, setCurrentRecord] = useState<RoleInfo | null>(null);
 
@@ -22,12 +24,35 @@ const RoleManagement: React.FC = () => {
       await deleteRole(id);
       message.success('删除成功');
       actionRef.current?.reload();
+      // 刷新全局角色状态
+      refreshRoleList();
     } catch (error) {
       message.error('删除失败');
     }
   };
 
+  const handleStatusChange = async (record: RoleInfo, checked: boolean) => {
+    try {
+      await updateRole({
+        id: record.id,
+        status: checked ? 1 : 0,
+      });
+      message.success(`${record.name} 状态更新为${checked ? '启用' : '禁用'}`);
+      actionRef.current?.reload();
+      // 刷新全局角色状态
+      refreshRoleList();
+    } catch (error) {
+      message.error('状态更新失败');
+    }
+  };
+
   const columns: ProColumns<RoleInfo>[] = [
+    {
+      title: '角色ID',
+      dataIndex: 'id',
+      width: 100,
+      search: false,
+    },
     {
       title: '角色名称',
       dataIndex: 'name',
@@ -51,9 +76,10 @@ const RoleManagement: React.FC = () => {
         ],
       },
       render: (_, record) => (
-        <Tag color={record.status === 1 ? 'success' : 'default'}>
-          {record.status === 1 ? '启用' : '禁用'}
-        </Tag>
+        <Switch
+          checked={record.status === 1}
+          onChange={(checked) => handleStatusChange(record, checked)}
+        />
       ),
     },
     {
@@ -74,13 +100,9 @@ const RoleManagement: React.FC = () => {
       width: 200,
       fixed: 'right',
       render: (_, record) => [
-        <a key="edit" onClick={() => handleEdit(record)}>
-          编辑
-        </a>,
         <a key="permission" onClick={() => handleEdit(record)}>
           分配权限
         </a>,
-        <a key="disable">禁用</a>,
         <Popconfirm
           key="delete"
           title="确认删除该角色？"
@@ -93,7 +115,7 @@ const RoleManagement: React.FC = () => {
   ];
 
   return (
-    <PageContainer>
+    <PageContainer breadcrumbRender={false}>
       <ProTable<RoleInfo>
         headerTitle="角色列表"
         actionRef={actionRef}
@@ -132,6 +154,8 @@ const RoleManagement: React.FC = () => {
         }}
         onSuccess={() => {
           setCurrentRecord(null);
+          // 刷新全局角色状态
+          refreshRoleList();
         }}
         actionRef={actionRef}
       />
