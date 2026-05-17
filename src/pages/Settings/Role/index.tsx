@@ -1,6 +1,10 @@
 import { deleteRole, getRoleList, updateRole } from '@/services/role';
 import type { RoleInfo } from '@/types';
-import { PlusOutlined } from '@ant-design/icons';
+import {
+  DeleteOutlined,
+  PlusOutlined,
+  SafetyOutlined,
+} from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
 import { useModel } from '@umijs/max';
@@ -100,15 +104,23 @@ const RoleManagement: React.FC = () => {
       width: 200,
       fixed: 'right',
       render: (_, record) => [
-        <a key="permission" onClick={() => handleEdit(record)}>
+        <Button
+          key="permission"
+          type="link"
+          size="small"
+          icon={<SafetyOutlined />}
+          onClick={() => handleEdit(record)}
+        >
           分配权限
-        </a>,
+        </Button>,
         <Popconfirm
           key="delete"
           title="确认删除该角色？"
           onConfirm={() => handleDelete(record.id)}
         >
-          <a style={{ color: '#ff4d4f' }}>删除</a>
+          <Button type="link" danger size="small" icon={<DeleteOutlined />}>
+            删除
+          </Button>
         </Popconfirm>,
       ],
     },

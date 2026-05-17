@@ -1,11 +1,11 @@
-import { createMenu, updateMenu } from '@/services/menu';
+import { updateMenu } from '@/services/menu';
 import type { MenuInfo } from '@/types';
 import { Form, Input, InputNumber, message, Modal, Select, Switch } from 'antd';
 import React, { useEffect } from 'react';
 
 interface EditModalProps {
   visible: boolean;
-  currentRecord: MenuInfo | null;
+  currentRecord: MenuInfo;
   menuList: MenuInfo[];
   onVisibleChange: (visible: boolean) => void;
   onSuccess: () => void;
@@ -33,8 +33,6 @@ const EditModal: React.FC<EditModalProps> = ({
         icon: currentRecord.icon,
         path: currentRecord.path,
       });
-    } else if (visible && !currentRecord) {
-      form.resetFields();
     }
   }, [visible, currentRecord, form]);
 
@@ -46,20 +44,16 @@ const EditModal: React.FC<EditModalProps> = ({
         status: values.status ? 1 : 0,
       };
 
-      if (currentRecord) {
-        await updateMenu({
-          id: currentRecord.id,
-          ...data,
-        });
-        message.success('更新成功');
-      } else {
-        await createMenu(data);
-        message.success('创建成功');
-      }
+      await updateMenu({
+        id: currentRecord.id,
+        ...data,
+      });
+      message.success('更新成功');
       onVisibleChange(false);
       onSuccess();
     } catch (error) {
       console.error('操作失败', error);
+      message.error('更新失败');
     }
   };
 
@@ -80,7 +74,7 @@ const EditModal: React.FC<EditModalProps> = ({
 
   return (
     <Modal
-      title={currentRecord ? '编辑菜单' : '新增菜单'}
+      title="编辑菜单"
       open={visible}
       onOk={handleSubmit}
       onCancel={() => onVisibleChange(false)}

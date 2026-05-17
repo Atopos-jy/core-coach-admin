@@ -9,7 +9,6 @@ import {
   DeleteOutlined,
   DownOutlined,
   EditOutlined,
-  PlusOutlined,
   SaveOutlined,
   UpOutlined,
 } from '@ant-design/icons';
@@ -54,15 +53,6 @@ const MenuList: React.FC = () => {
     } catch (error) {
       message.error('删除失败');
     }
-  };
-
-  const handleAdd = (parentId?: number) => {
-    setCurrentRecord(
-      parentId
-        ? ({ parentId, status: 1, sort: 0 } as unknown as MenuInfo)
-        : null,
-    );
-    setModalVisible(true);
   };
 
   const handleSortChange = async (record: MenuInfo, newSort: number) => {
@@ -111,17 +101,15 @@ const MenuList: React.FC = () => {
           directory: { label: '目录', color: 'blue' },
           menu: { label: '菜单', color: 'green' },
         };
-        const type = typeMap[record.type] || {
-          label: record.type,
-          color: 'default',
-        };
-        return <Tag color={type.color}>{type.label}</Tag>;
+        const type = typeMap[record.type];
+        return type ? <Tag color={type.color}>{type.label}</Tag> : null;
       },
     },
     {
       title: '排序',
       dataIndex: 'sort',
       width: 120,
+      search: false,
       render: (_, record) => (
         <InputNumber
           size="small"
@@ -150,6 +138,7 @@ const MenuList: React.FC = () => {
       title: '状态',
       dataIndex: 'status',
       width: 100,
+      search: false,
       valueType: 'select',
       fieldProps: {
         options: [
@@ -167,23 +156,26 @@ const MenuList: React.FC = () => {
     {
       title: '操作',
       valueType: 'option',
-      width: 200,
+      width: 150,
       render: (_, record) => [
-        <a key="edit" onClick={() => handleEdit(record)}>
-          <EditOutlined /> 修改
-        </a>,
-        <a key="add" onClick={() => handleAdd(record.id)}>
-          <PlusOutlined /> 新增
-        </a>,
+        <Button
+          key="edit"
+          type="link"
+          size="small"
+          icon={<EditOutlined />}
+          onClick={() => handleEdit(record)}
+        >
+          修改
+        </Button>,
         <Popconfirm
           key="delete"
           title="确认删除？"
           description="删除后无法恢复"
           onConfirm={() => handleDelete(record.id)}
         >
-          <a style={{ color: '#ff4d4f' }}>
-            <DeleteOutlined /> 删除
-          </a>
+          <Button type="link" danger size="small" icon={<DeleteOutlined />}>
+            删除
+          </Button>
         </Popconfirm>,
       ],
     },
@@ -197,14 +189,6 @@ const MenuList: React.FC = () => {
         rowKey="id"
         search={{ labelWidth: 'auto' }}
         toolBarRender={() => [
-          <Button
-            key="add"
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={() => handleAdd()}
-          >
-            新增
-          </Button>,
           <Button key="save" icon={<SaveOutlined />}>
             保存排序
           </Button>,
@@ -241,7 +225,7 @@ const MenuList: React.FC = () => {
 
       <EditModal
         visible={modalVisible}
-        currentRecord={currentRecord}
+        currentRecord={currentRecord!}
         menuList={menuList}
         onVisibleChange={(visible) => {
           setModalVisible(visible);

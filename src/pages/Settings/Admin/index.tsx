@@ -5,17 +5,51 @@ import {
   updateAdmin,
 } from '@/services/admin';
 import type { AdminInfo } from '@/types';
-import { PlusOutlined } from '@ant-design/icons';
+import {
+  DeleteOutlined,
+  EditOutlined,
+  KeyOutlined,
+  PlusOutlined,
+} from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
+import { useModel } from '@umijs/max';
 import { Button, message, Modal, Popconfirm, Switch, Tag } from 'antd';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import EditModal from './components/EditModal';
 
 const AdminManagement: React.FC = () => {
   const actionRef = useRef<ActionType>();
+  const { roleList, fetchRoleList } = useModel('role');
   const [modalVisible, setModalVisible] = useState(false);
   const [currentRecord, setCurrentRecord] = useState<AdminInfo | null>(null);
+  const [roleMap, setRoleMap] = useState<
+    Record<string, { text: string; color: string }>
+  >({});
+
+  // 加载角色数据并构建映射
+  useEffect(() => {
+    fetchRoleList().then((list) => {
+      const map: Record<string, { text: string; color: string }> = {};
+      const colors = [
+        'orange',
+        'blue',
+        'cyan',
+        'purple',
+        'green',
+        'red',
+        'volcano',
+        'gold',
+      ];
+      list.forEach((role, index) => {
+        map[role.code] = {
+          text: role.name,
+          color: colors[index % colors.length],
+        };
+      });
+      setRoleMap(map);
+    });
+  }, [fetchRoleList]);
 
   const handleEdit = (record: AdminInfo) => {
     setCurrentRecord(record);
@@ -88,22 +122,16 @@ const AdminManagement: React.FC = () => {
       dataIndex: 'role',
       width: 120,
       valueType: 'select',
-      fieldProps: {
-        options: [
-          { label: '系统管理员', value: 'super' },
-          { label: '内容管理员', value: 'normal' },
-          { label: '运营管理员', value: 'operation' },
-          { label: '财务管理员', value: 'finance' },
-        ],
+      request: async () => {
+        // 从全局状态获取角色列表
+        const list = roleList.length > 0 ? roleList : await fetchRoleList();
+        return list.map((role) => ({
+          label: role.name,
+          value: role.code,
+        }));
       },
       render: (_, record) => {
-        const roleMap = {
-          super: { text: '系统管理员', color: 'orange' },
-          normal: { text: '内容管理员', color: 'blue' },
-          operation: { text: '运营管理员', color: 'cyan' },
-          finance: { text: '财务管理员', color: 'purple' },
-        };
-        const role = roleMap[record.role as keyof typeof roleMap] || {
+        const role = roleMap[record.role] || {
           text: record.role,
           color: 'default',
         };
@@ -153,19 +181,33 @@ const AdminManagement: React.FC = () => {
       width: 200,
       fixed: 'right',
       render: (_, record) => [
-        <a key="edit" onClick={() => handleEdit(record)}>
+        <Button
+          key="edit"
+          type="link"
+          size="small"
+          icon={<EditOutlined />}
+          onClick={() => handleEdit(record)}
+        >
           编辑
-        </a>,
-        <a key="reset" onClick={() => handleResetPassword(record.id)}>
+        </Button>,
+        <Button
+          key="reset"
+          type="link"
+          size="small"
+          icon={<KeyOutlined />}
+          onClick={() => handleResetPassword(record.id)}
+          style={{ color: '#faad14' }}
+        >
           重置密码
-        </a>,
-
+        </Button>,
         <Popconfirm
           key="delete"
           title="确认删除该管理员？"
           onConfirm={() => handleDelete(record.id)}
         >
-          <a style={{ color: '#ff4d4f' }}>删除</a>
+          <Button type="link" danger size="small" icon={<DeleteOutlined />}>
+            删除
+          </Button>
         </Popconfirm>,
       ],
     },

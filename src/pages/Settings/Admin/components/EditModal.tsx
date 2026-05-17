@@ -63,7 +63,22 @@ const EditModal: React.FC<EditModalProps> = ({
       onOpenChange={(open) => {
         onVisibleChange(open);
       }}
-      initialValues={currentRecord ?? { status: 1 }}
+      modalProps={{
+        destroyOnClose: true,
+      }}
+      initialValues={
+        currentRecord
+          ? {
+              username: currentRecord.username,
+              realName: currentRecord.realName,
+              email: currentRecord.email,
+              role: currentRecord.role,
+              status: currentRecord.status,
+            }
+          : {
+              status: 1,
+            }
+      }
       onFinish={async (formValues) => {
         try {
           if (currentRecord) {
@@ -98,13 +113,13 @@ const EditModal: React.FC<EditModalProps> = ({
       />
       <ProFormText
         name="email"
-        label="邮箱/手机号"
-        placeholder="请输入手机号"
+        label="邮箱"
+        placeholder="请输入邮箱"
         rules={[
-          { required: true, message: '请输入邮箱或手机号' },
+          { required: true, message: '请输入邮箱' },
           {
             pattern: /^(1[3-9]\d{9}|[\w.-]+@[\w.-]+\.\w+)$/,
-            message: '请输入有效的邮箱或手机号',
+            message: '请输入有效的邮箱',
           },
         ]}
       />

@@ -79,7 +79,21 @@ const EditModal: React.FC<EditModalProps> = ({
           setCheckedKeys([]);
         }
       }}
-      initialValues={currentRecord ?? { status: 1 }}
+      modalProps={{
+        destroyOnClose: true,
+      }}
+      initialValues={
+        currentRecord
+          ? {
+              name: currentRecord.name,
+              code: currentRecord.code,
+              remark: currentRecord.remark,
+              status: currentRecord.status,
+            }
+          : {
+              status: 1,
+            }
+      }
       onFinish={async (formValues) => {
         try {
           const data = {
