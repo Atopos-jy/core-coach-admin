@@ -9,12 +9,20 @@ import {
   QuestionCircleOutlined,
 } from '@ant-design/icons';
 import { history, useLocation, useModel, useSelectedRoutes } from '@umijs/max';
-import { Avatar, Breadcrumb, Dropdown, MenuProps, Tabs, Tooltip } from 'antd';
+import {
+  Avatar,
+  Badge,
+  Breadcrumb,
+  Dropdown,
+  MenuProps,
+  Tabs,
+  Tooltip,
+} from 'antd';
 import React, { useEffect, useState } from 'react';
 
 const HeaderActions: React.FC = () => {
-  const { initialState } = useModel('@@initialState');
-  const currentUser = initialState?.currentUser;
+  const { adminInfo } = useModel('admin');
+  const { unreadCount } = useModel('notification');
   const selectedRoutes = useSelectedRoutes();
   const location = useLocation();
   const [fullscreen, setFullscreen] = useState(false);
@@ -142,8 +150,13 @@ const HeaderActions: React.FC = () => {
 
           {/* 通知 */}
           <Tooltip title="通知">
-            <div className="px-3 cursor-pointer hover:text-blue-500 transition-colors">
-              <BellOutlined className="text-lg" />
+            <div
+              className="px-3 cursor-pointer hover:text-blue-500 transition-colors"
+              onClick={() => history.push('/profile')}
+            >
+              <Badge count={unreadCount} size="small" offset={[4, -2]}>
+                <BellOutlined className="text-lg" />
+              </Badge>
             </div>
           </Tooltip>
 
@@ -156,17 +169,16 @@ const HeaderActions: React.FC = () => {
                   key: 'profile',
                   onClick: () => history.push('/profile'),
                 },
-                { label: '设置', key: 'settings' },
                 { label: '退出登录', key: 'logout', onClick: handleLogout },
               ],
             }}
           >
             <div className="flex items-center gap-2 px-3 cursor-pointer hover:bg-gray-50 rounded transition-colors">
-              <Avatar src={currentUser?.avatar} size="small">
-                {currentUser?.username?.[0]?.toUpperCase() || 'U'}
+              <Avatar src={adminInfo?.avatar} size="small">
+                {adminInfo?.username?.[0]?.toUpperCase() || 'U'}
               </Avatar>
               <span className="text-sm text-gray-600">
-                {currentUser?.username || currentUser?.nickname}
+                {adminInfo?.nickname || adminInfo?.username}
               </span>
             </div>
           </Dropdown>
