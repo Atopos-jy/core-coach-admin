@@ -13,32 +13,27 @@ const mockMusic = Array.from({ length: 30 }, (_, i) => ({
       '庆典主题曲',
       '宁静背景音乐',
     ][i % 10] + (i > 9 ? ` ${Math.floor(i / 10) + 1}` : ''),
-  type: ['bgm', 'effect', 'theme'][i % 3],
-  duration: [30, 45, 60, 90, 120, 180][i % 6],
-  size: `${(Math.random() * 10 + 1).toFixed(2)}MB`,
-  url: `/music/${i + 1}.mp3`,
+  duration: ['3:45', '4:20', '2:30', '5:15', '3:00'][i % 5],
+  category: ['热身', '训练', '放松'][i % 3],
   status: i % 5 === 0 ? 0 : 1,
   createTime: `2024-${String((i % 12) + 1).padStart(2, '0')}-${String(
     (i % 28) + 1,
   ).padStart(2, '0')} ${String(i % 24).padStart(2, '0')}:${String(
     i % 60,
   ).padStart(2, '0')}:00`,
-  updateTime: `2024-03-${String((i % 28) + 1).padStart(2, '0')} ${String(
-    i % 24,
-  ).padStart(2, '0')}:${String(i % 60).padStart(2, '0')}:00`,
 }));
 
 export default {
   'GET /api/music/list': (req: any, res: any) => {
-    const { current = 1, pageSize = 10, name, type, status } = req.query;
+    const { current = 1, pageSize = 10, name, category, status } = req.query;
 
     let filtered = [...mockMusic];
 
     if (name) {
       filtered = filtered.filter((m) => m.name.includes(name));
     }
-    if (type) {
-      filtered = filtered.filter((m) => m.type === type);
+    if (category) {
+      filtered = filtered.filter((m) => m.category === category);
     }
     if (status !== undefined && status !== '') {
       filtered = filtered.filter((m) => m.status === Number(status));
@@ -48,15 +43,11 @@ export default {
     const end = start + pageSize;
 
     res.json({
-      code: 200,
+      success: true,
       data: {
         list: filtered.slice(start, end),
         total: filtered.length,
-        current: Number(current),
-        pageSize: Number(pageSize),
       },
-      message: '获取成功',
-      success: true,
     });
   },
 
@@ -64,9 +55,8 @@ export default {
     const newMusic = {
       id: mockMusic.length + 1,
       ...req.body,
-      size: `${(Math.random() * 10 + 1).toFixed(2)}MB`,
+      status: 1,
       createTime: new Date().toLocaleString('zh-CN'),
-      updateTime: new Date().toLocaleString('zh-CN'),
     };
     mockMusic.push(newMusic);
 
@@ -83,7 +73,6 @@ export default {
     const music = mockMusic.find((m) => m.id === id);
     if (music) {
       Object.assign(music, updates);
-      music.updateTime = new Date().toLocaleString('zh-CN');
     }
 
     res.json({
@@ -126,12 +115,11 @@ export default {
     });
   },
 
-  'PUT /api/music/updateStatus': (req: any, res: any) => {
+  'POST /api/music/updateStatus': (req: any, res: any) => {
     const { id, status } = req.body;
     const music = mockMusic.find((m) => m.id === id);
     if (music) {
       music.status = status;
-      music.updateTime = new Date().toLocaleString('zh-CN');
     }
 
     res.json({

@@ -1,75 +1,88 @@
-const mockRoles = Array.from({ length: 10 }, (_, i) => ({
-  id: i + 1,
-  code: `role_${String(i + 1).padStart(3, '0')}`,
-  name: [
-    '超级管理员',
-    '普通角色',
-    '运营人员',
-    '客服人员',
-    '财务人员',
-    '审核人员',
-    '数据分析师',
-    '内容编辑',
-    '技术支持',
-    '访客',
-  ][i],
-  permissionKey: [
-    'admin',
-    'common',
-    'operation',
-    'customer',
-    'finance',
-    'audit',
-    'analyst',
-    'editor',
-    'tech',
-    'guest',
-  ][i],
-  sort: i + 1,
-  status: i < 8 ? 1 : 0,
-  createTime: `2024-${String((i % 12) + 1).padStart(2, '0')}-${String(
-    (i % 28) + 1,
-  ).padStart(2, '0')} ${String(10 + (i % 12)).padStart(2, '0')}:${String(
-    (i * 5) % 60,
-  ).padStart(2, '0')}:00`,
-  remark:
-    i === 0
-      ? '系统内置角色，不可删除'
-      : i === 1
-      ? '默认角色，拥有基础权限'
-      : '',
-}));
+const mockRoles = [
+  {
+    id: 1,
+    name: '超级管理员',
+    code: 'super_admin',
+    status: 1,
+    permissions: [
+      'dashboard',
+      'user',
+      'user.view',
+      'user.create',
+      'user.edit',
+      'user.delete',
+    ],
+    createTime: '2024-01-15 09:30:21',
+    remark: '系统最高权限，拥有所有操作权限',
+  },
+  {
+    id: 2,
+    name: '系统管理员',
+    code: 'system_admin',
+    status: 1,
+    permissions: ['dashboard', 'user', 'user.view', 'user.edit'],
+    createTime: '2024-02-20 14:12:33',
+    remark: '系统管理相关权限',
+  },
+  {
+    id: 3,
+    name: '内容管理员',
+    code: 'content_admin',
+    status: 1,
+    permissions: [
+      'dashboard',
+      'game',
+      'game.view',
+      'game.create',
+      'game.edit',
+      'game.delete',
+    ],
+    createTime: '2024-03-10 11:55:02',
+    remark: '内容管理相关权限',
+  },
+  {
+    id: 4,
+    name: '运营管理员',
+    code: 'operation_admin',
+    status: 1,
+    permissions: ['dashboard', 'user', 'user.view'],
+    createTime: '2024-03-18 10:22:11',
+    remark: '运营管理相关权限',
+  },
+  {
+    id: 5,
+    name: '财务管理员',
+    code: 'finance_admin',
+    status: 0,
+    permissions: ['dashboard'],
+    createTime: '2024-04-01 16:45:12',
+    remark: '财务管理相关权限',
+  },
+  {
+    id: 6,
+    name: '客服专员',
+    code: 'customer_service',
+    status: 1,
+    permissions: ['dashboard', 'user', 'user.view'],
+    createTime: '2024-04-10 13:27:48',
+    remark: '客服工单及用户相关权限',
+  },
+];
 
 export default {
   'GET /api/role/list': (req: any, res: any) => {
-    const {
-      current = 1,
-      pageSize = 10,
-      name,
-      permissionKey,
-      status,
-      createTimeStart,
-      createTimeEnd,
-    } = req.query;
+    const { current = 1, pageSize = 10, name, code, status } = req.query;
 
     let filtered = [...mockRoles];
 
     if (name) {
       filtered = filtered.filter((r) => r.name.includes(name));
     }
-    if (permissionKey) {
-      filtered = filtered.filter((r) =>
-        r.permissionKey.includes(permissionKey),
-      );
+    if (code) {
+      filtered = filtered.filter((r) => r.code.includes(code));
     }
     if (status !== undefined && status !== '') {
       filtered = filtered.filter((r) => r.status === Number(status));
-    }
-    if (createTimeStart) {
-      filtered = filtered.filter((r) => r.createTime >= createTimeStart);
-    }
-    if (createTimeEnd) {
-      filtered = filtered.filter((r) => r.createTime <= createTimeEnd);
     }
 
     const start = (current - 1) * pageSize;
@@ -80,8 +93,6 @@ export default {
       data: {
         list: filtered.slice(start, end),
         total: filtered.length,
-        current: Number(current),
-        pageSize: Number(pageSize),
       },
       message: '获取成功',
       success: true,
