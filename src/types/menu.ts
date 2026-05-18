@@ -5,7 +5,7 @@
 export interface MenuInfo {
   id: number;
   name: string;
-  type: 'menu' | 'directory' | 'button';
+  type: 'menu' | 'directory';
   parentId?: number;
   sort: number;
   permission?: string;

@@ -4,8 +4,14 @@ import { http } from './request';
 /**
  * 获取管理员列表
  */
-export const getAdminList = () => {
-  return http.get<AdminInfo[]>('/admin/list');
+export const getAdminList = (params?: {
+  current?: number;
+  pageSize?: number;
+  username?: string;
+  role?: string;
+  status?: number;
+}) => {
+  return http.get<{ list: AdminInfo[]; total: number }>('/admin/list', params);
 };
 
 /**

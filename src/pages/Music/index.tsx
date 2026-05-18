@@ -1,3 +1,5 @@
+import { deleteMusic, getMusicList, updateMusicStatus } from '@/services/music';
+import type { MusicInfo, MusicListParams } from '@/types/music';
 import { PlusOutlined } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import {
@@ -9,45 +11,42 @@ import {
 import { Button, Popconfirm, Switch, Tag, message } from 'antd';
 import React, { useRef, useState } from 'react';
 
-interface MusicItem {
-  id: number;
-  name: string;
-  artist: string;
-  duration: string;
-  category: string;
-  status: number;
-  createTime: string;
-}
-
 const MusicPage: React.FC = () => {
   const actionRef = useRef<ActionType>();
   const [modalVisible, setModalVisible] = useState(false);
-  const [currentRecord, setCurrentRecord] = useState<MusicItem | null>(null);
+  const [currentRecord, setCurrentRecord] = useState<MusicInfo | null>(null);
 
   const handleDelete = async (id: number) => {
-    console.log('删除音乐:', id);
-    // await deleteMusic(id);
-    message.success(`删除音乐 ID: ${id} 成功`);
-    actionRef.current?.reload();
+    try {
+      await deleteMusic(id);
+      message.success('删除成功');
+      actionRef.current?.reload();
+    } catch (error) {
+      message.error('删除失败');
+    }
   };
 
-  const handleStatusChange = async (record: MusicItem, checked: boolean) => {
-    console.log('更新状态:', record.id, checked);
-    // await updateMusicStatus({ id: record.id, status: checked ? 1 : 0 });
-    message.success(`${record.name} 状态更新为${checked ? '启用' : '禁用'}`);
-    actionRef.current?.reload();
+  const handleStatusChange = async (record: MusicInfo, checked: boolean) => {
+    try {
+      await updateMusicStatus(record.id, checked ? 1 : 0);
+      message.success(`${record.name} 状态更新为${checked ? '启用' : '禁用'}`);
+      actionRef.current?.reload();
+    } catch (error) {
+      message.error('状态更新失败');
+    }
   };
 
-  const columns: ProColumns<MusicItem>[] = [
+  const columns: ProColumns<MusicInfo>[] = [
+    {
+      title: '音乐ID',
+      dataIndex: 'id',
+      width: 100,
+      search: false,
+    },
     {
       title: '音乐名称',
       dataIndex: 'name',
       width: 180,
-    },
-    {
-      title: '艺术家',
-      dataIndex: 'artist',
-      width: 140,
     },
     {
       title: '分类',
@@ -116,7 +115,7 @@ const MusicPage: React.FC = () => {
 
   return (
     <PageContainer>
-      <ProTable<MusicItem>
+      <ProTable<MusicInfo>
         headerTitle="音乐列表"
         actionRef={actionRef}
         rowKey="id"
@@ -134,10 +133,13 @@ const MusicPage: React.FC = () => {
             新增
           </Button>,
         ]}
-        request={async () => {
-          // const res = await getMusicList(params);
-          // return { data: res.list, success: true, total: res.total };
-          return { data: [], success: true, total: 0 };
+        request={async (params) => {
+          const res = await getMusicList(params as MusicListParams);
+          return {
+            data: res.list || [],
+            success: true,
+            total: res.total || 0,
+          };
         }}
         columns={columns}
       />
@@ -162,11 +164,6 @@ const MusicPage: React.FC = () => {
         <ProFormText
           name="name"
           label="音乐名称"
-          rules={[{ required: true }]}
-        />
-        <ProFormText
-          name="artist"
-          label="艺术家"
           rules={[{ required: true }]}
         />
         <ProFormText name="duration" label="时长" placeholder="如：3:45" />

@@ -24,9 +24,12 @@ export interface UserInfo {
 export interface AdminInfo {
   id: number;
   username: string;
+  realName: string; // 真实姓名
+  email: string; // 邮箱
   role: 'super' | 'normal';
   lastLoginIp?: string;
   lastLoginTime?: string;
+  createTime?: string; // 创建时间
   status: number;
   permissions?: string[];
 }

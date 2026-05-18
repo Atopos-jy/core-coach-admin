@@ -99,10 +99,16 @@ export default defineConfig({
         },
         {
           path: '/game/property',
-          name: '游戏属性',
+          name: '游戏类型',
           component: './Game/Property',
         },
       ],
+    },
+    {
+      path: '/game/detail/:id',
+      name: '游戏详情',
+      component: './Game/Detail',
+      hideInMenu: true,
     },
     {
       path: '/lesson',
@@ -145,16 +151,6 @@ export default defineConfig({
           path: '/settings/menu',
           name: '菜单管理',
           component: './Settings/Menu',
-        },
-        {
-          path: '/settings/config',
-          name: '系统配置',
-          component: './Settings/Config',
-        },
-        {
-          path: '/settings/security',
-          name: '安全设置',
-          component: './Settings/Security',
         },
       ],
     },

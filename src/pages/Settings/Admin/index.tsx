@@ -1,5 +1,4 @@
 import {
-  createAdmin,
   deleteAdmin,
   getAdminList,
   resetAdminPassword,
@@ -14,28 +13,46 @@ import {
 } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
-import { Button, Form, Input, message, Modal, Popconfirm, Select } from 'antd';
+import { useModel } from '@umijs/max';
+import { Button, message, Modal, Popconfirm, Switch, Tag } from 'antd';
 import React, { useEffect, useRef, useState } from 'react';
+import EditModal from './components/EditModal';
 
 const AdminManagement: React.FC = () => {
   const actionRef = useRef<ActionType>();
-  const [adminList, setAdminList] = useState<AdminInfo[]>([]);
+  const { roleList, fetchRoleList } = useModel('role');
   const [modalVisible, setModalVisible] = useState(false);
   const [currentRecord, setCurrentRecord] = useState<AdminInfo | null>(null);
-  const [form] = Form.useForm();
+  const [roleMap, setRoleMap] = useState<
+    Record<string, { text: string; color: string }>
+  >({});
 
-  const fetchAdminList = async () => {
-    try {
-      const res = await getAdminList();
-      setAdminList(res);
-    } catch (error) {
-      console.error('获取管理员列表失败', error);
-    }
-  };
+  // 加载角色数据并构建映射
+  useEffect(() => {
+    fetchRoleList().then((list) => {
+      const map: Record<string, { text: string; color: string }> = {};
+      const colors = [
+        'orange',
+        'blue',
+        'cyan',
+        'purple',
+        'green',
+        'red',
+        'volcano',
+        'gold',
+      ];
+      list.forEach((role, index) => {
+        map[role.code] = {
+          text: role.name,
+          color: colors[index % colors.length],
+        };
+      });
+      setRoleMap(map);
+    });
+  }, [fetchRoleList]);
 
   const handleEdit = (record: AdminInfo) => {
     setCurrentRecord(record);
-    form.setFieldsValue(record);
     setModalVisible(true);
   };
 
@@ -43,192 +60,202 @@ const AdminManagement: React.FC = () => {
     try {
       await deleteAdmin(id);
       message.success('删除成功');
-      fetchAdminList();
+      actionRef.current?.reload();
     } catch (error) {
-      console.error('删除失败');
+      message.error('删除失败');
     }
   };
 
   const handleResetPassword = async (id: number) => {
+    Modal.confirm({
+      title: '确认重置密码',
+      content: '确定要重置该管理员的密码吗？密码将重置为默认密码：123456',
+      okText: '确定重置',
+      okButtonProps: { danger: true },
+      cancelText: '取消',
+      onOk: async () => {
+        try {
+          await resetAdminPassword(id);
+          message.success('密码已重置为默认密码：123456');
+        } catch (error) {
+          message.error('重置失败');
+        }
+      },
+    });
+  };
+
+  const handleStatusChange = async (record: AdminInfo, checked: boolean) => {
     try {
-      await resetAdminPassword(id);
-      message.success('密码已重置为默认密码');
+      await updateAdmin({
+        id: record.id,
+        status: checked ? 1 : 0,
+      });
+      message.success(
+        `${record.realName} 状态更新为${checked ? '正常' : '禁用'}`,
+      );
+      actionRef.current?.reload();
     } catch (error) {
-      console.error('重置失败');
+      message.error('状态更新失败');
     }
   };
 
-  useEffect(() => {
-    fetchAdminList();
-  }, []);
-
   const columns: ProColumns<AdminInfo>[] = [
     {
-      title: '账号',
-      dataIndex: 'username',
-      width: 150,
+      title: '管理员ID',
+      dataIndex: 'id',
+      width: 100,
+      search: false,
     },
     {
-      title: '角色',
+      title: '登录账号',
+      dataIndex: 'username',
+      width: 120,
+    },
+    {
+      title: '真实姓名',
+      dataIndex: 'realName',
+      width: 100,
+      search: false,
+    },
+    {
+      title: '所属角色',
       dataIndex: 'role',
       width: 120,
       valueType: 'select',
-      fieldProps: {
-        options: [
-          { label: '超级管理员', value: 'super' },
-          { label: '普通管理员', value: 'normal' },
-        ],
+      request: async () => {
+        // 从全局状态获取角色列表
+        const list = roleList.length > 0 ? roleList : await fetchRoleList();
+        return list.map((role) => ({
+          label: role.name,
+          value: role.code,
+        }));
       },
-      render: (_, record) => (
-        <span
-          style={{ color: record.role === 'super' ? '#faad14' : '#1677ff' }}
-        >
-          {record.role === 'super' ? '超级管理员' : '普通管理员'}
-        </span>
-      ),
+      render: (_, record) => {
+        const role = roleMap[record.role] || {
+          text: record.role,
+          color: 'default',
+        };
+        return <Tag color={role.color}>{role.text}</Tag>;
+      },
     },
     {
-      title: '最后登录IP',
-      dataIndex: 'lastLoginIp',
+      title: '联系邮箱',
+      dataIndex: 'email',
       width: 150,
       search: false,
     },
     {
-      title: '最后登录时间',
-      dataIndex: 'lastLoginTime',
-      width: 180,
-      search: false,
-    },
-    {
-      title: '状态',
+      title: '账号状态',
       dataIndex: 'status',
-      width: 80,
+      width: 100,
       valueType: 'select',
       fieldProps: {
         options: [
-          { label: '启用', value: 1 },
+          { label: '正常', value: 1 },
           { label: '禁用', value: 0 },
         ],
       },
       render: (_, record) => (
-        <span style={{ color: record.status === 1 ? '#52c41a' : '#ff4d4f' }}>
-          {record.status === 1 ? '启用' : '禁用'}
-        </span>
+        <Switch
+          checked={record.status === 1}
+          onChange={(checked) => handleStatusChange(record, checked)}
+        />
       ),
+    },
+    {
+      title: '最近登录时间',
+      dataIndex: 'lastLoginTime',
+      width: 160,
+      search: false,
+      render: (text) => text || '-',
+    },
+    {
+      title: '创建时间',
+      dataIndex: 'createTime',
+      width: 160,
+      search: false,
     },
     {
       title: '操作',
       valueType: 'option',
-      width: 250,
+      width: 200,
+      fixed: 'right',
       render: (_, record) => [
-        <a key="edit" onClick={() => handleEdit(record)}>
-          <EditOutlined /> 编辑
-        </a>,
-        <a key="reset" onClick={() => handleResetPassword(record.id)}>
-          <KeyOutlined /> 重置密码
-        </a>,
+        <Button
+          key="edit"
+          type="link"
+          size="small"
+          icon={<EditOutlined />}
+          onClick={() => handleEdit(record)}
+        >
+          编辑
+        </Button>,
+        <Button
+          key="reset"
+          type="link"
+          size="small"
+          icon={<KeyOutlined />}
+          onClick={() => handleResetPassword(record.id)}
+          style={{ color: '#faad14' }}
+        >
+          重置密码
+        </Button>,
         <Popconfirm
           key="delete"
-          title="确认删除？"
+          title="确认删除该管理员？"
           onConfirm={() => handleDelete(record.id)}
         >
-          <a style={{ color: record.role === 'super' ? '#d9d9d9' : undefined }}>
-            <DeleteOutlined /> 删除
-          </a>
+          <Button type="link" danger size="small" icon={<DeleteOutlined />}>
+            删除
+          </Button>
         </Popconfirm>,
       ],
     },
   ];
 
-  const handleAdd = () => {
-    setCurrentRecord(null);
-    form.resetFields();
-    setModalVisible(true);
-  };
-
-  const handleSubmit = async () => {
-    try {
-      const values = await form.validateFields();
-      if (currentRecord) {
-        await updateAdmin({ id: currentRecord.id, ...values });
-        message.success('更新成功');
-      } else {
-        await createAdmin(values);
-        message.success('创建成功');
-      }
-      setModalVisible(false);
-      fetchAdminList();
-    } catch (error) {
-      console.error('操作失败', error);
-    }
-  };
-
   return (
-    <PageContainer
-      breadcrumbRender={() => null}
-      tabList={[
-        { key: 'admin', tab: '管理员管理' },
-        { key: 'config', tab: '通用配置' },
-        { key: 'security', tab: '安全设置' },
-      ]}
-    >
+    <PageContainer breadcrumbRender={false}>
       <ProTable<AdminInfo>
         headerTitle="管理员列表"
         actionRef={actionRef}
         rowKey="id"
-        search={false}
+        search={{ labelWidth: 'auto' }}
         toolBarRender={() => [
           <Button
             key="add"
             type="primary"
             icon={<PlusOutlined />}
-            onClick={handleAdd}
+            onClick={() => {
+              setCurrentRecord(null);
+              setModalVisible(true);
+            }}
           >
-            新增管理员
+            新增系统管理员
           </Button>,
         ]}
-        dataSource={adminList}
+        request={async (params) => {
+          const res = await getAdminList(params);
+          return {
+            data: res.list || [],
+            success: true,
+            total: res.total || 0,
+          };
+        }}
         columns={columns}
-        pagination={false}
       />
 
-      <Modal
-        title={currentRecord ? '编辑管理员' : '新增管理员'}
-        open={modalVisible}
-        onOk={handleSubmit}
-        onCancel={() => setModalVisible(false)}
-      >
-        <Form form={form} layout="vertical">
-          <Form.Item name="username" label="账号" rules={[{ required: true }]}>
-            <Input disabled={!!currentRecord} />
-          </Form.Item>
-          {!currentRecord && (
-            <Form.Item
-              name="password"
-              label="密码"
-              rules={[{ required: true }]}
-            >
-              <Input.Password />
-            </Form.Item>
-          )}
-          <Form.Item name="role" label="角色" rules={[{ required: true }]}>
-            <Select
-              options={[
-                { label: '超级管理员', value: 'super' },
-                { label: '普通管理员', value: 'normal' },
-              ]}
-            />
-          </Form.Item>
-          <Form.Item name="status" label="状态" rules={[{ required: true }]}>
-            <Select
-              options={[
-                { label: '启用', value: 1 },
-                { label: '禁用', value: 0 },
-              ]}
-            />
-          </Form.Item>
-        </Form>
-      </Modal>
+      <EditModal
+        visible={modalVisible}
+        currentRecord={currentRecord}
+        onVisibleChange={(visible) => {
+          setModalVisible(visible);
+          if (!visible) setCurrentRecord(null);
+        }}
+        onSuccess={() => {
+          setCurrentRecord(null);
+        }}
+        actionRef={actionRef}
+      />
     </PageContainer>
   );
 };
