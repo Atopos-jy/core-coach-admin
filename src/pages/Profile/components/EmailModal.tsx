@@ -67,7 +67,6 @@ const EmailModal: React.FC<EmailModalProps> = ({
       await new Promise((resolve) => {
         setTimeout(resolve, 500);
       });
-      message.success('邮箱修改成功');
       onSuccess(email);
     } catch {
       // 校验失败

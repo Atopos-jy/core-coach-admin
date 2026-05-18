@@ -37,7 +37,6 @@ const NicknameModal: React.FC<NicknameModalProps> = ({
       await new Promise((resolve) => {
         setTimeout(resolve, 500);
       });
-      message.success('昵称修改成功');
       onSuccess(nickname);
     } catch {
       // 表单校验失败，不处理

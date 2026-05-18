@@ -24,7 +24,9 @@ export interface UserInfo {
 export interface AdminInfo {
   id: number;
   username: string;
+  nickname: string; // 昵称
   realName: string; // 真实姓名
+  avatar?: string; // 头像
   email: string; // 邮箱
   role: 'super' | 'normal';
   lastLoginIp?: string;

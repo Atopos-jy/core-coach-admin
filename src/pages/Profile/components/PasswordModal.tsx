@@ -62,7 +62,6 @@ const PasswordModal: React.FC<PasswordModalProps> = ({
       await new Promise((resolve) => {
         setTimeout(resolve, 500);
       });
-      message.success('密码修改成功');
       form.resetFields();
       onSuccess();
     } catch {

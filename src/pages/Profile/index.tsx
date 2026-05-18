@@ -8,6 +8,7 @@ import {
   UserOutlined,
 } from '@ant-design/icons';
 import { PageContainer } from '@ant-design/pro-components';
+import { useModel } from '@umijs/max';
 import {
   Avatar,
   Badge,
@@ -17,7 +18,6 @@ import {
   Divider,
   Empty,
   List,
-  message,
   Row,
   Space,
   Typography,
@@ -29,68 +29,16 @@ import PasswordModal from './components/PasswordModal';
 
 const { Title, Text } = Typography;
 
-// 模拟用户数据
-const mockUser = {
-  id: 1,
-  username: 'admin',
-  nickname: '张三',
-  avatar: '',
-  email: 'zhangsan@company.com',
-  role: 'super' as const,
-  realName: '张三',
-  phone: '13800138000',
-  lastLoginTime: '2024-05-31 14:22',
-  lastLoginIp: '192.168.1.100',
-  createTime: '2023-01-15 10:00:00',
-  status: 1,
-};
-
-// 模拟消息通知数据
-const mockNotifications = [
-  {
-    id: 2,
-    type: 'security',
-    title: '安全提醒',
-    content: '您在 2024-05-31 14:22 修改了登录密码',
-    time: '1小时前',
-    read: false,
-    icon: <SafetyOutlined style={{ fontSize: 24, color: '#faad14' }} />,
-    bgColor: '#fffbe6',
-  },
-  {
-    id: 4,
-    type: 'security',
-    title: '登录异常提醒',
-    content: '检测到您的账号在新设备登录：Windows 10 - Chrome',
-    time: '昨天 22:18',
-    read: true,
-    icon: <LockOutlined style={{ fontSize: 24, color: '#52c41a' }} />,
-    bgColor: '#f6ffed',
-  },
-];
-
 const ProfilePage: React.FC = () => {
-  const [userInfo, setUserInfo] = useState(mockUser);
-  const [notifications, setNotifications] = useState(mockNotifications);
+  const { adminInfo, updateNickname, updateEmail, updatePassword } =
+    useModel('admin');
+  const { notifications, unreadCount, markAllRead, clearAll } =
+    useModel('notification');
 
   // 弹窗状态
   const [nicknameModalVisible, setNicknameModalVisible] = useState(false);
   const [emailModalVisible, setEmailModalVisible] = useState(false);
   const [passwordModalVisible, setPasswordModalVisible] = useState(false);
-
-  // 标记全部已读
-  const handleMarkAllRead = () => {
-    setNotifications(notifications.map((n) => ({ ...n, read: true })));
-    message.success('已标记全部为已读');
-  };
-
-  // 清空所有消息
-  const handleClearAll = () => {
-    setNotifications([]);
-    message.success('已清空所有消息');
-  };
-
-  const unreadCount = notifications.filter((n) => !n.read).length;
 
   return (
     <PageContainer ghost>
@@ -125,7 +73,7 @@ const ProfilePage: React.FC = () => {
               >
                 <Avatar
                   size={100}
-                  src={userInfo.avatar}
+                  src={adminInfo.avatar}
                   icon={<UserOutlined />}
                   style={{ border: '4px solid #f0f0f0' }}
                 />
@@ -134,7 +82,7 @@ const ProfilePage: React.FC = () => {
               <div style={{ marginTop: 16, marginBottom: 4 }}>
                 <Space align="center" size="small">
                   <Title level={4} style={{ margin: 0 }}>
-                    {userInfo.nickname}
+                    {adminInfo.nickname}
                   </Title>
                   <EditOutlined
                     style={{
@@ -148,7 +96,7 @@ const ProfilePage: React.FC = () => {
                 </Space>
               </div>
               <Text type="secondary">
-                {userInfo.role === 'super' ? '超级管理员' : '普通管理员'}
+                {adminInfo.role === 'super' ? '超级管理员' : '普通管理员'}
               </Text>
             </div>
 
@@ -176,7 +124,7 @@ const ProfilePage: React.FC = () => {
                     <div>
                       <Space>
                         <MailOutlined />
-                        <Text type="secondary">{userInfo.email}</Text>
+                        <Text type="secondary">{adminInfo.email}</Text>
                         <LockOutlined style={{ color: '#52c41a' }} />
                       </Space>
                     </div>
@@ -241,15 +189,10 @@ const ProfilePage: React.FC = () => {
             }
             extra={
               <Space>
-                <Button type="link" size="small" onClick={handleMarkAllRead}>
+                <Button type="link" size="small" onClick={markAllRead}>
                   全部已读
                 </Button>
-                <Button
-                  type="link"
-                  size="small"
-                  danger
-                  onClick={handleClearAll}
-                >
+                <Button type="link" size="small" danger onClick={clearAll}>
                   清空所有消息
                 </Button>
               </Space>
@@ -329,10 +272,10 @@ const ProfilePage: React.FC = () => {
       {/* 修改昵称弹窗 */}
       <NicknameModal
         visible={nicknameModalVisible}
-        currentNickname={userInfo.nickname}
+        currentNickname={adminInfo.nickname}
         onCancel={() => setNicknameModalVisible(false)}
         onSuccess={(newNickname) => {
-          setUserInfo((prev) => ({ ...prev, nickname: newNickname }));
+          updateNickname(newNickname);
           setNicknameModalVisible(false);
         }}
       />
@@ -340,10 +283,10 @@ const ProfilePage: React.FC = () => {
       {/* 修改邮箱弹窗 */}
       <EmailModal
         visible={emailModalVisible}
-        currentEmail={userInfo.email}
+        currentEmail={adminInfo.email}
         onCancel={() => setEmailModalVisible(false)}
         onSuccess={(newEmail) => {
-          setUserInfo((prev) => ({ ...prev, email: newEmail }));
+          updateEmail(newEmail);
           setEmailModalVisible(false);
         }}
       />
@@ -351,9 +294,12 @@ const ProfilePage: React.FC = () => {
       {/* 修改密码弹窗 */}
       <PasswordModal
         visible={passwordModalVisible}
-        currentEmail={userInfo.email}
+        currentEmail={adminInfo.email}
         onCancel={() => setPasswordModalVisible(false)}
-        onSuccess={() => setPasswordModalVisible(false)}
+        onSuccess={() => {
+          updatePassword();
+          setPasswordModalVisible(false);
+        }}
       />
     </PageContainer>
   );
