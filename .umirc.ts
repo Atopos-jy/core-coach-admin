@@ -167,6 +167,12 @@ export default defineConfig({
       component: './Access',
     },
   ],
+  proxy: {
+    '/api': {
+      target: process.env.API_BASE_URL,
+      changeOrigin: true,
+    },
+  },
 
   npmClient: 'pnpm',
 });
