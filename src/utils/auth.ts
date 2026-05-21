@@ -1,12 +1,10 @@
 // src/utils/auth.ts
-import { logout as logoutApi } from '@/services/login';
+import { logout, refreshToken } from '@/services/login';
 import { getUserInfo, removeUserInfo } from '@/utils/storage';
 import { history } from '@umijs/max';
 import { message } from 'antd';
-import axios from 'axios';
 
-// ==================== Token 存储配置 ====================
-// 接口返回 accessExpire(分钟)/refreshExpire(天)，存储为过期时间戳
+// Token 存储配置
 const TOKEN_KEYS = {
   accessToken: 'accessToken',
   refreshToken: 'refreshToken',
@@ -89,8 +87,7 @@ export function clearAuth(): void {
   removeUserInfo();
 }
 
-// ---------- 过期判断 ----------
-
+// 过期判断
 export function isAccessTokenExpiringSoon(): boolean {
   const expiresAt = getAccessTokenExpiresAt();
   if (!expiresAt) return true;
@@ -103,14 +100,14 @@ export function isRefreshTokenExpired(): boolean {
   return expiresAt <= Date.now();
 }
 
-// ---------- 跳转登录（定义在 checkAndRefresh 之前）----------
+// 跳转登录
 
 export function redirectToLogin(): void {
   clearAuth();
   history.push('/login');
 }
 
-// ---------- 定时器控制（定义在 checkAndRefresh 之前）----------
+// 定时器控制
 
 let refresherTimer: NodeJS.Timeout | null = null;
 let isRefreshing = false;
@@ -143,15 +140,13 @@ export async function refreshTokenAPI(): Promise<{
   if (!refreshTokenValue || isRefreshTokenExpired()) {
     throw new Error('Refresh token invalid or expired');
   }
-  const response = await axios.post('/v1/refresh', {
-    refreshToken: refreshTokenValue,
-  });
+  const res = await refreshToken(refreshTokenValue);
   const {
     accessToken,
     refreshToken: newRefreshToken,
     accessExpire,
     refreshExpire,
-  } = response.data.data;
+  } = res;
   setTokens(accessToken, newRefreshToken, accessExpire, refreshExpire);
   return {
     accessToken,
@@ -161,8 +156,7 @@ export async function refreshTokenAPI(): Promise<{
   };
 }
 
-// ---------- 主动刷新定时器 ----------
-
+// 主动刷新定时器
 async function checkAndRefresh(): Promise<void> {
   if (!getAccessToken()) {
     stopTokenRefresher();
@@ -201,7 +195,7 @@ export function startTokenRefresher(): void {
 
 export const handleLogout = async (): Promise<void> => {
   try {
-    await logoutApi();
+    await logout();
   } catch (error) {
     console.warn('退出API调用失败，继续执行本地清理');
   } finally {

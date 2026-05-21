@@ -30,7 +30,8 @@ const getEnvValue = (key: string, defaultValue?: string): string => {
 };
 
 const API_CONFIG = {
-  baseURL: getEnvValue('API_BASE_URL', '/api'),
+  baseURL:
+    getEnvValue('API_BASE_URL', '') + getEnvValue('API_PREFIX', '/api/v1'),
   timeout: Number(getEnvValue('API_TIMEOUT', '10000')),
 };
 

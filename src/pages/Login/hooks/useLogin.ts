@@ -1,6 +1,6 @@
 // pages/Login/hooks/useLogin.ts
 import { getCaptcha, login } from '@/services/login';
-import type { CaptchaResult, LoginFormValues } from '@/types';
+import type { CaptchaResponse, LoginFormValues } from '@/types';
 import { setSessionId, setTokens, startTokenRefresher } from '@/utils/auth';
 import { setUserInfo } from '@/utils/storage';
 import { useNavigate } from '@umijs/max';
@@ -10,12 +10,15 @@ import { useState } from 'react';
 export const useLogin = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
-  const [captchaData, setCaptchaData] = useState<CaptchaResult | null>(null);
+  const [captchaData, setCaptchaData] = useState<CaptchaResponse | null>(null);
 
   const fetchCaptcha = async () => {
     try {
       const res = await getCaptcha();
-      setCaptchaData(res);
+      setCaptchaData({
+        captcha_id: res.captcha_id,
+        base64: res.base64,
+      });
     } catch (error) {
       message.error('获取验证码失败');
     }
@@ -28,7 +31,7 @@ export const useLogin = () => {
         username: values.username || values.email || '',
         password: values.password,
         captcha: values.captcha,
-        captchaId: captchaData?.captchaId,
+        captchaId: captchaData?.captcha_id,
         rememberMe: values.rememberMe,
       });
 

@@ -6,13 +6,12 @@ export interface LoginParams {
   rememberMe?: boolean;
 }
 
-export interface LoginResult {
-  token: string;
+export interface LoginResponse {
   sessionId: string;
   accessToken: string;
   refreshToken: string;
-  accessExpire: number; // accessToken 有效期（分钟）
-  refreshExpire: number; // refreshToken 有效期（分钟）
+  accessExpire: number;
+  refreshExpire: number;
   userId: number;
   username: string;
   avatar_url: string;
@@ -26,15 +25,22 @@ export interface RegisterParams {
   password: string;
 }
 
-export interface CaptchaResult {
-  image: string;
-  captchaId: string;
+export interface CaptchaResponse {
+  base64: string;
+  captcha_id: string;
 }
 
 export interface ForgotPasswordParams {
   email: string;
   emailCode: string;
   newPassword: string;
+}
+
+export interface RefreshResponse {
+  accessExpire: number;
+  accessToken: string;
+  refreshExpire: number;
+  refreshToken: string;
 }
 
 export interface LoginFormValues extends Partial<LoginParams> {
