@@ -58,9 +58,7 @@ const HeaderActions: React.FC = () => {
 
   // 用户下拉菜单
   const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('userInfo');
-    history.push('/login');
+    handleLogout();
   };
 
   // Tabs 逻辑
