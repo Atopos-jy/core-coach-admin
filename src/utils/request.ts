@@ -23,7 +23,7 @@ import type {
 } from 'axios';
 import axios from 'axios';
 
-// ==================== API 配置 ====================
+// API 配置
 const getEnvValue = (key: string, defaultValue?: string): string => {
   const value = (process as any).env?.[key] ?? defaultValue ?? '';
   return value;
@@ -35,15 +35,13 @@ const API_CONFIG = {
   timeout: Number(getEnvValue('API_TIMEOUT', '10000')),
 };
 
-console.log('[API_CONFIG]', API_CONFIG);
-
 const requestConfig: AxiosRequestConfig = {
   baseURL: API_CONFIG.baseURL,
   timeout: API_CONFIG.timeout,
   headers: { 'Content-Type': 'application/json' },
 };
 
-// ==================== Axios 实例 ====================
+// Axios 实例
 const service: AxiosInstance = axios.create(requestConfig);
 
 // 防止并发刷新 token 的等待队列

@@ -1,16 +1,30 @@
 // src/utils/auth.ts
 import { logout, refreshToken } from '@/services/login';
-import { getUserInfo, removeUserInfo } from '@/utils/storage';
+import {
+  getAccessToken,
+  getAccessTokenExpiresAt,
+  getRefreshToken,
+  getRefreshTokenExpiresAt,
+  getSessionId,
+  getUserInfo,
+  removeTokens,
+  removeUserInfo,
+  setAccessTokenExpiresAt,
+  setAccessToken as setAccessTokenToStorage,
+  setRefreshTokenExpiresAt,
+  setRefreshToken as setRefreshTokenToStorage,
+  setSessionId as setSessionIdToStorage,
+} from '@/utils/storage';
 import { history } from '@umijs/max';
 import { message } from 'antd';
 
-// Token 存储配置
-const TOKEN_KEYS = {
-  accessToken: 'accessToken',
-  refreshToken: 'refreshToken',
-  accessTokenExpiresAt: 'accessTokenExpiresAt', // 过期时间戳(毫秒)
-  refreshTokenExpiresAt: 'refreshTokenExpiresAt', // 过期时间戳(毫秒)
-  sessionId: 'sessionId',
+// 从 storage.ts 直接导出简单 getter
+export {
+  getAccessToken,
+  getAccessTokenExpiresAt,
+  getRefreshToken,
+  getRefreshTokenExpiresAt,
+  getSessionId,
 };
 
 export const TOKEN_CONFIG = {
@@ -20,40 +34,22 @@ export const TOKEN_CONFIG = {
   checkInterval: 60 * 1000,
 };
 
-// ---------- 存储层 ----------
+// ---------- 只包装有业务逻辑的函数 ----------
 
 export function setAccessToken(token: string, expiresInMinutes?: number): void {
-  localStorage.setItem(TOKEN_KEYS.accessToken, token);
+  setAccessTokenToStorage(token);
   if (expiresInMinutes) {
     const expiresAt = Date.now() + expiresInMinutes * 60 * 1000;
-    localStorage.setItem(TOKEN_KEYS.accessTokenExpiresAt, String(expiresAt));
+    setAccessTokenExpiresAt(expiresAt);
   }
-}
-
-export function getAccessToken(): string | null {
-  return localStorage.getItem(TOKEN_KEYS.accessToken);
-}
-
-export function getAccessTokenExpiresAt(): number | null {
-  const value = localStorage.getItem(TOKEN_KEYS.accessTokenExpiresAt);
-  return value ? Number(value) : null;
 }
 
 export function setRefreshToken(token: string, expiresInDays?: number): void {
-  localStorage.setItem(TOKEN_KEYS.refreshToken, token);
+  setRefreshTokenToStorage(token);
   if (expiresInDays) {
     const expiresAt = Date.now() + expiresInDays * 24 * 60 * 60 * 1000;
-    localStorage.setItem(TOKEN_KEYS.refreshTokenExpiresAt, String(expiresAt));
+    setRefreshTokenExpiresAt(expiresAt);
   }
-}
-
-export function getRefreshToken(): string | null {
-  return localStorage.getItem(TOKEN_KEYS.refreshToken);
-}
-
-export function getRefreshTokenExpiresAt(): number | null {
-  const value = localStorage.getItem(TOKEN_KEYS.refreshTokenExpiresAt);
-  return value ? Number(value) : null;
 }
 
 export function setTokens(
@@ -67,23 +63,15 @@ export function setTokens(
 }
 
 export function removeToken(): void {
-  localStorage.removeItem(TOKEN_KEYS.accessToken);
-  localStorage.removeItem(TOKEN_KEYS.refreshToken);
-  localStorage.removeItem(TOKEN_KEYS.accessTokenExpiresAt);
-  localStorage.removeItem(TOKEN_KEYS.refreshTokenExpiresAt);
-  localStorage.removeItem(TOKEN_KEYS.sessionId);
+  removeTokens();
 }
 
 export function setSessionId(sessionId: string): void {
-  localStorage.setItem(TOKEN_KEYS.sessionId, sessionId);
-}
-
-export function getSessionId(): string | null {
-  return localStorage.getItem(TOKEN_KEYS.sessionId);
+  setSessionIdToStorage(sessionId);
 }
 
 export function clearAuth(): void {
-  removeToken();
+  removeTokens();
   removeUserInfo();
 }
 
@@ -191,7 +179,7 @@ export function startTokenRefresher(): void {
   refresherTimer = setInterval(checkAndRefresh, TOKEN_CONFIG.checkInterval);
 }
 
-// ---------- 对外暴露的认证工具函数 ----------
+// 退出登录认证工具函数
 
 export const handleLogout = async (): Promise<void> => {
   try {
