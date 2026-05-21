@@ -21,7 +21,7 @@ const Dashboard: React.FC = () => {
   const [safeStats, setSafeStats] = useState<DashboardStats>({
     coach_count: 0,
     today_active: 0,
-    paid_member_count: 56,
+    paid_member_count: 0,
     new_users_today: 0,
   });
 

@@ -4,10 +4,10 @@ export default {
     res.json({
       code: 200,
       data: {
-        coach_count: 1,
-        today_active: 11,
-        paid_member_count: 10,
-        new_users_today: 100,
+        coach_count: 128,
+        today_active: 56,
+        paid_member_count: 83,
+        new_users_today: 15,
       },
       message: '获取成功',
       success: true,
