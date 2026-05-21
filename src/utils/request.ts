@@ -35,6 +35,8 @@ const API_CONFIG = {
   timeout: Number(getEnvValue('API_TIMEOUT', '10000')),
 };
 
+console.log('[API_CONFIG]', API_CONFIG);
+
 const requestConfig: AxiosRequestConfig = {
   baseURL: API_CONFIG.baseURL,
   timeout: API_CONFIG.timeout,

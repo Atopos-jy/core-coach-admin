@@ -20,7 +20,7 @@ const AccountLoginForm: React.FC<AccountLoginFormProps> = ({
     <>
       <ProFormText
         width="lg"
-        name="username"
+        name="account"
         fieldProps={{
           size: 'large',
           prefix: <UserOutlined />,
@@ -41,7 +41,7 @@ const AccountLoginForm: React.FC<AccountLoginFormProps> = ({
 
       <div style={{ display: 'flex', gap: 12 }}>
         <ProFormText
-          name="captcha"
+          name="captcha_code"
           fieldProps={{
             size: 'large',
             prefix: <SafetyOutlined />,
@@ -77,7 +77,7 @@ const AccountLoginForm: React.FC<AccountLoginFormProps> = ({
           )}
         </div>
       </div>
-      <ProFormText name="captchaId" hidden />
+      <ProFormText name="captcha_id" hidden />
     </>
   );
 };

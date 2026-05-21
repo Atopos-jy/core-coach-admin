@@ -1,9 +1,11 @@
 export interface LoginParams {
-  username: string;
+  account?: string;
   password?: string;
+  captcha_id?: string;
+  captcha_code?: string;
+  email?: string;
   captcha?: string;
-  captchaId?: string;
-  rememberMe?: boolean;
+  remember_me?: boolean;
 }
 
 export interface LoginResponse {
@@ -18,11 +20,9 @@ export interface LoginResponse {
   status: number;
 }
 
-export interface RegisterParams {
-  username: string;
+export interface emailLoginParams {
   email: string;
-  emailCode: string;
-  password: string;
+  captcha: string;
 }
 
 export interface CaptchaResponse {

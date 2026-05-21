@@ -3,6 +3,7 @@
  */
 import type {
   CaptchaResponse,
+  emailLoginParams,
   ForgotPasswordParams,
   LoginParams,
   LoginResponse,
@@ -14,16 +15,22 @@ import { http } from './request';
  * 用户登录
  */
 export const login = (data: LoginParams) => {
-  return http.post<LoginResponse>('/admin/login', data);
+  return http.post<LoginResponse>('/admin/auth/login', data);
 };
 
 /**
  * 发送邮箱验证码
  */
 export const sendEmailCode = (email: string) => {
-  return http.post<void>('/admin/auth/email/code', { email });
+  return http.post<void>('/admin/auth/send-captcha', {
+    email,
+    purpose: 'login',
+  });
 };
 
+export const emailLogin = (data: emailLoginParams) => {
+  return http.post<LoginResponse>('/admin/auth/email_login', data);
+};
 /**
  * 获取图形验证码
  */

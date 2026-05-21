@@ -8,6 +8,7 @@ import { sendEmailCode } from '@/services/login';
 import {
   LoginFormPage,
   ProFormCheckbox,
+  ProFormText,
   type ProFormInstance,
 } from '@ant-design/pro-components';
 import { ConfigProvider, message, Tabs, theme } from 'antd';
@@ -29,6 +30,13 @@ const Login: React.FC = () => {
       fetchCaptcha();
     }
   }, [loginType]);
+
+  // 验证码数据更新后，设置 captcha_id 到表单
+  useEffect(() => {
+    if (captchaData?.captcha_id) {
+      formRef.current?.setFieldsValue({ captcha_id: captchaData.captcha_id });
+    }
+  }, [captchaData]);
 
   const rememberedUsername = localStorage.getItem('rememberedUsername') || '';
 
@@ -76,8 +84,8 @@ const Login: React.FC = () => {
             },
           }}
           initialValues={{
-            rememberMe: !!rememberedUsername,
-            username: rememberedUsername,
+            remember_me: !!rememberedUsername,
+            account: rememberedUsername,
             loginType: 'account',
           }}
         >
@@ -85,13 +93,16 @@ const Login: React.FC = () => {
             centered
             activeKey={loginType}
             onChange={(activeKey) => {
-              setLoginType(activeKey as 'account' | 'email');
+              const type = activeKey as 'account' | 'email';
+              setLoginType(type);
               formRef.current?.resetFields([
-                'username',
+                'account',
                 'password',
                 'email',
-                'captcha',
+                'captcha_code',
+                'loginType',
               ]);
+              formRef.current?.setFieldsValue({ loginType: type });
             }}
             items={[
               { key: 'account', label: '账号密码登录' },
@@ -99,6 +110,8 @@ const Login: React.FC = () => {
             ]}
             className="mb-6"
           />
+
+          <ProFormText name="loginType" hidden />
 
           {loginType === 'account' && (
             <AccountLoginForm

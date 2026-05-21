@@ -1,6 +1,6 @@
 // pages/Login/hooks/useLogin.ts
-import { getCaptcha, login } from '@/services/login';
-import type { CaptchaResponse, LoginFormValues } from '@/types';
+import { emailLogin, getCaptcha, login } from '@/services/login';
+import type { CaptchaResponse, LoginFormValues, LoginParams } from '@/types';
 import { setSessionId, setTokens, startTokenRefresher } from '@/utils/auth';
 import { setUserInfo } from '@/utils/storage';
 import { useNavigate } from '@umijs/max';
@@ -27,13 +27,28 @@ export const useLogin = () => {
   const handleLogin = async (values: LoginFormValues) => {
     setLoading(true);
     try {
-      const res = await login({
-        username: values.username || values.email || '',
-        password: values.password,
-        captcha: values.captcha,
-        captchaId: captchaData?.captcha_id,
-        rememberMe: values.rememberMe,
-      });
+      // 根据登录类型构造参数
+      const loginParams: LoginParams = {
+        remember_me: values.remember_me,
+      };
+
+      if (values.loginType === 'account') {
+        // 账号密码登录
+        loginParams.account = values.account;
+        loginParams.password = values.password;
+        loginParams.captcha_id = values.captcha_id;
+        loginParams.captcha_code = values.captcha_code;
+      } else {
+        // 邮箱登录
+        loginParams.email = values.email;
+        loginParams.captcha = values.captcha;
+      }
+
+      // 根据登录类型调用不同接口
+      const res =
+        values.loginType === 'email'
+          ? await emailLogin({ email: values.email!, captcha: values.captcha! })
+          : await login(loginParams);
 
       // 后端返回的数据结构：
       const {
@@ -60,10 +75,10 @@ export const useLogin = () => {
       startTokenRefresher();
 
       // 处理”记住我”
-      if (values.rememberMe) {
+      if (values.remember_me) {
         localStorage.setItem(
           'rememberedUsername',
-          values.username || values.email || '',
+          values.account || values.email || '',
         );
       } else {
         localStorage.removeItem('rememberedUsername');
