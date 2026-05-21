@@ -16,14 +16,15 @@ import {
   LoginFormPage,
   ProFormCaptcha,
   ProFormText,
+  type ProFormInstance,
 } from '@ant-design/pro-components';
 import { ConfigProvider, message, theme } from 'antd';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import styles from '../index.module.less';
 
 interface ForgotPasswordFormValues {
   email: string;
-  emailCode: string;
+  code: string;
   newPassword: string;
   confirmPassword: string;
 }
@@ -36,6 +37,7 @@ interface ForgotPasswordProps {
  * 忘记密码页面
  */
 const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onBack }) => {
+  const formRef = useRef<ProFormInstance>();
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (values: ForgotPasswordFormValues) => {
@@ -51,7 +53,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onBack }) => {
       // 调用重置密码 API
       const params: ForgotPasswordParams = {
         email: values.email,
-        emailCode: values.emailCode,
+        code: values.code,
         newPassword: values.newPassword,
       };
 
@@ -78,6 +80,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onBack }) => {
         }}
       >
         <LoginFormPage
+          formRef={formRef}
           backgroundImageUrl={bgImage}
           logo="/favicon.ico"
           title="核心力量"
@@ -134,14 +137,15 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onBack }) => {
               size: 'large',
             }}
             placeholder="请输入邮箱验证码"
-            name="emailCode"
+            name="code"
             rules={[{ required: true, message: '请输入验证码' }]}
-            onGetCaptcha={async (email) => {
+            onGetCaptcha={async () => {
+              const email = formRef.current?.getFieldValue('email');
               if (!email) {
                 message.error('请先输入邮箱');
                 throw new Error('请先输入邮箱');
               }
-              await sendEmailCode(email);
+              await sendEmailCode(email, 'reset_password');
               message.success('验证码已发送至邮箱');
             }}
           />

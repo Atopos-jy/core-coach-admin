@@ -21,10 +21,13 @@ export const login = (data: LoginParams) => {
 /**
  * 发送邮箱验证码
  */
-export const sendEmailCode = (email: string) => {
+export const sendEmailCode = (
+  email: string,
+  purpose: 'login' | 'reset_password' = 'login',
+) => {
   return http.post<void>('/admin/auth/send-captcha', {
     email,
-    purpose: 'login',
+    purpose,
   });
 };
 
@@ -46,10 +49,10 @@ export const logout = () => {
 };
 
 /**
- * 忘记密码/重置密码
+ * 重置密码
  */
 export const forgotPassword = (data: ForgotPasswordParams) => {
-  return http.post<void>('/admin/auth/forgot-password', data);
+  return http.post<void>('/admin/reset-password', data);
 };
 
 /**

@@ -32,7 +32,7 @@ export interface CaptchaResponse {
 
 export interface ForgotPasswordParams {
   email: string;
-  emailCode: string;
+  code: string;
   newPassword: string;
 }
 
