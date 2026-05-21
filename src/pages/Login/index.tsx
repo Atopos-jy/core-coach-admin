@@ -118,9 +118,7 @@ const Login: React.FC = () => {
 
           <div className="flex justify-between items-center mb-6">
             <ProFormCheckbox name="rememberMe" noStyle>
-              <span className="text-white/60 text-sm text-primary">
-                记住密码
-              </span>
+              <span className="text-white/60 text-sm text-primary">记住我</span>
             </ProFormCheckbox>
             <span
               className="cursor-pointer text-theme text-sm"
