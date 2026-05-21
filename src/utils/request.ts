@@ -3,45 +3,116 @@
  * 包含请求拦截器、响应拦截器、错误处理
  */
 
-import {
-  getToken,
-  redirectToLogin,
-  requestConfig,
-  TOKEN_CONFIG,
-} from '@/config/request';
 import type { ApiResponse } from '@/types';
-import { handleBusinessError, handleError } from '@/utils/error';
+import {
+  getAccessToken,
+  getIsRefreshing,
+  getRefreshToken,
+  redirectToLogin,
+  refreshTokenAPI,
+  setIsRefreshing,
+  setTokens,
+  TOKEN_CONFIG,
+} from '@/utils/auth';
+import { handleError } from '@/utils/error';
 import type {
   AxiosInstance,
+  AxiosRequestConfig,
   AxiosResponse,
   InternalAxiosRequestConfig,
 } from 'axios';
 import axios from 'axios';
 
-/**
- * 创建 Axios 实例
- */
+// ==================== API 配置 ====================
+const getEnvValue = (key: string, defaultValue?: string): string => {
+  const value = (process as any).env?.[key] ?? defaultValue ?? '';
+  return value;
+};
+
+const API_CONFIG = {
+  baseURL: getEnvValue('API_BASE_URL', '/api'),
+  timeout: Number(getEnvValue('API_TIMEOUT', '10000')),
+};
+
+const requestConfig: AxiosRequestConfig = {
+  baseURL: API_CONFIG.baseURL,
+  timeout: API_CONFIG.timeout,
+  headers: { 'Content-Type': 'application/json' },
+};
+
+// ==================== Axios 实例 ====================
 const service: AxiosInstance = axios.create(requestConfig);
+
+// 防止并发刷新 token 的等待队列
+let failedQueue: Array<{
+  resolve: (value?: any) => void;
+  reject: (reason?: any) => void;
+}> = [];
+
+const processQueue = (error: any, token: string | null = null) => {
+  failedQueue.forEach((prom) => {
+    if (error) {
+      prom.reject(error);
+    } else {
+      prom.resolve(token);
+    }
+  });
+  failedQueue = [];
+};
+
+/**
+ * 尝试刷新 token 并重试原始请求
+ */
+async function handleTokenRefresh(
+  originalRequest: InternalAxiosRequestConfig,
+): Promise<AxiosResponse> {
+  if (!getIsRefreshing()) {
+    setIsRefreshing(true);
+
+    refreshTokenAPI()
+      .then(({ accessToken, refreshToken: newRefreshToken, accessExpire }) => {
+        setTokens(accessToken, newRefreshToken, accessExpire);
+        processQueue(null, accessToken);
+
+        if (originalRequest.headers) {
+          originalRequest.headers[
+            TOKEN_CONFIG.headerKey
+          ] = `${TOKEN_CONFIG.prefix}${accessToken}`;
+        }
+
+        return service(originalRequest);
+      })
+      .catch((error) => {
+        processQueue(error, null);
+        redirectToLogin();
+        return Promise.reject(error);
+      })
+      .finally(() => {
+        setIsRefreshing(false);
+      });
+  }
+
+  return new Promise((resolve, reject) => {
+    failedQueue.push({ resolve, reject });
+  }).then((token) => {
+    if (originalRequest.headers) {
+      originalRequest.headers[
+        TOKEN_CONFIG.headerKey
+      ] = `${TOKEN_CONFIG.prefix}${token}`;
+    }
+    return service(originalRequest);
+  });
+}
 
 /**
  * 请求拦截器
  */
 service.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
-    // 添加 Token
-    const token = getToken();
+    const token = getAccessToken();
     if (token && config.headers) {
       config.headers[TOKEN_CONFIG.headerKey] = `${TOKEN_CONFIG.prefix}${token}`;
     }
-
-    // 添加时间戳防止缓存（GET 请求，可选）
-    // if (config.method === 'get') {
-    //   config.params = {
-    //     ...config.params,
-    //     _t: Date.now(),
-    //   }
-    // }
-
     return config;
   },
   (error) => {
@@ -57,12 +128,11 @@ service.interceptors.response.use(
   (response: AxiosResponse<ApiResponse>) => {
     const { data, config } = response;
 
-    // 如果是下载文件，直接返回
+    // 文件下载直接返回
     if (config.responseType === 'blob') {
       return response;
     }
 
-    // 根据后端返回的状态码进行处理
     const code = data.code ?? 200;
 
     // 成功
@@ -70,30 +140,24 @@ service.interceptors.response.use(
       return response;
     }
 
-    // Token 过期或无效
-    if (code === 401) {
-      handleBusinessError(401, '登录已过期，请重新登录');
-      redirectToLogin();
-      return Promise.reject(new Error(data.message || '登录已过期'));
+    // 401 尝试刷新 token
+    if (code === 401 && getRefreshToken()) {
+      return handleTokenRefresh(config);
     }
 
-    // 无权限
-    if (code === 403) {
-      handleBusinessError(403, '没有权限访问该资源');
-      return Promise.reject(new Error(data.message || '没有权限'));
-    }
-
-    // 其他业务错误
-    handleBusinessError(code, data.message || '请求失败');
+    // 其他错误统一处理
     return Promise.reject(new Error(data.message || '请求失败'));
   },
   (error) => {
+    // HTTP 401 尝试刷新 token
+    if (error.response?.status === 401 && getRefreshToken()) {
+      return handleTokenRefresh(error.config);
+    }
+
+    // 统一错误处理
     handleError(error);
     return Promise.reject(error);
   },
 );
 
-/**
- * 导出 Axios 实例
- */
 export default service;

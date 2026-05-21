@@ -12,7 +12,6 @@ export {
   getCaptcha,
   login,
   logout,
-  register,
   sendEmailCode,
 } from './login';
 

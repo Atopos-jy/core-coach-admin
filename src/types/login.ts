@@ -1,5 +1,3 @@
-import { UserInfo } from './user';
-
 export interface LoginParams {
   username: string;
   password?: string;
@@ -10,7 +8,15 @@ export interface LoginParams {
 
 export interface LoginResult {
   token: string;
-  userInfo: UserInfo;
+  sessionId: string;
+  accessToken: string;
+  refreshToken: string;
+  accessExpire: number; // accessToken 有效期（分钟）
+  refreshExpire: number; // refreshToken 有效期（分钟）
+  userId: number;
+  username: string;
+  avatar_url: string;
+  status: number;
 }
 
 export interface RegisterParams {

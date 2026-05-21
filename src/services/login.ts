@@ -6,7 +6,6 @@ import type {
   ForgotPasswordParams,
   LoginParams,
   LoginResult,
-  RegisterParams,
 } from '@/types';
 import { http } from './request';
 
@@ -14,14 +13,7 @@ import { http } from './request';
  * 用户登录
  */
 export const login = (data: LoginParams) => {
-  return http.post<LoginResult>('/auth/login', data);
-};
-
-/**
- * 用户注册
- */
-export const register = (data: RegisterParams) => {
-  return http.post<LoginResult>('/auth/register', data);
+  return http.post<LoginResult>('/v1/admin/login', data);
 };
 
 /**
