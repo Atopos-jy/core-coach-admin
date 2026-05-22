@@ -1,4 +1,4 @@
-import type { TagInfo } from '@/types';
+import type { TagItem } from '@/types';
 import {
   DeleteOutlined,
   EditOutlined,
@@ -8,79 +8,54 @@ import {
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
 import { history, useModel } from '@umijs/max';
-import { Badge, Button, Space, Switch, Tag, message } from 'antd';
+import { Badge, Button, Space, Switch, Tag } from 'antd';
 import React, { useRef, useState } from 'react';
 import DeleteModal from './components/DeleteModal';
 import EditModal from './components/EditModal';
 
-/**
- * 会员标签管理页面
- *
- * - 所有数据操作通过 useModel('tag') 完成
- * - 弹窗开关由 model 控制，无需本地 state
- * - EditModal 也通过 useModel('tag') 通信，自动同步
- */
 const TagPage: React.FC = () => {
   const actionRef = useRef<ActionType>();
   const tagModel = useModel('tag');
 
-  // 删除弹窗状态
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
-  const [deleteTagInfo, setDeleteTagInfo] = useState<{
-    id: number;
-    name: string;
-    userCount: number;
+  const [deleteTagItem, setDeleteTagItem] = useState<{
+    code: string;
+    tag_name: string;
+    linked_user: number;
     status: number;
   } | null>(null);
 
-  // model 未初始化时显示加载状态
   if (!tagModel) {
     return <PageContainer loading />;
   }
 
   const {
-    fetchTagList = async () => ({ data: [], total: 0 }),
-    removeTag = async () => {},
-    editTag = async () => {},
-    openAddModal = () => {},
-    openEditModal = () => {},
+    fetchTagList,
+    removeTag,
+    changeTagStatus,
+    openAddModal,
+    openEditModal,
   } = tagModel;
 
-  // 打开删除弹窗
-  const handleDelete = (record: TagInfo) => {
-    setDeleteTagInfo({
-      id: record.id,
-      name: record.name,
-      userCount: record.userCount || 0,
+  const handleDelete = (record: TagItem) => {
+    setDeleteTagItem({
+      code: record.code,
+      tag_name: record.tag_name,
+      linked_user: record.linked_user || 0,
       status: record.status,
     });
     setDeleteModalVisible(true);
   };
 
-  // 确认删除
-  const handleConfirmDelete = async (migrateToTagId?: number) => {
-    if (!deleteTagInfo) return;
-
-    try {
-      // 如果有迁移目标标签，先迁移用户
-      if (migrateToTagId) {
-        // TODO: 调用用户迁移接口
-        // await migrateUsers(deleteTagInfo.id, migrateToTagId);
-        console.log(`迁移用户从标签 ${deleteTagInfo.id} 到 ${migrateToTagId}`);
-      }
-
-      // 删除标签
-      await removeTag(deleteTagInfo.id);
-      message.success('删除成功');
-      setDeleteModalVisible(false);
-      setDeleteTagInfo(null);
-      actionRef.current?.reload();
-    } catch (error) {
-      message.error('删除失败');
-    }
+  const handleConfirmDelete = async () => {
+    if (!deleteTagItem) return;
+    await removeTag(deleteTagItem.code);
+    setDeleteModalVisible(false);
+    setDeleteTagItem(null);
+    actionRef.current?.reload();
   };
 
-  const columns: ProColumns<TagInfo>[] = [
+  const columns: ProColumns<TagItem>[] = [
     {
       title: '标签ID',
       dataIndex: 'id',
@@ -89,7 +64,7 @@ const TagPage: React.FC = () => {
     },
     {
       title: '标签名称',
-      dataIndex: 'name',
+      dataIndex: 'tag_name',
       width: 150,
     },
     {
@@ -103,24 +78,24 @@ const TagPage: React.FC = () => {
       dataIndex: 'color',
       width: 150,
       search: false,
-      render: (_, record: TagInfo) => (
+      render: (_, record) => (
         <div
           className="inline-block px-3.5 py-1 text-sm font-medium text-white rounded"
           style={{ backgroundColor: record.color }}
         >
-          {record.name}
+          {record.tag_name}
         </div>
       ),
     },
     {
       title: '绑定小程序功能',
-      dataIndex: 'features',
+      dataIndex: 'perms',
       width: 300,
       search: false,
-      render: (_, record: TagInfo) => (
+      render: (_, record) => (
         <div className="flex flex-wrap gap-1">
-          {record.features && record.features.length > 0 ? (
-            record.features.map((feature, index) => (
+          {record.perms && record.perms.length > 0 ? (
+            record.perms.map((perm, index) => (
               <Tag
                 key={index}
                 color={record.color}
@@ -133,7 +108,7 @@ const TagPage: React.FC = () => {
                   color: record.color,
                 }}
               >
-                {feature}
+                {perm}
               </Tag>
             ))
           ) : (
@@ -157,7 +132,7 @@ const TagPage: React.FC = () => {
           checkedChildren="启用"
           unCheckedChildren="禁用"
           onChange={async (checked) => {
-            await editTag({ id: record.id, status: checked ? 1 : 0 });
+            await changeTagStatus(record.code, checked ? 1 : 0);
             actionRef.current?.reload();
           }}
         />
@@ -165,17 +140,17 @@ const TagPage: React.FC = () => {
     },
     {
       title: '创建时间',
-      dataIndex: 'createdAt',
+      dataIndex: 'created_at',
       width: 180,
       search: false,
     },
     {
       title: '关联用户',
-      dataIndex: 'userCount',
+      dataIndex: 'linked_user',
       width: 120,
       search: false,
-      render: (_, record: TagInfo) => {
-        const count = record.userCount || 0;
+      render: (_, record) => {
+        const count = record.linked_user || 0;
         return (
           <div className="flex items-center gap-2">
             <Badge
@@ -190,10 +165,7 @@ const TagPage: React.FC = () => {
                 type="link"
                 size="small"
                 icon={<UserOutlined />}
-                onClick={() => {
-                  // 跳转到用户列表页，并筛选该标签的用户
-                  history.push(`/user?tagId=${record.id}`);
-                }}
+                onClick={() => history.push(`/user?tagId=${record.id}`)}
                 className="p-0"
               >
                 查看
@@ -214,7 +186,7 @@ const TagPage: React.FC = () => {
             type="link"
             size="small"
             icon={<EditOutlined />}
-            onClick={() => openEditModal(record.id)}
+            onClick={() => openEditModal(record)}
           >
             编辑
           </Button>
@@ -239,7 +211,7 @@ const TagPage: React.FC = () => {
         subTitle: '管理会员标签，为用户分类和标记',
       }}
     >
-      <ProTable<TagInfo>
+      <ProTable<TagItem>
         headerTitle="标签列表"
         actionRef={actionRef}
         rowKey="id"
@@ -258,7 +230,7 @@ const TagPage: React.FC = () => {
           const result = await fetchTagList({
             current: params.current,
             pageSize: params.pageSize,
-            name: params.name,
+            tag_name: params.tag_name,
             status: params.status,
           });
           return {
@@ -276,24 +248,22 @@ const TagPage: React.FC = () => {
         }}
       />
 
-      {/* EditModal 通过 useModel('tag') 与列表通信，完成后刷新列表 */}
       <EditModal
         onSuccess={() => {
           actionRef.current?.reload();
         }}
       />
 
-      {/* 删除确认弹窗 */}
-      {deleteTagInfo && (
+      {deleteTagItem && (
         <DeleteModal
           visible={deleteModalVisible}
-          tagId={deleteTagInfo.id}
-          tagName={deleteTagInfo.name}
-          userCount={deleteTagInfo.userCount}
-          isDisabled={deleteTagInfo.status === 0}
+          tagCode={deleteTagItem.code}
+          tagName={deleteTagItem.tag_name}
+          userCount={deleteTagItem.linked_user}
+          isDisabled={deleteTagItem.status === 0}
           onCancel={() => {
             setDeleteModalVisible(false);
-            setDeleteTagInfo(null);
+            setDeleteTagItem(null);
           }}
           onConfirm={handleConfirmDelete}
         />
