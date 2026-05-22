@@ -1,53 +1,84 @@
-import { getCaptcha, login } from '@/services/login';
-import type { CaptchaResult, LoginFormValues } from '@/types';
+// pages/Login/hooks/useLogin.ts
+import { emailLogin, getCaptcha, login } from '@/services/login';
+import type { CaptchaResponse, LoginFormValues, LoginParams } from '@/types';
+import { setSessionId, setTokens, startTokenRefresher } from '@/utils/auth';
+import { setUserInfo } from '@/utils/storage';
 import { useNavigate } from '@umijs/max';
 import { message } from 'antd';
 import { useState } from 'react';
 
-/**
- * 登录模块自定义 Hook
- * 负责处理登录逻辑、状态管理及验证码获取
- */
 export const useLogin = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
-  const [captchaData, setCaptchaData] = useState<CaptchaResult | null>(null);
+  const [captchaData, setCaptchaData] = useState<CaptchaResponse | null>(null);
 
-  /**
-   * 获取图形验证码
-   */
   const fetchCaptcha = async () => {
     try {
       const res = await getCaptcha();
-      setCaptchaData(res);
+      setCaptchaData({
+        captcha_id: res.captcha_id,
+        base64: res.base64,
+      });
     } catch (error) {
       message.error('获取验证码失败');
     }
   };
 
-  /**
-   * 处理登录提交
-   */
   const handleLogin = async (values: LoginFormValues) => {
     setLoading(true);
     try {
-      const res = await login({
-        username: values.username || values.email || '',
-        password: values.password,
-        captcha: values.captcha,
-        captchaId: captchaData?.captchaId,
-        rememberMe: values.rememberMe,
-      });
+      // 根据登录类型构造参数
+      const loginParams: LoginParams = {
+        remember_me: values.remember_me,
+      };
 
-      // 存储认证信息
-      localStorage.setItem('token', res.token);
-      localStorage.setItem('userInfo', JSON.stringify(res.userInfo));
+      if (values.loginType === 'account') {
+        // 账号密码登录
+        loginParams.account = values.account;
+        loginParams.password = values.password;
+        loginParams.captcha_id = values.captcha_id;
+        loginParams.captcha_code = values.captcha_code;
+      } else {
+        // 邮箱登录
+        loginParams.email = values.email;
+        loginParams.captcha = values.captcha;
+      }
 
-      // 处理“记住我”
-      if (values.rememberMe) {
+      // 根据登录类型调用不同接口
+      const res =
+        values.loginType === 'email'
+          ? await emailLogin({ email: values.email!, captcha: values.captcha! })
+          : await login(loginParams);
+
+      // 后端返回的数据结构：
+      const {
+        accessToken,
+        refreshToken,
+        accessExpire,
+        refreshExpire,
+        sessionId,
+        userId,
+        username,
+        avatar_url,
+      } = res;
+
+      // 存储双 token 及各自过期时间（分钟）
+      setTokens(accessToken, refreshToken, accessExpire, refreshExpire);
+
+      // 存储 sessionId
+      setSessionId(sessionId);
+
+      // 存储用户信息到 localStorage
+      setUserInfo({ userId, username, avatar_url });
+
+      // 启动主动刷新定时器
+      startTokenRefresher();
+
+      // 处理”记住我”
+      if (values.remember_me) {
         localStorage.setItem(
           'rememberedUsername',
-          values.username || (values as any).email || '',
+          values.account || values.email || '',
         );
       } else {
         localStorage.removeItem('rememberedUsername');
@@ -56,10 +87,10 @@ export const useLogin = () => {
       message.success('登录成功');
       navigate('/dashboard');
     } catch (error) {
-      // 登录失败且是账号模式时，刷新验证码
       if (values.loginType === 'account') {
         fetchCaptcha();
       }
+      message.error(error instanceof Error ? error.message : '登录失败');
     } finally {
       setLoading(false);
     }

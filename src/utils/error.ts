@@ -123,7 +123,7 @@ export function handleError(
 
     // 401 自动跳转登录
     if (status === 401 && autoRedirect) {
-      const { redirectToLogin } = require('@/config/request');
+      const { redirectToLogin } = require('@/utils/auth');
       redirectToLogin();
     }
     return;

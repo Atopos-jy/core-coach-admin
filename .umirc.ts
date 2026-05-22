@@ -6,7 +6,8 @@ export default defineConfig({
    * 根据不同环境加载对应的 .env 文件
    */
   define: {
-    'process.env.API_BASE_URL': process.env.API_BASE_URL || '/api',
+    'process.env.API_BASE_URL': process.env.API_BASE_URL || '',
+    'process.env.API_PREFIX': process.env.API_PREFIX || '/api/v1',
     'process.env.API_TIMEOUT': process.env.API_TIMEOUT || '10000',
     'process.env.APP_TITLE': process.env.APP_TITLE || 'React Admin',
     'process.env.MOCK': process.env.MOCK || 'false',
@@ -167,6 +168,12 @@ export default defineConfig({
       component: './Access',
     },
   ],
+  proxy: {
+    '/api': {
+      target: 'http://192.168.10.7:8083',
+      changeOrigin: true,
+    },
+  },
 
   npmClient: 'pnpm',
 });

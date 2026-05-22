@@ -16,15 +16,16 @@ import {
   LoginFormPage,
   ProFormCaptcha,
   ProFormText,
+  type ProFormInstance,
 } from '@ant-design/pro-components';
 import { ConfigProvider, message, theme } from 'antd';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import styles from '../index.module.less';
 
 interface ForgotPasswordFormValues {
   email: string;
-  emailCode: string;
-  newPassword: string;
+  captcha: string;
+  new_password: string;
   confirmPassword: string;
 }
 
@@ -36,6 +37,7 @@ interface ForgotPasswordProps {
  * 忘记密码页面
  */
 const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onBack }) => {
+  const formRef = useRef<ProFormInstance>();
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (values: ForgotPasswordFormValues) => {
@@ -43,7 +45,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onBack }) => {
       setLoading(true);
 
       // 验证两次密码是否一致
-      if (values.newPassword !== values.confirmPassword) {
+      if (values.new_password !== values.confirmPassword) {
         message.error('两次输入的密码不一致');
         return;
       }
@@ -51,8 +53,8 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onBack }) => {
       // 调用重置密码 API
       const params: ForgotPasswordParams = {
         email: values.email,
-        emailCode: values.emailCode,
-        newPassword: values.newPassword,
+        captcha: values.captcha,
+        new_password: values.new_password,
       };
 
       await forgotPassword(params);
@@ -78,6 +80,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onBack }) => {
         }}
       >
         <LoginFormPage
+          formRef={formRef}
           backgroundImageUrl={bgImage}
           logo="/favicon.ico"
           title="核心力量"
@@ -134,21 +137,22 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onBack }) => {
               size: 'large',
             }}
             placeholder="请输入邮箱验证码"
-            name="emailCode"
+            name="captcha"
             rules={[{ required: true, message: '请输入验证码' }]}
-            onGetCaptcha={async (email) => {
+            onGetCaptcha={async () => {
+              const email = formRef.current?.getFieldValue('email');
               if (!email) {
                 message.error('请先输入邮箱');
                 throw new Error('请先输入邮箱');
               }
-              await sendEmailCode(email);
+              await sendEmailCode(email, 'reset_password');
               message.success('验证码已发送至邮箱');
             }}
           />
 
           {/* 新密码输入框 */}
           <ProFormText.Password
-            name="newPassword"
+            name="new_password"
             fieldProps={{
               size: 'large',
               prefix: <LockOutlined />,
