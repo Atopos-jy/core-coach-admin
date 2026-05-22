@@ -52,7 +52,7 @@ export const logout = () => {
  * 重置密码
  */
 export const forgotPassword = (data: ForgotPasswordParams) => {
-  return http.post<void>('/admin/reset-password', data);
+  return http.post<void>('/admin/auth/reset-password', data);
 };
 
 /**

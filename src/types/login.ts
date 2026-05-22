@@ -32,8 +32,8 @@ export interface CaptchaResponse {
 
 export interface ForgotPasswordParams {
   email: string;
-  code: string;
-  newPassword: string;
+  captcha: string;
+  new_password: string;
 }
 
 export interface RefreshResponse {

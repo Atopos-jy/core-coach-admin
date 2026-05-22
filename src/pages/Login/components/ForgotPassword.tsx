@@ -24,8 +24,8 @@ import styles from '../index.module.less';
 
 interface ForgotPasswordFormValues {
   email: string;
-  code: string;
-  newPassword: string;
+  captcha: string;
+  new_password: string;
   confirmPassword: string;
 }
 
@@ -45,7 +45,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onBack }) => {
       setLoading(true);
 
       // 验证两次密码是否一致
-      if (values.newPassword !== values.confirmPassword) {
+      if (values.new_password !== values.confirmPassword) {
         message.error('两次输入的密码不一致');
         return;
       }
@@ -53,8 +53,8 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onBack }) => {
       // 调用重置密码 API
       const params: ForgotPasswordParams = {
         email: values.email,
-        code: values.code,
-        newPassword: values.newPassword,
+        captcha: values.captcha,
+        new_password: values.new_password,
       };
 
       await forgotPassword(params);
@@ -137,7 +137,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onBack }) => {
               size: 'large',
             }}
             placeholder="请输入邮箱验证码"
-            name="code"
+            name="captcha"
             rules={[{ required: true, message: '请输入验证码' }]}
             onGetCaptcha={async () => {
               const email = formRef.current?.getFieldValue('email');
@@ -152,7 +152,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onBack }) => {
 
           {/* 新密码输入框 */}
           <ProFormText.Password
-            name="newPassword"
+            name="new_password"
             fieldProps={{
               size: 'large',
               prefix: <LockOutlined />,
