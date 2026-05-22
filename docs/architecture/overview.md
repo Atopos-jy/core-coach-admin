@@ -61,19 +61,19 @@ pages → models/hooks → services → utils/config
 
 ## 核心模块
 
-| 模块      | 路径                    | 说明                     |
-| --------- | ----------------------- | ------------------------ |
-| 路由配置  | `.umirc.ts`             | 配置式路由 + 权限        |
-| 布局系统  | Umi 内置 Layout         | 自动生成菜单             |
-| 页面入口  | `src/pages/`            | 业务页面组件             |
-| 公共组件  | `src/components/`       | 可复用组件               |
-| 服务请求  | `src/services/`         | API 接口封装             |
-| HTTP 工具 | `src/utils/http.ts`     | GET/POST/PUT/DELETE 封装 |
-| 错误处理  | `src/utils/error.ts`    | 统一错误处理             |
-| 请求配置  | `src/config/request.ts` | Token 管理、Axios 配置   |
-| 权限控制  | `src/access.ts`         | Umi Access               |
-| 全局状态  | `src/models/`           | Umi Model                |
-| 类型定义  | `src/types/`            | TypeScript 类型          |
+| 模块      | 路径                   | 说明                     |
+| --------- | ---------------------- | ------------------------ |
+| 路由配置  | `.umirc.ts`            | 配置式路由 + 权限        |
+| 布局系统  | Umi 内置 Layout        | 自动生成菜单             |
+| 页面入口  | `src/pages/`           | 业务页面组件             |
+| 公共组件  | `src/components/`      | 可复用组件               |
+| 服务请求  | `src/services/`        | API 接口封装             |
+| HTTP 工具 | `src/utils/http.ts`    | GET/POST/PUT/DELETE 封装 |
+| 错误处理  | `src/utils/error.ts`   | 统一错误处理             |
+| 请求配置  | `src/utils/request.ts` | Token 管理、Axios 配置   |
+| 权限控制  | `src/access.ts`        | Umi Access               |
+| 全局状态  | `src/models/`          | Umi Model                |
+| 类型定义  | `src/types/`           | TypeScript 类型          |
 
 ## 菜单规则
 
@@ -98,11 +98,7 @@ useRequest / hooks
     ↓
 services/*.ts (API 方法)
     ↓
-utils/http.ts (HTTP 方法)
-    ↓
-utils/request.ts (Axios 实例)
-    ↓
-config/request.ts (配置、Token)
+utils/request.ts (Axios 实例、配置、Token)
     ↓
 后端 API
 ```
