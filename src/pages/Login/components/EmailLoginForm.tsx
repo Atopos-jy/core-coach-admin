@@ -1,6 +1,6 @@
 import { LockOutlined, MailOutlined } from '@ant-design/icons';
 import { ProFormCaptcha, ProFormText } from '@ant-design/pro-components';
-import { message } from 'antd';
+import { Form, message } from 'antd';
 import React from 'react';
 
 interface EmailLoginFormProps {
@@ -8,6 +8,17 @@ interface EmailLoginFormProps {
 }
 
 const EmailLoginForm: React.FC<EmailLoginFormProps> = ({ onGetCaptcha }) => {
+  const form = Form.useFormInstance(); // 获取父级 Form 实例
+
+  const handleGetCaptcha = async () => {
+    const email = form?.getFieldValue('email');
+    if (!email) {
+      message.error('请先输入邮箱');
+      throw new Error('请先输入邮箱');
+    }
+    await onGetCaptcha(email);
+  };
+
   return (
     <>
       <ProFormText
@@ -33,13 +44,7 @@ const EmailLoginForm: React.FC<EmailLoginFormProps> = ({ onGetCaptcha }) => {
         placeholder={'请输入邮箱验证码'}
         name="captcha"
         rules={[{ required: true, message: '请输入验证码' }]}
-        onGetCaptcha={async (email) => {
-          if (!email) {
-            message.error('请先输入邮箱');
-            throw new Error('请先输入邮箱');
-          }
-          await onGetCaptcha(email);
-        }}
+        onGetCaptcha={handleGetCaptcha}
       />
     </>
   );

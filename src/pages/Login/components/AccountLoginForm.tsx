@@ -5,8 +5,8 @@ import React from 'react';
 
 interface AccountLoginFormProps {
   captchaData: {
-    image: string;
-    captchaId: string;
+    base64: string;
+    captcha_id: string;
   } | null;
   onRefreshCaptcha: () => void;
 }
@@ -20,7 +20,7 @@ const AccountLoginForm: React.FC<AccountLoginFormProps> = ({
     <>
       <ProFormText
         width="lg"
-        name="username"
+        name="account"
         fieldProps={{
           size: 'large',
           prefix: <UserOutlined />,
@@ -41,7 +41,7 @@ const AccountLoginForm: React.FC<AccountLoginFormProps> = ({
 
       <div style={{ display: 'flex', gap: 12 }}>
         <ProFormText
-          name="captcha"
+          name="captcha_code"
           fieldProps={{
             size: 'large',
             prefix: <SafetyOutlined />,
@@ -64,9 +64,9 @@ const AccountLoginForm: React.FC<AccountLoginFormProps> = ({
             border: `1px solid ${token.colorBorder}`,
           }}
         >
-          {captchaData?.image ? (
+          {captchaData?.base64 ? (
             <img
-              src={captchaData.image}
+              src={captchaData.base64}
               alt="captcha"
               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
             />
@@ -77,7 +77,7 @@ const AccountLoginForm: React.FC<AccountLoginFormProps> = ({
           )}
         </div>
       </div>
-      <ProFormText name="captchaId" hidden />
+      <ProFormText name="captcha_id" hidden />
     </>
   );
 };

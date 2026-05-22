@@ -1,3 +1,4 @@
+import { handleLogout } from '@/utils/auth';
 import {
   BellOutlined,
   CloseOutlined,
@@ -54,13 +55,6 @@ const HeaderActions: React.FC = () => {
         setFullscreen(false);
       }
     }
-  };
-
-  // 用户下拉菜单
-  const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('userInfo');
-    history.push('/login');
   };
 
   // Tabs 逻辑
