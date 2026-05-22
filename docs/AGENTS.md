@@ -58,7 +58,7 @@ src/
 | 服务请求      | `src/services/`              |
 | HTTP 方法     | `src/utils/http.ts`          |
 | 错误处理      | `src/utils/error.ts`         |
-| 请求配置      | `src/config/request.ts`      |
+| 请求配置      | `src/utils/request.ts`       |
 | 权限控制      | `src/access.ts`              |
 | 类型定义      | `src/types/`                 |
 | 编码规范      | `docs/conventions/README.md` |

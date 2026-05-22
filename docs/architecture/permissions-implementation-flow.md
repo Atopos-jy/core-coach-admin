@@ -94,8 +94,8 @@
 用户数据 (UserInfo)
   │
   ├─ id: 1
-  ├─ nickname: "用户1"
-  └─ tagId: 1002 ◄─────┐
+  ├─ nick_name: "用户1"
+  └─ tag_id: 1002 ◄─────┐
                         │
                         │ 查找
                         │
@@ -212,8 +212,8 @@ const getUserPermissions = () => {
 ```typescript
 interface UserInfo {
   id: number; // 用户ID
-  nickname: string; // 昵称
-  tagId?: number; // ◄─ 关键：标签ID
+  nick_name: string; // 昵称
+  tag_id?: number; // ◄─ 关键：标签ID
   status: number; // 状态
   // ... 其他字段
 }
@@ -241,8 +241,8 @@ interface TagInfo {
   ├─ 需要显示用户的标签和权限
   │
   ├─ 第一步：获取用户列表
-  │  └─ GET /api/coach/list
-  │     └─ 返回 UserInfo[] (包含 tagId)
+  │  └─ GET /admin/users
+  │     └─ 返回 UserInfo[] (包含 tag_id)
   │
   ├─ 第二步：获取标签列表
   │  └─ GET /api/tag/list
