@@ -103,7 +103,7 @@ const UserList: React.FC = () => {
   const columns: ProColumns<UserItem>[] = [
     {
       title: '用户ID',
-      dataIndex: 'user_id',
+      dataIndex: 'account',
       width: 100,
     },
     {
@@ -140,12 +140,12 @@ const UserList: React.FC = () => {
               color={tag.color}
               style={{ opacity: 0.5, filter: 'grayscale(50%)' }}
             >
-              {tag.name}
+              {tag.tag_name}
             </Tag>
           );
         }
 
-        return <Tag color={tag.color}>{tag.name}</Tag>;
+        return <Tag color={tag.color}>{tag.tag_name}</Tag>;
       },
     },
     {
@@ -173,7 +173,7 @@ const UserList: React.FC = () => {
       title: '创建时间',
       dataIndex: 'created_at',
       width: 180,
-      valueType: 'dateRange',
+      valueType: 'dateTime',
       search: {
         transform: (value) => ({ start_date: value[0], end_date: value[1] }),
       },

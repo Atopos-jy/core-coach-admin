@@ -23,7 +23,7 @@ export const getUserList = (params: UserListParams) => {
  * 获取用户详情
  */
 export const getUserDetail = (id: number) => {
-  return http.get<UserDetailResponse>(`/users/${id}`);
+  return http.get<UserDetailResponse>(`/admin/users/${id}`);
 };
 
 /**
