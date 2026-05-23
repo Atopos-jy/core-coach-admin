@@ -67,22 +67,7 @@ export default defineConfig({
       path: '/action',
       name: '动作库管理',
       icon: 'ThunderboltOutlined',
-      routes: [
-        {
-          path: '/action',
-          redirect: '/action/list',
-        },
-        {
-          path: '/action/list',
-          name: '动作列表',
-          component: './Action/List',
-        },
-        {
-          path: '/action/props',
-          name: '道具管理',
-          component: './Action/Props',
-        },
-      ],
+      component: './Action',
     },
     {
       path: '/game',
@@ -110,12 +95,6 @@ export default defineConfig({
       name: '游戏详情',
       component: './Game/Detail',
       hideInMenu: true,
-    },
-    {
-      path: '/lesson',
-      name: '教案管理',
-      icon: 'FileTextOutlined',
-      component: './Lesson',
     },
     {
       path: '/music',
