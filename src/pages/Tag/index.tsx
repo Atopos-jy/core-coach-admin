@@ -32,6 +32,7 @@ const TagPage: React.FC = () => {
   const {
     fetchTagList,
     removeTag,
+    migrateTag,
     changeTagStatus,
     openAddModal,
     openEditModal,
@@ -47,8 +48,14 @@ const TagPage: React.FC = () => {
     setDeleteModalVisible(true);
   };
 
-  const handleConfirmDelete = async () => {
+  const handleConfirmDelete = async (migrateToCode?: string) => {
     if (!deleteTagItem) return;
+    if (migrateToCode) {
+      await migrateTag({
+        code: deleteTagItem.code,
+        target_code: migrateToCode,
+      });
+    }
     await removeTag(deleteTagItem.code);
     setDeleteModalVisible(false);
     setDeleteTagItem(null);
@@ -165,7 +172,7 @@ const TagPage: React.FC = () => {
                 type="link"
                 size="small"
                 icon={<UserOutlined />}
-                onClick={() => history.push(`/user?tagId=${record.id}`)}
+                onClick={() => history.push(`/user?tag_id=${record.id}`)}
                 className="p-0"
               >
                 查看

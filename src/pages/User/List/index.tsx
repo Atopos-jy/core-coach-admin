@@ -4,15 +4,20 @@
 
 import type { UserItem, UserListParams } from '@/types';
 import { DeleteOutlined, EditOutlined, EyeOutlined } from '@ant-design/icons';
-import type { ActionType, ProColumns } from '@ant-design/pro-components';
+import type {
+  ActionType,
+  ProColumns,
+  ProFormInstance,
+} from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
-import { useModel, useNavigate } from '@umijs/max';
+import { useModel, useNavigate, useSearchParams } from '@umijs/max';
 import { Avatar, Button, Modal, Switch, Tag, message } from 'antd';
 import React, { useEffect, useRef, useState } from 'react';
 import EditModal from '../components/EditModal';
 
 const UserList: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { tagList, fetchTagList } = useModel('tag');
   const {
     userList,
@@ -22,6 +27,7 @@ const UserList: React.FC = () => {
     removeUser,
   } = useModel('user');
   const actionRef = useRef<ActionType>();
+  const formRef = useRef<ProFormInstance>();
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [editUserId, setEditUserId] = useState<number | null>(null);
   const [batchModalVisible, setBatchModalVisible] = useState(false);
@@ -31,6 +37,15 @@ const UserList: React.FC = () => {
   useEffect(() => {
     fetchTagList({ current: 1, pageSize: 100 });
   }, []);
+
+  // 从 URL 参数初始化搜索条件
+  useEffect(() => {
+    const tagId = searchParams.get('tag_id');
+    if (tagId && formRef.current) {
+      formRef.current.setFieldsValue({ tag_id: Number(tagId) });
+      formRef.current.submit();
+    }
+  }, [searchParams]);
 
   const handleEdit = (record: UserItem) => {
     setEditUserId(record.id);
@@ -122,6 +137,12 @@ const UserList: React.FC = () => {
       title: '会员标签',
       dataIndex: 'tag_id',
       width: 120,
+      valueType: 'select',
+      fieldProps: {
+        options: tagList.map((tag) => ({ label: tag.tag_name, value: tag.id })),
+        allowClear: true,
+        placeholder: '请选择标签',
+      },
       render: (_, record) => {
         if (!record.tag_id) return '-';
         const tag = tagList.find((t) => t.id === record.tag_id);
@@ -248,6 +269,7 @@ const UserList: React.FC = () => {
       <ProTable<UserItem>
         headerTitle="用户列表"
         actionRef={actionRef}
+        formRef={formRef}
         rowKey="id"
         search={{ labelWidth: 'auto' }}
         toolBarRender={() => [
@@ -265,6 +287,7 @@ const UserList: React.FC = () => {
             page: params.current,
             page_size: params.pageSize,
             nick_name: params.nick_name,
+            tag_id: params.tag_id,
             start_date: params.start_date,
             end_date: params.end_date,
           };
