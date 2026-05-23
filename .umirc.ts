@@ -97,12 +97,6 @@ export default defineConfig({
       hideInMenu: true,
     },
     {
-      path: '/lesson',
-      name: '教案管理',
-      icon: 'FileTextOutlined',
-      component: './Lesson',
-    },
-    {
       path: '/music',
       name: '音乐管理',
       icon: 'AudioOutlined',
