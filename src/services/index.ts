@@ -30,12 +30,11 @@ export { getDashboardStats, getDashboardTimeline } from './dashboard';
 
 // 用户相关 API
 export {
-  batchUpdateCoachLevel,
-  exportCoachList,
-  getCoachDetail,
-  getCoachList,
-  updateCoachInfo,
-  updateCoachLevel,
+  batchUpdateUserStatus,
+  deleteUser,
+  getUserDetail,
+  getUserList,
+  updateUser,
 } from './user';
 
 // 等级相关 API

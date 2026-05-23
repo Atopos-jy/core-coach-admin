@@ -72,12 +72,12 @@ export interface TagInfo {
 ### 3. 新用户创建
 
 ```typescript
-// POST /api/coach/create
-const newCoach = {
+// POST /admin/users
+const newUser = {
   id: newId,
-  tagId: 1000, // 默认使用基础问答功能标签
+  tag_id: 1000, // 默认使用基础问答功能标签
   status: 1,
-  maxDevices: 0,
+  max_login_count: 0,
   // ... 其他字段
 };
 ```
@@ -169,8 +169,6 @@ if (migrateType === 'default' && defaultTag) {
 ## 相关文件
 
 - `src/types/user.ts` - TagInfo 类型定义
-- `mock/tag.ts` - 标签 mock 数据
-- `mock/user.ts` - 用户 mock 数据（新用户默认标签）
 - `src/models/tag.ts` - 标签全局状态管理
 - `src/pages/Tag/components/DeleteModal.tsx` - 删除标签弹窗
 - `src/components/TagSelector/index.tsx` - 标签选择器组件

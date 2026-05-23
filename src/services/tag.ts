@@ -1,49 +1,42 @@
-import type { TagInfo } from '@/types';
+import type {
+  CreateTagParams,
+  CreateTagResponse,
+  EditTagParams,
+  EditTagResponse,
+  TagParams,
+  TagResponse,
+  TransferTagParams,
+  TransferTagResponse,
+  UpdateTagResponse,
+} from '@/types';
 import { http } from './request';
 
-/**
- * 获取标签列表
- */
-export async function getTagList(params: {
-  current?: number;
-  pageSize?: number;
-  name?: string;
-  status?: number;
-}) {
-  return http.get<{
-    list: TagInfo[];
-    total: number;
-    current: number;
-    pageSize: number;
-  }>('/tag/list', params);
-}
+/** 获取标签列表 */
+export const getTagList = (params: TagParams) => {
+  return http.get<TagResponse>('/tags/list', params);
+};
 
-/**
- * 获取标签详情
- */
-export async function getTagDetail(id: number) {
-  return http.get<TagInfo>(`/tag/${id}`);
-}
+/** 创建标签 */
+export const createTag = (data: CreateTagParams) => {
+  return http.post<CreateTagResponse>('/tags/tag', data);
+};
 
-/**
- * 创建标签
- */
-export async function createTag(
-  data: Omit<TagInfo, 'id' | 'createdAt' | 'updatedAt'>,
-) {
-  return http.post<TagInfo>('/tag/create', data);
-}
+/** 编辑标签 */
+export const editTag = (code: string, data: EditTagParams) => {
+  return http.put<EditTagResponse>(`/tags/${code}`, data);
+};
 
-/**
- * 更新标签
- */
-export async function updateTag(data: Partial<TagInfo> & { id: number }) {
-  return http.put<void>('/tag/update', data);
-}
+/** 更新标签状态 */
+export const updateTagStatus = (code: string, data: { status: number }) => {
+  return http.patch<UpdateTagResponse>(`/tags/${code}/status`, data);
+};
 
-/**
- * 删除标签
- */
-export async function deleteTag(id: number) {
-  return http.delete<void>(`/tag/${id}`);
-}
+/** 删除标签 */
+export const deleteTag = (code: string) => {
+  return http.delete<void>(`/tags/${code}`);
+};
+
+/** 一键转移标签 */
+export const transferTag = (data: TransferTagParams) => {
+  return http.put<TransferTagResponse>('/tags/transfer', data);
+};

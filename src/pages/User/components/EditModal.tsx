@@ -1,7 +1,7 @@
 import TagSelector from '@/components/TagSelector';
-import { getCoachDetail, updateCoachInfo } from '@/services/user';
+import { getUserDetail } from '@/services/user';
 import { useModel } from '@umijs/max';
-import { Form, Input, message, Modal, Select, Switch } from 'antd';
+import { Form, message, Modal, Select } from 'antd';
 import React, { useEffect, useState } from 'react';
 
 interface EditModalProps {
@@ -11,7 +11,6 @@ interface EditModalProps {
   onSuccess: () => void;
 }
 
-// 最大登录设备数选项
 const MAX_DEVICES_OPTIONS = [
   { label: '不限制 (0)', value: 0 },
   { label: '1台设备', value: 1 },
@@ -31,8 +30,8 @@ const EditModal: React.FC<EditModalProps> = ({
   const [loading, setLoading] = useState(false);
   const [selectedTag, setSelectedTag] = useState<number | null>(null);
   const { tagList, fetchTagList } = useModel('tag');
+  const { updateUserInfo } = useModel('user');
 
-  // 初始化时加载标签列表
   useEffect(() => {
     if (visible) {
       fetchTagList({ current: 1, pageSize: 100 });
@@ -43,16 +42,11 @@ const EditModal: React.FC<EditModalProps> = ({
     if (!userId) return;
     setLoading(true);
     try {
-      const res = await getCoachDetail(userId);
+      const res = await getUserDetail(userId);
       form.setFieldsValue({
-        nickname: res.nickname,
-        status: res.status === 1,
-        maxDevices: res.maxDevices || 0,
+        max_login_count: res.max_login_count || 0,
       });
-      // 回填用户已选标签
-      setSelectedTag(res.tagId || null);
-    } catch (error) {
-      message.error('获取用户信息失败');
+      setSelectedTag(res.tag_id || null);
     } finally {
       setLoading(false);
     }
@@ -69,19 +63,15 @@ const EditModal: React.FC<EditModalProps> = ({
 
   const handleSubmit = async () => {
     if (!userId) return;
+    const values = await form.validateFields();
+    setLoading(true);
     try {
-      const values = await form.validateFields();
-      setLoading(true);
-      await updateCoachInfo({
-        id: userId,
-        ...values,
-        tagId: selectedTag, // 提交选中的标签ID
-        status: values.status ? 1 : 0,
+      await updateUserInfo(userId, {
+        tag_id: selectedTag || 0,
+        max_login_count: values.max_login_count,
       });
       message.success('保存成功');
       onSuccess();
-    } catch (error) {
-      message.error('保存失败');
     } finally {
       setLoading(false);
     }
@@ -100,40 +90,10 @@ const EditModal: React.FC<EditModalProps> = ({
       cancelText="取消"
     >
       <Form form={form} layout="vertical">
-        {/* 基础信息 */}
-        <div className="mb-6">
-          <h3 className="text-base font-semibold mb-4 text-gray-800">
-            基础信息
-          </h3>
-
-          <Form.Item
-            label={<span className="text-gray-700">昵称</span>}
-            name="nickname"
-            rules={[{ required: true, message: '请输入昵称' }]}
-          >
-            <Input placeholder="请输入昵称" size="large" />
-          </Form.Item>
-
-          <Form.Item name="status" valuePropName="checked">
-            <div className="flex items-center">
-              <Switch
-                checkedChildren="启用"
-                unCheckedChildren="禁用"
-                size="default"
-              />
-              <span className="ml-3 text-gray-500 text-sm">
-                启用后用户可以正常登录使用
-              </span>
-            </div>
-          </Form.Item>
-        </div>
-
-        {/* 会员标签 */}
         <div className="mb-6">
           <h3 className="text-base font-semibold mb-4 text-gray-800">
             会员标签
           </h3>
-
           <TagSelector
             tagList={tagList}
             value={selectedTag}
@@ -143,15 +103,13 @@ const EditModal: React.FC<EditModalProps> = ({
           />
         </div>
 
-        {/* 安全设置 */}
         <div>
           <h3 className="text-base font-semibold mb-4 text-gray-800">
             安全设置
           </h3>
-
           <Form.Item
             label={<span className="text-gray-700">最大手机登录设备数</span>}
-            name="maxDevices"
+            name="max_login_count"
             extra={
               <span className="text-gray-400 text-xs">
                 0 = 不限制，超过数量将自动挤掉最早登录的设备

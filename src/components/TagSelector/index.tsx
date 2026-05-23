@@ -1,10 +1,10 @@
-import type { TagInfo } from '@/types';
+import type { TagItem } from '@/types';
 import { Tag } from 'antd';
 import React from 'react';
 
 interface TagSelectorProps {
   /** 标签列表 */
-  tagList: TagInfo[];
+  tagList: TagItem[];
   /** 当前选中的标签ID */
   value?: number | null;
   /** 选中变化回调 */
@@ -93,7 +93,7 @@ const TagSelector: React.FC<TagSelectorProps> = ({
                 border: `1px solid ${tag.color}`,
               }}
             >
-              {tag.name}
+              {tag.tag_name}
             </Tag.CheckableTag>
           );
         })

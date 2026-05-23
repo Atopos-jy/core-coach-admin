@@ -61,3 +61,8 @@ export const forgotPassword = (data: ForgotPasswordParams) => {
 export const refreshToken = (refreshToken: string) => {
   return http.post<RefreshResponse>('/refresh', { refreshToken });
 };
+
+// 登录后获取用户详细信息
+export const getUserInfo = () => {
+  return http.get('/admin/auth/info');
+};

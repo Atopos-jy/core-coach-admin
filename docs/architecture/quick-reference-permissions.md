@@ -290,7 +290,6 @@ fetchTagList({ current: 1, pageSize: 100 });
 - 📄 `src/models/tag.ts` - Tag Model
 - 📄 `src/pages/User/List/index.tsx` - 用户列表
 - 📄 `src/pages/User/Detail/index.tsx` - 用户详情
-- 📄 `mock/tag.ts` - Mock 数据
 - 📚 `docs/architecture/user-permissions-display.md` - 详细文档
 - 📚 `docs/architecture/permissions-implementation-flow.md` - 流程图
 
