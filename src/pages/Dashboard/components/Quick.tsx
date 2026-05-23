@@ -1,6 +1,5 @@
 import type { QuickAction } from '@/types/dashboard';
 import {
-  DownloadOutlined,
   FolderOpenOutlined,
   SettingOutlined,
   UploadOutlined,
@@ -38,12 +37,6 @@ const Quick: React.FC = () => {
       title: '动作管理',
       value: '管理动作库',
       path: '/game',
-    },
-    {
-      icon: <DownloadOutlined style={{ fontSize: '40px', color: '#faad14' }} />,
-      title: '教案管理',
-      value: '导出教案',
-      path: '/lesson',
     },
     {
       icon: <SettingOutlined style={{ fontSize: '40px', color: '#faad14' }} />,
