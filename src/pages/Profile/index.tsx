@@ -96,7 +96,7 @@ const ProfilePage: React.FC = () => {
                 </Space>
               </div>
               <Text type="secondary">
-                {adminInfo.role === 'super' ? '超级管理员' : '普通管理员'}
+                {adminInfo.role_name || '普通管理员'}
               </Text>
             </div>
 

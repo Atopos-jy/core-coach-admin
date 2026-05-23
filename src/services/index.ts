@@ -26,6 +26,16 @@ export {
   updateSystemConfig,
 } from './admin';
 
+// API 权限相关 API
+export {
+  createApiPermission,
+  deleteApiPermission,
+  getApiPermissionAuthList,
+  getApiPermissionDetail,
+  getApiPermissionList,
+  updateApiPermission,
+} from './apiPermission';
+
 export { getDashboardStats, getDashboardTimeline } from './dashboard';
 
 // 用户相关 API
@@ -63,7 +73,7 @@ export {
 export {
   createMenu,
   deleteMenu,
-  getMenuList,
+  getMenuTree,
   updateMenu,
   updateMenuSort,
 } from './menu';

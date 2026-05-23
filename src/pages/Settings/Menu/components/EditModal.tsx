@@ -1,11 +1,15 @@
-import { updateMenu } from '@/services/menu';
-import type { MenuInfo } from '@/types';
+/**
+ * 菜单编辑弹窗（支持新建和编辑）
+ */
+
+import { createMenu, updateMenu } from '@/services/menu';
+import type { CreateMenuParams, MenuInfo, UpdateMenuParams } from '@/types';
 import { Form, Input, InputNumber, message, Modal, Select, Switch } from 'antd';
 import React, { useEffect } from 'react';
 
 interface EditModalProps {
   visible: boolean;
-  currentRecord: MenuInfo;
+  currentRecord: MenuInfo | null;
   menuList: MenuInfo[];
   onVisibleChange: (visible: boolean) => void;
   onSuccess: () => void;
@@ -19,19 +23,26 @@ const EditModal: React.FC<EditModalProps> = ({
   onSuccess,
 }) => {
   const [form] = Form.useForm();
+  const isEdit = !!currentRecord;
 
   useEffect(() => {
     if (visible && currentRecord) {
       form.setFieldsValue({
         name: currentRecord.name,
-        type: currentRecord.type,
-        parentId: currentRecord.parentId,
+        menu_type: currentRecord.menu_type,
+        parent_id: currentRecord.parent_id || undefined,
         sort: currentRecord.sort,
-        permission: currentRecord.permission,
-        componentPath: currentRecord.componentPath,
+        component: currentRecord.component,
         status: currentRecord.status === 1,
         icon: currentRecord.icon,
-        path: currentRecord.path,
+        route_path: currentRecord.route_path,
+      });
+    } else if (visible) {
+      form.resetFields();
+      form.setFieldsValue({
+        menu_type: 2,
+        sort: 0,
+        status: true,
       });
     }
   }, [visible, currentRecord, form]);
@@ -39,21 +50,40 @@ const EditModal: React.FC<EditModalProps> = ({
   const handleSubmit = async () => {
     try {
       const values = await form.validateFields();
-      const data = {
-        ...values,
-        status: values.status ? 1 : 0,
-      };
 
-      await updateMenu({
-        id: currentRecord.id,
-        ...data,
-      });
-      message.success('更新成功');
+      if (isEdit && currentRecord) {
+        const updateData: UpdateMenuParams = {
+          name: values.name,
+          menu_type: values.menu_type,
+          parent_id: values.parent_id || 0,
+          sort: values.sort,
+          component: values.component,
+          status: values.status ? 1 : 0,
+          icon: values.icon,
+          route_path: values.route_path,
+        };
+        await updateMenu(currentRecord.id, updateData);
+        message.success('更新成功');
+      } else {
+        const createData: CreateMenuParams = {
+          name: values.name,
+          menu_type: values.menu_type,
+          parent_id: values.parent_id || 0,
+          sort: values.sort,
+          component: values.component || '',
+          status: values.status ? 1 : 0,
+          icon: values.icon || '',
+          route_path: values.route_path || '',
+        };
+        await createMenu(createData);
+        message.success('创建成功');
+      }
+
       onVisibleChange(false);
       onSuccess();
     } catch (error) {
       console.error('操作失败', error);
-      message.error('更新失败');
+      message.error(isEdit ? '更新失败' : '创建失败');
     }
   };
 
@@ -74,7 +104,7 @@ const EditModal: React.FC<EditModalProps> = ({
 
   return (
     <Modal
-      title="编辑菜单"
+      title={isEdit ? '编辑菜单' : '新建菜单'}
       open={visible}
       onOk={handleSubmit}
       onCancel={() => onVisibleChange(false)}
@@ -85,15 +115,15 @@ const EditModal: React.FC<EditModalProps> = ({
         <Form.Item name="name" label="菜单名称" rules={[{ required: true }]}>
           <Input placeholder="请输入菜单名称" />
         </Form.Item>
-        <Form.Item name="type" label="类型" rules={[{ required: true }]}>
+        <Form.Item name="menu_type" label="类型" rules={[{ required: true }]}>
           <Select
             options={[
-              { label: '目录', value: 'directory' },
-              { label: '菜单', value: 'menu' },
+              { label: '目录', value: 1 },
+              { label: '菜单', value: 2 },
             ]}
           />
         </Form.Item>
-        <Form.Item name="parentId" label="父级菜单">
+        <Form.Item name="parent_id" label="父级菜单">
           <Select
             allowClear
             placeholder="请选择父级菜单（不选则为顶级菜单）"
@@ -107,17 +137,14 @@ const EditModal: React.FC<EditModalProps> = ({
             min={0}
           />
         </Form.Item>
-        <Form.Item name="permission" label="权限标识">
-          <Input placeholder="如：system:user:list" />
+        <Form.Item name="route_path" label="路由路径">
+          <Input placeholder="如：/system/user" />
         </Form.Item>
-        <Form.Item name="componentPath" label="组件路径">
-          <Input placeholder="如：./User/List" />
+        <Form.Item name="component" label="组件路径">
+          <Input placeholder="如：views/system/user/index.vue" />
         </Form.Item>
         <Form.Item name="icon" label="图标">
           <Input placeholder="如：UserOutlined" />
-        </Form.Item>
-        <Form.Item name="path" label="路由路径">
-          <Input placeholder="如：/system/user" />
         </Form.Item>
         <Form.Item name="status" label="状态" valuePropName="checked">
           <Switch checkedChildren="正常" unCheckedChildren="禁用" />

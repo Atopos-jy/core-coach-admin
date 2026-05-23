@@ -27,7 +27,7 @@ const EditModal: React.FC<EditModalProps> = ({
   onSuccess,
   actionRef,
 }) => {
-  const { menuList, loading, fetchMenuList } = useModel('menu');
+  const { menuList, loading, fetchMenuTree } = useModel('menu');
   const [checkedKeys, setCheckedKeys] = useState<React.Key[]>(
     currentRecord?.permissions || [],
   );
@@ -37,7 +37,7 @@ const EditModal: React.FC<EditModalProps> = ({
   const convertMenuToTreeData = (menus: MenuInfo[]): DataNode[] => {
     return menus.map((menu) => ({
       title: menu.name,
-      key: menu.permission || menu.path || `menu-${menu.id}`,
+      key: menu.route_path || `menu-${menu.id}`,
       children: menu.children ? convertMenuToTreeData(menu.children) : [],
     }));
   };
@@ -51,7 +51,7 @@ const EditModal: React.FC<EditModalProps> = ({
         setMenuTreeData(treeData);
       } else {
         // 如果全局状态没有数据，则加载
-        fetchMenuList().then((res) => {
+        fetchMenuTree().then((res) => {
           if (res && res.length > 0) {
             const treeData = convertMenuToTreeData(res);
             setMenuTreeData(treeData);
@@ -66,7 +66,7 @@ const EditModal: React.FC<EditModalProps> = ({
         setCheckedKeys([]);
       }
     }
-  }, [visible, currentRecord, menuList, fetchMenuList]);
+  }, [visible, currentRecord, menuList, fetchMenuTree]);
 
   return (
     <ModalForm

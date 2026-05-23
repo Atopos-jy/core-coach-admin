@@ -1,7 +1,8 @@
 /**
  * 菜单全局状态管理
  */
-import { getMenuList } from '@/services/menu';
+
+import { getMenuTree } from '@/services/menu';
 import type { MenuInfo } from '@/types';
 import { useState } from 'react';
 
@@ -10,21 +11,20 @@ export default function useMenuModel() {
   const [loading, setLoading] = useState(false);
 
   /**
-   * 加载菜单列表
+   * 加载菜单树
    */
-  const fetchMenuList = async () => {
+  const fetchMenuTree = async () => {
     if (menuList.length > 0) {
-      // 如果已经加载过，直接返回
       return menuList;
     }
 
     setLoading(true);
     try {
-      const res = await getMenuList();
+      const res = await getMenuTree();
       setMenuList(res);
       return res;
     } catch (error) {
-      console.error('加载菜单列表失败', error);
+      console.error('加载菜单树失败', error);
       return [];
     } finally {
       setLoading(false);
@@ -32,16 +32,16 @@ export default function useMenuModel() {
   };
 
   /**
-   * 刷新菜单列表
+   * 刷新菜单树
    */
-  const refreshMenuList = async () => {
+  const refreshMenuTree = async () => {
     setLoading(true);
     try {
-      const res = await getMenuList();
+      const res = await getMenuTree();
       setMenuList(res);
       return res;
     } catch (error) {
-      console.error('刷新菜单列表失败', error);
+      console.error('刷新菜单树失败', error);
       return [];
     } finally {
       setLoading(false);
@@ -58,8 +58,8 @@ export default function useMenuModel() {
   return {
     menuList,
     loading,
-    fetchMenuList,
-    refreshMenuList,
+    fetchMenuTree,
+    refreshMenuTree,
     clearMenuList,
   };
 }

@@ -2,40 +2,40 @@
  * 菜单管理相关 API
  */
 
-import type { MenuInfo, MenuListParams } from '@/types';
+import type { CreateMenuParams, MenuInfo, UpdateMenuParams } from '@/types';
 import { http } from './request';
 
 /**
- * 获取菜单列表
+ * 获取菜单树
  */
-export const getMenuList = (params?: MenuListParams) => {
-  return http.get<MenuInfo[]>('/menu/list', { params });
+export const getMenuTree = () => {
+  return http.get<MenuInfo[]>('/menus/tree');
 };
 
 /**
  * 创建菜单
  */
-export const createMenu = (data: Partial<MenuInfo>) => {
-  return http.post<void>('/menu/create', data);
+export const createMenu = (data: CreateMenuParams) => {
+  return http.post<void>('/menus', data);
 };
 
 /**
  * 更新菜单
  */
-export const updateMenu = (data: Partial<MenuInfo>) => {
-  return http.put<void>('/menu/update', data);
+export const updateMenu = (id: number, data: UpdateMenuParams) => {
+  return http.put<void>(`/menus/${id}`, data);
 };
 
 /**
  * 删除菜单
  */
 export const deleteMenu = (id: number) => {
-  return http.delete<void>(`/menu/${id}`);
+  return http.delete<void>(`/menus/${id}`);
 };
 
 /**
  * 更新菜单排序
  */
-export const updateMenuSort = (data: { id: number; sort: number }) => {
-  return http.put<void>('/menu/updateSort', data);
+export const updateMenuSort = (id: number, sort: number) => {
+  return http.put<void>(`/menus/${id}/sort`, { sort });
 };

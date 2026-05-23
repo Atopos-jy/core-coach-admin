@@ -70,9 +70,9 @@ const EditModal: React.FC<EditModalProps> = ({
         currentRecord
           ? {
               username: currentRecord.username,
-              realName: currentRecord.realName,
+              real_name: currentRecord.real_name,
               email: currentRecord.email,
-              role: currentRecord.role,
+              role_id: currentRecord.role_id,
               status: currentRecord.status,
             }
           : {
@@ -106,7 +106,7 @@ const EditModal: React.FC<EditModalProps> = ({
         disabled={!!currentRecord}
       />
       <ProFormText
-        name="realName"
+        name="real_name"
         label="管理员姓名"
         placeholder="请输入真实姓名"
         rules={[{ required: true, message: '请输入真实姓名' }]}
@@ -124,7 +124,7 @@ const EditModal: React.FC<EditModalProps> = ({
         ]}
       />
       <ProFormSelect
-        name="role"
+        name="role_id"
         label="分配角色"
         placeholder="请选择角色"
         rules={[{ required: true, message: '请选择角色' }]}

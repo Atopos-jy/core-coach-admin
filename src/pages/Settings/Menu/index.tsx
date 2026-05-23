@@ -1,15 +1,19 @@
+/**
+ * 菜单管理页面
+ */
+
 import {
   deleteMenu,
-  getMenuList,
+  getMenuTree,
   updateMenu,
   updateMenuSort,
 } from '@/services/menu';
-import type { MenuInfo, MenuListParams } from '@/types';
+import type { MenuInfo } from '@/types';
 import {
   DeleteOutlined,
   DownOutlined,
   EditOutlined,
-  SaveOutlined,
+  PlusOutlined,
   UpOutlined,
 } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
@@ -21,23 +25,27 @@ import EditModal from './components/EditModal';
 
 const MenuList: React.FC = () => {
   const actionRef = useRef<ActionType>();
-  const { refreshMenuList } = useModel('menu');
+  const { refreshMenuTree } = useModel('menu');
   const [modalVisible, setModalVisible] = useState(false);
   const [currentRecord, setCurrentRecord] = useState<MenuInfo | null>(null);
   const [menuList, setMenuList] = useState<MenuInfo[]>([]);
   const [expandedKeys, setExpandedKeys] = useState<React.Key[]>([]);
 
-  const fetchMenuList = async (params?: MenuListParams) => {
+  const fetchMenuTree = async () => {
     try {
-      const res = await getMenuList(params);
+      const res = await getMenuTree();
       setMenuList(res);
-      // 同时刷新全局状态
-      refreshMenuList();
+      refreshMenuTree();
       return { data: res, success: true };
     } catch (error) {
-      console.error('获取菜单列表失败');
+      console.error('获取菜单树失败');
       return { data: [], success: false };
     }
+  };
+
+  const handleAdd = () => {
+    setCurrentRecord(null);
+    setModalVisible(true);
   };
 
   const handleEdit = (record: MenuInfo) => {
@@ -49,7 +57,7 @@ const MenuList: React.FC = () => {
     try {
       await deleteMenu(id);
       message.success('删除成功');
-      fetchMenuList();
+      fetchMenuTree();
     } catch (error) {
       message.error('删除失败');
     }
@@ -57,9 +65,9 @@ const MenuList: React.FC = () => {
 
   const handleSortChange = async (record: MenuInfo, newSort: number) => {
     try {
-      await updateMenuSort({ id: record.id, sort: newSort });
+      await updateMenuSort(record.id, newSort);
       message.success('排序更新成功');
-      fetchMenuList();
+      fetchMenuTree();
     } catch (error) {
       console.error('排序更新失败');
     }
@@ -67,12 +75,9 @@ const MenuList: React.FC = () => {
 
   const handleStatusChange = async (record: MenuInfo, checked: boolean) => {
     try {
-      await updateMenu({
-        id: record.id,
-        status: checked ? 1 : 0,
-      });
+      await updateMenu(record.id, { status: checked ? 1 : 0 });
       message.success('状态更新成功');
-      fetchMenuList();
+      fetchMenuTree();
     } catch (error) {
       console.error('状态更新失败');
     }
@@ -87,21 +92,21 @@ const MenuList: React.FC = () => {
     },
     {
       title: '类型',
-      dataIndex: 'type',
+      dataIndex: 'menu_type',
       width: 100,
       valueType: 'select',
       fieldProps: {
         options: [
-          { label: '目录', value: 'directory' },
-          { label: '菜单', value: 'menu' },
+          { label: '目录', value: 1 },
+          { label: '菜单', value: 2 },
         ],
       },
       render: (_, record) => {
-        const typeMap: Record<string, { label: string; color: string }> = {
-          directory: { label: '目录', color: 'blue' },
-          menu: { label: '菜单', color: 'green' },
+        const typeMap: Record<number, { label: string; color: string }> = {
+          1: { label: '目录', color: 'blue' },
+          2: { label: '菜单', color: 'green' },
         };
-        const type = typeMap[record.type];
+        const type = typeMap[record.menu_type];
         return type ? <Tag color={type.color}>{type.label}</Tag> : null;
       },
     },
@@ -121,17 +126,23 @@ const MenuList: React.FC = () => {
       ),
     },
     {
-      title: '权限标识',
-      dataIndex: 'permission',
+      title: '路由路径',
+      dataIndex: 'route_path',
       width: 200,
       ellipsis: true,
       search: false,
     },
     {
       title: '组件路径',
-      dataIndex: 'componentPath',
+      dataIndex: 'component',
       width: 200,
       ellipsis: true,
+      search: false,
+    },
+    {
+      title: '图标',
+      dataIndex: 'icon',
+      width: 120,
       search: false,
     },
     {
@@ -139,13 +150,6 @@ const MenuList: React.FC = () => {
       dataIndex: 'status',
       width: 100,
       search: false,
-      valueType: 'select',
-      fieldProps: {
-        options: [
-          { label: '正常', value: 1 },
-          { label: '禁用', value: 0 },
-        ],
-      },
       render: (_, record) => (
         <Switch
           checked={record.status === 1}
@@ -165,12 +169,11 @@ const MenuList: React.FC = () => {
           icon={<EditOutlined />}
           onClick={() => handleEdit(record)}
         >
-          修改
+          编辑
         </Button>,
         <Popconfirm
           key="delete"
-          title="确认删除？"
-          description="删除后无法恢复"
+          title="确认删除该菜单？"
           onConfirm={() => handleDelete(record.id)}
         >
           <Button type="link" danger size="small" icon={<DeleteOutlined />}>
@@ -187,10 +190,15 @@ const MenuList: React.FC = () => {
         headerTitle="菜单列表"
         actionRef={actionRef}
         rowKey="id"
-        search={{ labelWidth: 'auto' }}
+        search={false}
         toolBarRender={() => [
-          <Button key="save" icon={<SaveOutlined />}>
-            保存排序
+          <Button
+            key="add"
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={handleAdd}
+          >
+            新建菜单
           </Button>,
           <Button
             key="expand"
@@ -203,12 +211,10 @@ const MenuList: React.FC = () => {
               }
             }}
           >
-            {expandedKeys.length > 0 ? '折叠' : '展开/折叠'}
+            {expandedKeys.length > 0 ? '折叠' : '展开'}
           </Button>,
         ]}
-        request={async (params) => {
-          return fetchMenuList(params as MenuListParams);
-        }}
+        request={async () => fetchMenuTree()}
         columns={columns}
         pagination={false}
         expandable={{
@@ -225,14 +231,14 @@ const MenuList: React.FC = () => {
 
       <EditModal
         visible={modalVisible}
-        currentRecord={currentRecord!}
+        currentRecord={currentRecord}
         menuList={menuList}
         onVisibleChange={(visible) => {
           setModalVisible(visible);
           if (!visible) setCurrentRecord(null);
         }}
         onSuccess={() => {
-          fetchMenuList();
+          fetchMenuTree();
         }}
       />
     </PageContainer>

@@ -153,6 +153,11 @@ export default defineConfig({
           name: '菜单管理',
           component: './Settings/Menu',
         },
+        {
+          path: '/settings/api-permission',
+          name: 'API权限管理',
+          component: './Settings/ApiPermission',
+        },
       ],
     },
     {

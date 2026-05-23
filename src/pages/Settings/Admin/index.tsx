@@ -23,32 +23,9 @@ const AdminManagement: React.FC = () => {
   const { roleList, fetchRoleList } = useModel('role');
   const [modalVisible, setModalVisible] = useState(false);
   const [currentRecord, setCurrentRecord] = useState<AdminInfo | null>(null);
-  const [roleMap, setRoleMap] = useState<
-    Record<string, { text: string; color: string }>
-  >({});
 
-  // 加载角色数据并构建映射
   useEffect(() => {
-    fetchRoleList().then((list) => {
-      const map: Record<string, { text: string; color: string }> = {};
-      const colors = [
-        'orange',
-        'blue',
-        'cyan',
-        'purple',
-        'green',
-        'red',
-        'volcano',
-        'gold',
-      ];
-      list.forEach((role, index) => {
-        map[role.code] = {
-          text: role.name,
-          color: colors[index % colors.length],
-        };
-      });
-      setRoleMap(map);
-    });
+    fetchRoleList();
   }, [fetchRoleList]);
 
   const handleEdit = (record: AdminInfo) => {
@@ -91,7 +68,7 @@ const AdminManagement: React.FC = () => {
         status: checked ? 1 : 0,
       });
       message.success(
-        `${record.realName} 状态更新为${checked ? '正常' : '禁用'}`,
+        `${record.real_name} 状态更新为${checked ? '正常' : '禁用'}`,
       );
       actionRef.current?.reload();
     } catch (error) {
@@ -113,13 +90,13 @@ const AdminManagement: React.FC = () => {
     },
     {
       title: '真实姓名',
-      dataIndex: 'realName',
+      dataIndex: 'real_name',
       width: 100,
       search: false,
     },
     {
       title: '所属角色',
-      dataIndex: 'role',
+      dataIndex: 'role_id',
       width: 120,
       valueType: 'select',
       request: async () => {
@@ -127,15 +104,12 @@ const AdminManagement: React.FC = () => {
         const list = roleList.length > 0 ? roleList : await fetchRoleList();
         return list.map((role) => ({
           label: role.name,
-          value: role.code,
+          value: role.id,
         }));
       },
       render: (_, record) => {
-        const role = roleMap[record.role] || {
-          text: record.role,
-          color: 'default',
-        };
-        return <Tag color={role.color}>{role.text}</Tag>;
+        const role = roleList.find((r) => r.id === record.role_id);
+        return role ? <Tag color="blue">{role.name}</Tag> : <Tag>未知</Tag>;
       },
     },
     {
@@ -164,14 +138,14 @@ const AdminManagement: React.FC = () => {
     },
     {
       title: '最近登录时间',
-      dataIndex: 'lastLoginTime',
+      dataIndex: 'last_login_time',
       width: 160,
       search: false,
       render: (text) => text || '-',
     },
     {
       title: '创建时间',
-      dataIndex: 'createTime',
+      dataIndex: 'created_at',
       width: 160,
       search: false,
     },
