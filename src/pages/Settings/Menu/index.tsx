@@ -34,9 +34,10 @@ const MenuList: React.FC = () => {
   const fetchMenuTree = async () => {
     try {
       const res = await getMenuTree();
-      setMenuList(res);
+      const list = res.list || [];
+      setMenuList(list);
       refreshMenuTree();
-      return { data: res, success: true };
+      return { data: list, success: true };
     } catch (error) {
       console.error('获取菜单树失败');
       return { data: [], success: false };
@@ -190,7 +191,7 @@ const MenuList: React.FC = () => {
         headerTitle="菜单列表"
         actionRef={actionRef}
         rowKey="id"
-        search={false}
+        search={{ labelWidth: 'auto' }}
         toolBarRender={() => [
           <Button
             key="add"

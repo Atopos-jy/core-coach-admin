@@ -26,6 +26,16 @@ export interface MenuListParams {
 }
 
 /**
+ * 菜单树响应
+ */
+export interface MenuTreeResponse {
+  list: MenuInfo[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
+/**
  * 创建菜单参数
  */
 export interface CreateMenuParams {

@@ -2,14 +2,18 @@
  * 菜单管理相关 API
  */
 
-import type { CreateMenuParams, MenuInfo, UpdateMenuParams } from '@/types';
+import type {
+  CreateMenuParams,
+  MenuTreeResponse,
+  UpdateMenuParams,
+} from '@/types';
 import { http } from './request';
 
 /**
  * 获取菜单树
  */
 export const getMenuTree = () => {
-  return http.get<MenuInfo[]>('/menus/tree');
+  return http.get<MenuTreeResponse>('/menus/tree');
 };
 
 /**

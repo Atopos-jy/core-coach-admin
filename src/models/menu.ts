@@ -21,8 +21,9 @@ export default function useMenuModel() {
     setLoading(true);
     try {
       const res = await getMenuTree();
-      setMenuList(res);
-      return res;
+      const list = res.list || [];
+      setMenuList(list);
+      return list;
     } catch (error) {
       console.error('加载菜单树失败', error);
       return [];
@@ -38,8 +39,9 @@ export default function useMenuModel() {
     setLoading(true);
     try {
       const res = await getMenuTree();
-      setMenuList(res);
-      return res;
+      const list = res.list || [];
+      setMenuList(list);
+      return list;
     } catch (error) {
       console.error('刷新菜单树失败', error);
       return [];
