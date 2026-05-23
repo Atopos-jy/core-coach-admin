@@ -32,9 +32,13 @@ const useUserModel = () => {
   };
 
   const updateUserPermissionStatus = async (userId: number, status: 0 | 1) => {
-    await batchUpdateUserStatus({ user_ids: [userId], status });
+    await batchUpdateUserStatus({ ids: [userId], status });
     setUserList((prevList) =>
-      prevList.map((user) => (user.id === userId ? { ...user, status } : user)),
+      prevList.map((user) =>
+        user.id === userId
+          ? { ...user, status, tag_id: status === 0 ? 1 : user.tag_id }
+          : user,
+      ),
     );
     message.success(status === 1 ? '用户权限已启用' : '用户权限已禁用');
   };
@@ -43,10 +47,12 @@ const useUserModel = () => {
     userIds: number[],
     status: 0 | 1,
   ) => {
-    const res = await batchUpdateUserStatus({ user_ids: userIds, status });
+    const res = await batchUpdateUserStatus({ ids: userIds, status });
     setUserList((prevList) =>
       prevList.map((user) =>
-        userIds.includes(user.id) ? { ...user, status } : user,
+        userIds.includes(user.id)
+          ? { ...user, status, tag_id: status === 0 ? 1 : user.tag_id }
+          : user,
       ),
     );
     if (res.fail_count > 0) {

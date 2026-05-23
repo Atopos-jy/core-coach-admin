@@ -23,14 +23,14 @@ export const getUserList = (params: UserListParams) => {
  * 获取用户详情
  */
 export const getUserDetail = (id: number) => {
-  return http.get<UserDetailResponse>(`/users/${id}`);
+  return http.get<UserDetailResponse>(`/admin/users/${id}`);
 };
 
 /**
  * 批量更新用户状态
  */
 export const batchUpdateUserStatus = (data: BatchUpdateStatusParams) => {
-  return http.post<BatchUpdateStatusResponse>('/admin/user/status', data);
+  return http.post<BatchUpdateStatusResponse>('/admin/users/status', data);
 };
 
 /**
@@ -44,5 +44,5 @@ export const deleteUser = (id: number) => {
  * 更新用户信息
  */
 export const updateUser = (id: number, data: UpdateUserParams) => {
-  return http.put<void>(`/users/${id}`, data);
+  return http.put<void>(`/admin/users/${id}`, data);
 };

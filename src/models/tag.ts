@@ -1,29 +1,21 @@
-/**
- * 标签管理全局状态
- *
- * 职责：
- * - 标签列表的增删改查
- * - 颜色选项（静态配置）
- * - 弹窗开关与当前编辑的 tagId
- *
- * 不在此处管理：
- * - 弹窗内部表单字段（由 Form 自己管理）
- * - 功能权限选项（由 skill model 管理）
- */
-
 import {
   createTag,
   deleteTag,
-  getTagDetail,
+  editTag,
   getTagList,
-  updateTag,
+  transferTag,
+  updateTagStatus,
 } from '@/services/tag';
-import type { TagInfo } from '@/types';
+import type {
+  CreateTagParams,
+  EditTagParams,
+  TagItem,
+  TransferTagParams,
+} from '@/types';
 import { message } from 'antd';
 import { useState } from 'react';
 
-/** 颜色选项（全局共享，EditModal 和列表都可用） */
-export const COLOR_OPTIONS = [
+const COLOR_OPTIONS = [
   { label: '橙色', value: '#ff7a45' },
   { label: '蓝色', value: '#1677ff' },
   { label: '绿色', value: '#52c41a' },
@@ -33,109 +25,100 @@ export const COLOR_OPTIONS = [
 ];
 
 const useTagModel = () => {
-  // ── 列表状态 ──────────────────────────────────────────────
-  const [tagList, setTagList] = useState<TagInfo[]>([]);
+  const [tagList, setTagList] = useState<TagItem[]>([]);
   const [total, setTotal] = useState(0);
   const [listLoading, setListLoading] = useState(false);
-
-  // ── 弹窗状态 ──────────────────────────────────────────────
   const [editModalVisible, setEditModalVisible] = useState(false);
-  const [selectedTagId, setSelectedTagId] = useState<number | null>(null);
-
-  // ── 列表操作 ──────────────────────────────────────────────
+  const [selectedTag, setSelectedTag] = useState<TagItem | null>(null);
 
   /** 获取标签列表 */
   const fetchTagList = async (params: {
     current?: number;
     pageSize?: number;
-    name?: string;
+    tag_name?: string;
     status?: number;
   }) => {
     setListLoading(true);
     try {
-      const res = await getTagList(params);
-      setTagList(res.list || []);
-      setTotal(res.total || 0);
-      return { data: res.list || [], total: res.total || 0 };
-    } catch {
-      message.error('获取标签列表失败');
-      return { data: [], total: 0 };
+      const res = await getTagList({
+        page: params.current || 1,
+        size: params.pageSize || 10,
+        tag_name: params.tag_name,
+        status: params.status,
+      });
+      const list = (res.list || []).filter(Boolean) as TagItem[];
+      setTagList(list);
+      setTotal(list.length);
+      return { data: list, total: list.length };
     } finally {
       setListLoading(false);
     }
   };
 
-  /** 获取标签详情（供 EditModal 回填表单） */
-  const fetchTagDetail = async (id: number) => {
-    return getTagDetail(id);
-  };
-
-  /** 新增标签 */
-  const addTag = async (
-    data: Omit<TagInfo, 'id' | 'createdAt' | 'updatedAt'>,
-  ) => {
+  /** 创建标签 */
+  const addTag = async (data: CreateTagParams) => {
     await createTag(data);
     message.success('创建成功');
   };
 
-  /** 更新标签 */
-  const editTag = async (data: Partial<TagInfo> & { id: number }) => {
-    await updateTag(data);
+  /** 编辑标签 */
+  const modifyTag = async (code: string, data: EditTagParams) => {
+    await editTag(code, data);
     message.success('更新成功');
   };
 
+  /** 更新标签状态 */
+  const changeTagStatus = async (code: string, status: number) => {
+    await updateTagStatus(code, { status });
+    message.success('状态更新成功');
+  };
+
   /** 删除标签 */
-  const removeTag = async (id: number) => {
-    await deleteTag(id);
+  const removeTag = async (code: string) => {
+    await deleteTag(code);
     message.success('删除成功');
   };
 
-  // ── 弹窗操作 ──────────────────────────────────────────────
+  /** 一键转移标签 */
+  const migrateTag = async (params: TransferTagParams) => {
+    const res = await transferTag(params);
+    message.success(`成功迁移 ${res.user_count} 名用户`);
+    return res;
+  };
 
   /** 打开新建弹窗 */
   const openAddModal = () => {
-    setSelectedTagId(null);
+    setSelectedTag(null);
     setEditModalVisible(true);
   };
 
   /** 打开编辑弹窗 */
-  const openEditModal = (tagId: number) => {
-    setSelectedTagId(tagId);
+  const openEditModal = (tag: TagItem) => {
+    setSelectedTag(tag);
     setEditModalVisible(true);
   };
 
   /** 关闭弹窗 */
   const closeModal = () => {
     setEditModalVisible(false);
-    setSelectedTagId(null);
-  };
-
-  /** 获取默认标签 */
-  const getDefaultTag = () => {
-    return tagList.find((tag) => tag.isDefault && tag.status === 1);
+    setSelectedTag(null);
   };
 
   return {
-    // 列表数据
     tagList,
     total,
     listLoading,
-    // 弹窗状态
     editModalVisible,
-    selectedTagId,
-    // 列表操作
+    selectedTag,
     fetchTagList,
-    fetchTagDetail,
     addTag,
-    editTag,
+    modifyTag,
+    changeTagStatus,
     removeTag,
-    // 弹窗操作
+    migrateTag,
     openAddModal,
     openEditModal,
     closeModal,
-    // 辅助方法
-    getDefaultTag,
-    // 静态配置
     colorOptions: COLOR_OPTIONS,
   };
 };

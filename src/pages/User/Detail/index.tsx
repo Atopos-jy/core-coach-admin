@@ -116,7 +116,7 @@ const UserDetail: React.FC = () => {
                           }}
                           className="text-sm px-4 py-1 rounded"
                         >
-                          {tag.name}
+                          {tag.tag_name}
                         </Tag>
                       );
                     })()}
@@ -133,12 +133,12 @@ const UserDetail: React.FC = () => {
                   style={{ color: 'var(--primary-color)' }}
                 />
                 <div className="flex-1">
-                  <div className="text-base text-gray-600">用户ID：</div>
+                  <div className="text-base text-gray-600">用户账号：</div>
                   <div
                     className="text-base"
                     style={{ color: 'var(--text-primary)' }}
                   >
-                    {userInfo?.user_id || '-'}
+                    {userInfo?.account || '-'}
                   </div>
                 </div>
               </div>

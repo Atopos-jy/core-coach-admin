@@ -14,7 +14,7 @@ export interface UserListParams {
 
 export interface UserItem {
   id: number;
-  user_id: number;
+  account: number;
   open_id: string;
   nick_name: string;
   avatar_url: string;
@@ -23,7 +23,6 @@ export interface UserItem {
   max_login_count: number;
   last_login_time: string;
   created_at: string;
-  updated_at: string;
 }
 
 export interface UserListResponse {
@@ -51,7 +50,7 @@ export interface UpdateUserParams {
 }
 
 export interface BatchUpdateStatusParams {
-  user_ids: number[];
+  ids: number[];
   status: number;
 }
 

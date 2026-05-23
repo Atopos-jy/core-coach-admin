@@ -13,4 +13,5 @@ export * from './login';
 export * from './menu';
 export * from './music';
 export * from './role';
+export * from './tag';
 export * from './user';
