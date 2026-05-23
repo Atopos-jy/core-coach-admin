@@ -88,6 +88,7 @@ const UserList: React.FC = () => {
         onOk: async () => {
           await updateUserPermissionStatus(record.id, newStatus as 0 | 1);
           actionRef.current?.reload();
+          fetchTagList({ current: 1, pageSize: 100 });
         },
       });
       return;
@@ -113,6 +114,7 @@ const UserList: React.FC = () => {
 
     await updateUserPermissionStatus(record.id, newStatus as 0 | 1);
     actionRef.current?.reload();
+    fetchTagList({ current: 1, pageSize: 100 });
   };
 
   const columns: ProColumns<UserItem>[] = [
@@ -262,6 +264,7 @@ const UserList: React.FC = () => {
     setBatchStatus(null);
     setSelectedRowKeys([]);
     actionRef.current?.reload();
+    fetchTagList({ current: 1, pageSize: 100 });
   };
 
   return (
