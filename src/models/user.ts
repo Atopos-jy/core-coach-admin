@@ -32,7 +32,7 @@ const useUserModel = () => {
   };
 
   const updateUserPermissionStatus = async (userId: number, status: 0 | 1) => {
-    await batchUpdateUserStatus({ user_ids: [userId], status });
+    await batchUpdateUserStatus({ ids: [userId], status });
     setUserList((prevList) =>
       prevList.map((user) => (user.id === userId ? { ...user, status } : user)),
     );
@@ -43,7 +43,7 @@ const useUserModel = () => {
     userIds: number[],
     status: 0 | 1,
   ) => {
-    const res = await batchUpdateUserStatus({ user_ids: userIds, status });
+    const res = await batchUpdateUserStatus({ ids: userIds, status });
     setUserList((prevList) =>
       prevList.map((user) =>
         userIds.includes(user.id) ? { ...user, status } : user,

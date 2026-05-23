@@ -50,7 +50,7 @@ export interface UpdateUserParams {
 }
 
 export interface BatchUpdateStatusParams {
-  user_ids: number[];
+  ids: number[];
   status: number;
 }
 
