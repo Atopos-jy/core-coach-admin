@@ -1,14 +1,7 @@
 import { createAdmin, updateAdmin } from '@/services/admin';
-import type { AdminInfo } from '@/types';
-import type { ActionType } from '@ant-design/pro-components';
-import {
-  ModalForm,
-  ProFormSelect,
-  ProFormSwitch,
-  ProFormText,
-} from '@ant-design/pro-components';
+import type { AdminInfo, CreateAdminParams, UpdateAdminParams } from '@/types';
 import { useModel } from '@umijs/max';
-import { message } from 'antd';
+import { Form, Input, Modal, Select, Switch, message } from 'antd';
 import React, { useEffect, useState } from 'react';
 
 interface EditModalProps {
@@ -16,7 +9,6 @@ interface EditModalProps {
   currentRecord: AdminInfo | null;
   onVisibleChange: (visible: boolean) => void;
   onSuccess: () => void;
-  actionRef: React.MutableRefObject<ActionType | undefined>;
 }
 
 const EditModal: React.FC<EditModalProps> = ({
@@ -24,137 +16,155 @@ const EditModal: React.FC<EditModalProps> = ({
   currentRecord,
   onVisibleChange,
   onSuccess,
-  actionRef,
 }) => {
-  const { roleList, loading, fetchRoleList, getActiveRoles } = useModel('role');
+  const [form] = Form.useForm();
+  const { roleList, loading, fetchRoleList } = useModel('role');
   const [roleOptions, setRoleOptions] = useState<
-    { label: string; value: string }[]
+    { label: string; value: number }[]
   >([]);
+  const isEdit = !!currentRecord;
 
-  // 加载角色数据
   useEffect(() => {
     if (visible) {
       if (roleList.length > 0) {
-        // 使用缓存的角色数据
-        const activeRoles = getActiveRoles();
-        const options = activeRoles.map((role) => ({
-          label: role.name,
-          value: role.code,
-        }));
-        setRoleOptions(options);
+        const activeRoles = roleList.filter((role) => role.status === 1);
+        setRoleOptions(
+          activeRoles.map((role) => ({
+            label: role.name,
+            value: role.id,
+          })),
+        );
       } else {
-        // 加载角色数据
         fetchRoleList().then((list) => {
           const activeRoles = list.filter((role) => role.status === 1);
-          const options = activeRoles.map((role) => ({
-            label: role.name,
-            value: role.code,
-          }));
-          setRoleOptions(options);
+          setRoleOptions(
+            activeRoles.map((role) => ({
+              label: role.name,
+              value: role.id,
+            })),
+          );
         });
       }
     }
-  }, [visible, roleList, fetchRoleList, getActiveRoles]);
+  }, [visible, roleList, fetchRoleList]);
+
+  useEffect(() => {
+    if (visible && currentRecord) {
+      form.setFieldsValue({
+        account: currentRecord.account,
+        username: currentRecord.username,
+        email: currentRecord.email,
+        role_id: currentRecord.role_id,
+        status: currentRecord.status === 1,
+      });
+    } else if (visible) {
+      form.resetFields();
+      form.setFieldsValue({ status: true });
+    }
+  }, [visible, currentRecord, form]);
+
+  const handleSubmit = async () => {
+    try {
+      const values = await form.validateFields();
+
+      if (isEdit && currentRecord) {
+        const updateData: UpdateAdminParams = {
+          account: values.account,
+          username: values.username,
+          email: values.email,
+          role_id: values.role_id,
+          status: values.status ? 1 : 0,
+        };
+        // 如果填写了密码，则更新密码
+        if (values.password) {
+          updateData.password = values.password;
+        }
+        await updateAdmin(currentRecord.id, updateData);
+        message.success('更新成功');
+      } else {
+        const createData: CreateAdminParams = {
+          account: values.account,
+          username: values.username,
+          email: values.email,
+          role_id: values.role_id,
+          password: values.password,
+          status: values.status ? 1 : 0,
+        };
+        await createAdmin(createData);
+        message.success('创建成功');
+      }
+
+      onVisibleChange(false);
+      onSuccess();
+    } catch (error) {
+      console.error('操作失败', error);
+      message.error(isEdit ? '更新失败' : '创建失败');
+    }
+  };
 
   return (
-    <ModalForm
-      title={currentRecord ? '编辑管理员' : '新增系统管理员'}
+    <Modal
+      title={isEdit ? '编辑管理员' : '新增管理员'}
       open={visible}
-      onOpenChange={(open) => {
-        onVisibleChange(open);
-      }}
-      modalProps={{
-        destroyOnClose: true,
-      }}
-      initialValues={
-        currentRecord
-          ? {
-              username: currentRecord.username,
-              realName: currentRecord.realName,
-              email: currentRecord.email,
-              role: currentRecord.role,
-              status: currentRecord.status,
-            }
-          : {
-              status: 1,
-            }
-      }
-      onFinish={async (formValues) => {
-        try {
-          if (currentRecord) {
-            await updateAdmin({ ...formValues, id: currentRecord.id });
-            message.success('修改成功');
-          } else {
-            await createAdmin(formValues);
-            message.success('新增成功');
-          }
-          onVisibleChange(false);
-          actionRef.current?.reload();
-          onSuccess();
-          return true;
-        } catch (error) {
-          message.error(currentRecord ? '修改失败' : '新增失败');
-          return false;
-        }
-      }}
+      onOk={handleSubmit}
+      onCancel={() => onVisibleChange(false)}
+      width={500}
+      destroyOnClose
     >
-      <ProFormText
-        name="username"
-        label="登录账号"
-        placeholder="请输入登录账号"
-        rules={[{ required: true, message: '请输入登录账号' }]}
-        disabled={!!currentRecord}
-      />
-      <ProFormText
-        name="realName"
-        label="管理员姓名"
-        placeholder="请输入真实姓名"
-        rules={[{ required: true, message: '请输入真实姓名' }]}
-      />
-      <ProFormText
-        name="email"
-        label="邮箱"
-        placeholder="请输入邮箱"
-        rules={[
-          { required: true, message: '请输入邮箱' },
-          {
-            pattern: /^(1[3-9]\d{9}|[\w.-]+@[\w.-]+\.\w+)$/,
-            message: '请输入有效的邮箱',
-          },
-        ]}
-      />
-      <ProFormSelect
-        name="role"
-        label="分配角色"
-        placeholder="请选择角色"
-        rules={[{ required: true, message: '请选择角色' }]}
-        options={roleOptions}
-        fieldProps={{
-          loading,
-          showSearch: true,
-          filterOption: (input, option) =>
-            (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
-        }}
-      />
-      {!currentRecord && (
-        <ProFormText.Password
+      <Form form={form} layout="vertical">
+        <Form.Item
+          name="account"
+          label="登录账号"
+          rules={[{ required: true, message: '请输入登录账号' }]}
+        >
+          <Input placeholder="请输入登录账号" disabled={isEdit} />
+        </Form.Item>
+        <Form.Item
+          name="username"
+          label="真实姓名"
+          rules={[{ required: true, message: '请输入真实姓名' }]}
+        >
+          <Input placeholder="请输入真实姓名" />
+        </Form.Item>
+        <Form.Item
+          name="email"
+          label="邮箱"
+          rules={[
+            { required: true, message: '请输入邮箱' },
+            { type: 'email', message: '请输入有效的邮箱' },
+          ]}
+        >
+          <Input placeholder="请输入邮箱" />
+        </Form.Item>
+        <Form.Item
+          name="role_id"
+          label="分配角色"
+          rules={[{ required: true, message: '请选择角色' }]}
+        >
+          <Select
+            placeholder="请选择角色"
+            options={roleOptions}
+            loading={loading}
+            showSearch
+            filterOption={(input, option) =>
+              (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+            }
+          />
+        </Form.Item>
+        <Form.Item
           name="password"
-          label="登录密码"
-          placeholder="请输入登录密码"
-          rules={[{ required: true, message: '请输入登录密码' }]}
-        />
-      )}
-      <ProFormSwitch
-        name="status"
-        label="账号状态"
-        fieldProps={{
-          checkedChildren: '开启',
-          unCheckedChildren: '关闭',
-        }}
-        convertValue={(value) => value === 1}
-        transform={(value) => ({ status: value ? 1 : 0 })}
-      />
-    </ModalForm>
+          label={isEdit ? '新密码（留空表示不修改）' : '登录密码'}
+          rules={isEdit ? [] : [{ required: true, message: '请输入登录密码' }]}
+        >
+          <Input.Password
+            placeholder={isEdit ? '留空表示不修改密码' : '请输入登录密码'}
+          />
+        </Form.Item>
+        <Form.Item name="status" label="账号状态" valuePropName="checked">
+          <Switch checkedChildren="启用" unCheckedChildren="禁用" />
+        </Form.Item>
+      </Form>
+    </Modal>
   );
 };
 

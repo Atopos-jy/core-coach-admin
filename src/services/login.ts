@@ -1,6 +1,8 @@
 /**
- * 登录模块相关 API
+ * 登录认证 API 服务
+ * 提供账号登录、邮箱登录、验证码、退出登录、密码重置、Token刷新能力
  */
+
 import type {
   CaptchaResponse,
   emailLoginParams,
@@ -12,7 +14,9 @@ import type {
 import { http } from './request';
 
 /**
- * 用户登录
+ * 账号密码登录
+ * @param {LoginParams} data - 登录参数
+ * @returns {Promise<LoginResponse>} 登录结果（含 Token 信息）
  */
 export const login = (data: LoginParams) => {
   return http.post<LoginResponse>('/admin/auth/login', data);
@@ -20,6 +24,9 @@ export const login = (data: LoginParams) => {
 
 /**
  * 发送邮箱验证码
+ * @param {string} email - 目标邮箱
+ * @param {'login' | 'reset_password'} purpose - 验证码用途，默认 'login'
+ * @returns {Promise<void>}
  */
 export const sendEmailCode = (
   email: string,
@@ -31,11 +38,18 @@ export const sendEmailCode = (
   });
 };
 
+/**
+ * 邮箱验证码登录
+ * @param {emailLoginParams} data - 邮箱登录参数
+ * @returns {Promise<LoginResponse>} 登录结果（含 Token 信息）
+ */
 export const emailLogin = (data: emailLoginParams) => {
   return http.post<LoginResponse>('/admin/auth/email_login', data);
 };
+
 /**
  * 获取图形验证码
+ * @returns {Promise<CaptchaResponse>} 验证码图片和验证码ID
  */
 export const getCaptcha = () => {
   return http.get<CaptchaResponse>('/admin/auth/captcha');
@@ -43,6 +57,7 @@ export const getCaptcha = () => {
 
 /**
  * 退出登录
+ * @returns {Promise<void>}
  */
 export const logout = () => {
   return http.post<void>('/admin/auth/logout');
@@ -50,6 +65,8 @@ export const logout = () => {
 
 /**
  * 重置密码
+ * @param {ForgotPasswordParams} data - 重置参数
+ * @returns {Promise<void>}
  */
 export const forgotPassword = (data: ForgotPasswordParams) => {
   return http.post<void>('/admin/auth/reset-password', data);
@@ -57,12 +74,18 @@ export const forgotPassword = (data: ForgotPasswordParams) => {
 
 /**
  * 刷新 Token
+ * @param {string} refreshToken - 刷新令牌
+ * @returns {Promise<RefreshResponse>} 新的 Token 信息
  */
 export const refreshToken = (refreshToken: string) => {
   return http.post<RefreshResponse>('/refresh', { refreshToken });
 };
 
-// 登录后获取用户详细信息
+/**
+ * 获取当前登录用户信息
+ * @description 登录后调用，获取用户详细信息
+ * @returns {Promise<any>} 用户信息
+ */
 export const getUserInfo = () => {
   return http.get('/admin/auth/info');
 };
