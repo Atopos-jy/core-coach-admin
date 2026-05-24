@@ -1,3 +1,8 @@
+/**
+ * 管理员管理 API 服务
+ * 提供管理员 CRUD、详情查询能力
+ */
+
 import type {
   AdminInfo,
   AdminListParams,
@@ -8,7 +13,9 @@ import type {
 import { http } from './request';
 
 /**
- * 获取管理员列表
+ * 获取管理员列表（分页）
+ * @param {AdminListParams} [params] - 查询参数
+ * @returns {Promise<AdminListResponse>} 管理员列表数据
  */
 export const getAdminList = (params?: AdminListParams) => {
   return http.get<AdminListResponse>('/admin/admins/list', params);
@@ -16,6 +23,8 @@ export const getAdminList = (params?: AdminListParams) => {
 
 /**
  * 获取管理员详情（回显）
+ * @param {number} id - 管理员ID
+ * @returns {Promise<AdminInfo>} 管理员详情
  */
 export const getAdminDetail = (id: number) => {
   return http.get<AdminInfo>(`/admin/admins/${id}`);
@@ -23,6 +32,8 @@ export const getAdminDetail = (id: number) => {
 
 /**
  * 创建管理员
+ * @param {CreateAdminParams} data - 管理员参数
+ * @returns {Promise<void>}
  */
 export const createAdmin = (data: CreateAdminParams) => {
   return http.post<void>('/admin/admins/0', data);
@@ -30,6 +41,9 @@ export const createAdmin = (data: CreateAdminParams) => {
 
 /**
  * 更新管理员
+ * @param {number} id - 管理员ID
+ * @param {UpdateAdminParams} data - 需要更新的字段
+ * @returns {Promise<void>}
  */
 export const updateAdmin = (id: number, data: UpdateAdminParams) => {
   return http.put<void>(`/admin/admins/${id}`, data);
@@ -37,6 +51,8 @@ export const updateAdmin = (id: number, data: UpdateAdminParams) => {
 
 /**
  * 删除管理员
+ * @param {number} id - 管理员ID
+ * @returns {Promise<void>}
  */
 export const deleteAdmin = (id: number) => {
   return http.delete<void>(`/admin/admins/${id}`);
