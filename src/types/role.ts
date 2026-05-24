@@ -19,3 +19,19 @@ export interface RoleListParams {
   code?: string;
   status?: number;
 }
+
+/**
+ * 角色权限配置
+ */
+export interface RolePermissionConfig {
+  menu_ids: number[]; // 菜单权限 ID 列表
+  permission_ids: number[]; // API 权限 ID 列表
+}
+
+/**
+ * 角色权限响应
+ */
+export interface RolePermissionResponse {
+  menu_ids: number[];
+  permission_ids: number[];
+}

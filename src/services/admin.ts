@@ -1,57 +1,59 @@
-import type { AdminInfo } from '@/types';
+/**
+ * 管理员管理 API 服务
+ * 提供管理员 CRUD、详情查询能力
+ */
+
+import type {
+  AdminInfo,
+  AdminListParams,
+  AdminListResponse,
+  CreateAdminParams,
+  UpdateAdminParams,
+} from '@/types';
 import { http } from './request';
 
 /**
- * 获取管理员列表
+ * 获取管理员列表（分页）
+ * @param {AdminListParams} [params] - 查询参数
+ * @returns {Promise<AdminListResponse>} 管理员列表数据
  */
-export const getAdminList = (params?: {
-  current?: number;
-  pageSize?: number;
-  username?: string;
-  role?: string;
-  status?: number;
-}) => {
-  return http.get<{ list: AdminInfo[]; total: number }>('/admin/list', params);
+export const getAdminList = (params?: AdminListParams) => {
+  return http.get<AdminListResponse>('/admin/admins/list', params);
+};
+
+/**
+ * 获取管理员详情（回显）
+ * @param {number} id - 管理员ID
+ * @returns {Promise<AdminInfo>} 管理员详情
+ */
+export const getAdminDetail = (id: number) => {
+  return http.get<AdminInfo>(`/admin/admins/${id}`);
 };
 
 /**
  * 创建管理员
+ * @param {CreateAdminParams} data - 管理员参数
+ * @returns {Promise<void>}
  */
-export const createAdmin = (data: Partial<AdminInfo>) => {
-  return http.post<void>('/admin/create', data);
+export const createAdmin = (data: CreateAdminParams) => {
+  return http.post<void>('/admin/admins/0', data);
 };
 
 /**
  * 更新管理员
+ * @param {number} id - 管理员ID
+ * @param {UpdateAdminParams} data - 需要更新的字段
+ * @returns {Promise<void>}
  */
-export const updateAdmin = (data: Partial<AdminInfo>) => {
-  return http.put<void>('/admin/update', data);
+export const updateAdmin = (id: number, data: UpdateAdminParams) => {
+  return http.put<void>(`/admin/admins/${id}`, data);
 };
 
 /**
  * 删除管理员
+ * @param {number} id - 管理员ID
+ * @returns {Promise<void>}
  */
 export const deleteAdmin = (id: number) => {
-  return http.delete<void>(`/admin/${id}`);
-};
-
-/**
- * 重置管理员密码
- */
-export const resetAdminPassword = (id: number) => {
-  return http.post<void>(`/admin/resetPassword/${id}`);
-};
-
-/**
- * 获取系统配置
- */
-export const getSystemConfig = () => {
-  return http.get<Record<string, any>>('/system/config');
-};
-
-/**
- * 更新系统配置
- */
-export const updateSystemConfig = (data: Record<string, any>) => {
-  return http.put<void>('/system/config', data);
+  return http.delete<void>(`/admin/admins/${id}`);
 };

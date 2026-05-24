@@ -20,7 +20,7 @@ export const useLogin = () => {
         base64: res.base64,
       });
     } catch (error) {
-      message.error('获取验证码失败');
+      // 拦截器统一处理错误提示
     }
   };
 

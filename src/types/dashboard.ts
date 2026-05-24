@@ -1,10 +1,10 @@
 // src/types/dashboard.ts
 
 export interface DashboardStats {
-  totalCoaches: number;
-  levelDistribution: { name: string; value: number }[];
-  todayActive: number;
-  coachCountByStore: { name: string; value: number }[];
+  coach_count: number;
+  today_active: number;
+  paid_member_count: number;
+  new_users_today: number;
 }
 export interface QuickAction {
   icon: React.ReactNode;

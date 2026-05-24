@@ -28,12 +28,20 @@ export {
 export {
   createAdmin,
   deleteAdmin,
+  getAdminDetail,
   getAdminList,
-  getSystemConfig,
-  resetAdminPassword,
   updateAdmin,
-  updateSystemConfig,
 } from './admin';
+
+// API 权限相关 API
+export {
+  createApiPermission,
+  deleteApiPermission,
+  getApiPermissionAuthList,
+  getApiPermissionDetail,
+  getApiPermissionList,
+  updateApiPermission,
+} from './apiPermission';
 
 export { getDashboardStats, getDashboardTimeline } from './dashboard';
 
@@ -66,13 +74,15 @@ export {
   getMusicList,
   updateMusic,
   updateMusicStatus,
+  uploadMusic,
 } from './music';
 
 // 菜单相关 API
 export {
   createMenu,
   deleteMenu,
-  getMenuList,
+  getMenuPermissions,
+  getMenuTree,
   updateMenu,
   updateMenuSort,
 } from './menu';
@@ -82,8 +92,9 @@ export {
   batchDeleteRole,
   createRole,
   deleteRole,
-  exportRole,
   getRoleList,
+  getRolePermissions,
+  saveRolePermissions,
   updateRole,
   updateRoleStatus,
 } from './role';
