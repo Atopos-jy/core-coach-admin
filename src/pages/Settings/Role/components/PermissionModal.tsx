@@ -190,8 +190,7 @@ const PermissionModal: React.FC<PermissionModalProps> = ({
       message.success('权限配置保存成功');
       onSuccess();
     } catch (error) {
-      console.error('保存失败', error);
-      message.error('保存失败');
+      // 拦截器统一处理错误提示
     } finally {
       setSaving(false);
     }

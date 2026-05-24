@@ -39,7 +39,7 @@ const GameList: React.FC = () => {
       message.success(`已${checked ? '启用' : '禁用'}游戏"${record.name}"`);
       actionRef.current?.reload();
     } catch (error) {
-      message.error('状态更新失败');
+      // 拦截器统一处理错误提示
     }
   };
 
@@ -59,7 +59,7 @@ const GameList: React.FC = () => {
           message.success('删除成功');
           actionRef.current?.reload();
         } catch (error) {
-          message.error('删除失败');
+          // 拦截器统一处理错误提示
         }
       },
     });
@@ -87,7 +87,7 @@ const GameList: React.FC = () => {
           setSelectedRowKeys([]);
           actionRef.current?.reload();
         } catch (error) {
-          message.error('批量删除失败');
+          // 拦截器统一处理错误提示
         }
       },
     });
@@ -111,7 +111,7 @@ const GameList: React.FC = () => {
       window.URL.revokeObjectURL(url);
       message.success('导出成功');
     } catch (error) {
-      message.error('导出失败');
+      // 拦截器统一处理错误提示
     }
   };
 

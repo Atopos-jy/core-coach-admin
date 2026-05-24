@@ -10,7 +10,12 @@ import type {
   MusicListParams,
   UploadMusicResponse,
 } from '@/types/music';
-import { PlusOutlined, UploadOutlined } from '@ant-design/icons';
+import {
+  PauseCircleOutlined,
+  PlayCircleOutlined,
+  PlusOutlined,
+  UploadOutlined,
+} from '@ant-design/icons';
 import type {
   ActionType,
   ProColumns,
@@ -25,7 +30,7 @@ import {
 } from '@ant-design/pro-components';
 import type { UploadFile } from 'antd';
 import { Button, Popconfirm, Switch, Upload, message } from 'antd';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 const MusicPage: React.FC = () => {
   const actionRef = useRef<ActionType>();
@@ -37,6 +42,34 @@ const MusicPage: React.FC = () => {
     null,
   );
   const [uploading, setUploading] = useState(false);
+  const [playingId, setPlayingId] = useState<number | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.src = '';
+      }
+    };
+  }, []);
+
+  const handlePlayToggle = (record: MusicItem) => {
+    if (!audioRef.current) {
+      audioRef.current = new Audio();
+      audioRef.current.onended = () => setPlayingId(null);
+    }
+    const audio = audioRef.current;
+    if (playingId === record.id) {
+      audio.pause();
+      setPlayingId(null);
+    } else {
+      if (playingId !== null) audio.pause();
+      audio.src = record.music_url;
+      audio.play().catch(() => setPlayingId(null));
+      setPlayingId(record.id);
+    }
+  };
 
   const handleDelete = async (id: number) => {
     try {
@@ -44,7 +77,7 @@ const MusicPage: React.FC = () => {
       message.success('删除成功');
       actionRef.current?.reload();
     } catch (error) {
-      message.error('删除失败');
+      // 拦截器统一处理错误提示
     }
   };
 
@@ -56,7 +89,7 @@ const MusicPage: React.FC = () => {
       );
       actionRef.current?.reload();
     } catch (error) {
-      message.error('状态更新失败');
+      // 拦截器统一处理错误提示
     }
   };
 
@@ -71,7 +104,7 @@ const MusicPage: React.FC = () => {
       formRef.current?.setFieldsValue({ duration: res.duration });
       message.success('文件上传成功');
     } catch (error) {
-      message.error('文件上传失败');
+      // 拦截器统一处理错误提示
     } finally {
       setUploading(false);
     }
@@ -113,6 +146,24 @@ const MusicPage: React.FC = () => {
       width: 180,
       search: false,
       valueType: 'dateTime',
+    },
+    {
+      title: '试听',
+      width: 80,
+      search: false,
+      render: (_, record) => (
+        <Button
+          type="text"
+          icon={
+            playingId === record.id ? (
+              <PauseCircleOutlined />
+            ) : (
+              <PlayCircleOutlined />
+            )
+          }
+          onClick={() => handlePlayToggle(record)}
+        />
+      ),
     },
     {
       title: '操作',

@@ -34,7 +34,7 @@ const AdminManagement: React.FC = () => {
       message.success('删除成功');
       actionRef.current?.reload();
     } catch (error) {
-      message.error('删除失败');
+      // 拦截器统一处理错误提示
     }
   };
 
@@ -57,7 +57,7 @@ const AdminManagement: React.FC = () => {
           });
           message.success('密码已重置为默认密码：123456');
         } catch (error) {
-          message.error('重置失败');
+          // 拦截器统一处理错误提示
         }
       },
     });
@@ -77,7 +77,7 @@ const AdminManagement: React.FC = () => {
       );
       actionRef.current?.reload();
     } catch (error) {
-      message.error('状态更新失败');
+      // 拦截器统一处理错误提示
     }
   };
 
