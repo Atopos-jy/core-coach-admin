@@ -60,6 +60,7 @@ export { exportLogList, getLogList } from './log';
 // 音乐相关 API
 export {
   batchDeleteMusic,
+  createMusic,
   deleteMusic,
   getMusicList,
   updateMusic,

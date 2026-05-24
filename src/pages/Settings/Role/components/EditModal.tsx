@@ -67,7 +67,7 @@ const EditModal: React.FC<EditModalProps> = ({
           onSuccess();
           return true;
         } catch (error) {
-          message.error(isEdit ? '修改失败' : '新增失败');
+          // 拦截器统一处理错误提示
           return false;
         }
       }}

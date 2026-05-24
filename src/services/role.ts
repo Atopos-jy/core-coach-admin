@@ -17,7 +17,7 @@ import { http } from './request';
  * @returns {Promise<{ list: RoleInfo[]; total: number }>} 角色列表数据
  */
 export const getRoleList = (params?: RoleListParams) => {
-  return http.get<{ list: RoleInfo[]; total: number }>('/roles/list', params);
+  return http.get<{ list: RoleInfo[]; total: number }>('/roles', params);
 };
 
 /**
@@ -64,7 +64,7 @@ export const batchDeleteRole = (ids: number[]) => {
  * @returns {Promise<void>}
  */
 export const updateRoleStatus = (id: number, status: number) => {
-  return http.put<void>(`/roles/${id}/status`, { status });
+  return http.patch<void>(`/roles/${id}/status`, { status });
 };
 
 /**
@@ -74,7 +74,7 @@ export const updateRoleStatus = (id: number, status: number) => {
  * @returns {Promise<RolePermissionResponse>} 权限配置
  */
 export const getRolePermissions = (id: number) => {
-  return http.get<RolePermissionResponse>(`/roles/${id}/permissions`);
+  return http.get<RolePermissionResponse>(`/roles/${id}/auth`);
 };
 
 /**
