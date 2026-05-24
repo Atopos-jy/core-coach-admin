@@ -3,7 +3,10 @@
  * 左侧：菜单树  右侧：当前菜单关联的 API 权限列表
  */
 
-import { deleteApiPermission } from '@/services/apiPermission';
+import {
+  deleteApiPermission,
+  getApiPermissionList,
+} from '@/services/apiPermission';
 import { getMenuPermissions, getMenuTree } from '@/services/menu';
 import type { ApiPermissionItem, MenuInfo } from '@/types';
 import {
@@ -48,6 +51,10 @@ const ApiPermissionManagement: React.FC = () => {
   useEffect(() => {
     fetchMenuTree();
   }, []);
+
+  useEffect(() => {
+    actionRef.current?.reload();
+  }, [selectedMenuId]);
 
   // 将菜单树转换为 Tree 组件数据
   const menuTreeData = useMemo((): DataNode[] => {
@@ -264,11 +271,10 @@ const ApiPermissionManagement: React.FC = () => {
         {/* 右侧：API 权限列表 */}
         <div style={{ flex: 1, minWidth: 0 }}>
           <ProTable<ApiPermissionItem>
-            key={selectedMenuId ?? 'all'}
             headerTitle={
               selectedMenuId !== null
                 ? `菜单 ID: ${selectedMenuId} - API 权限列表`
-                : '请选择左侧菜单'
+                : '全部 API 权限'
             }
             actionRef={actionRef}
             rowKey="id"
@@ -286,9 +292,17 @@ const ApiPermissionManagement: React.FC = () => {
                 新增 API 权限
               </Button>,
             ]}
-            request={async () => {
+            request={async (params) => {
               if (selectedMenuId === null) {
-                return { data: [], success: true, total: 0 };
+                const res = await getApiPermissionList({
+                  page: params.current,
+                  page_size: params.pageSize,
+                });
+                return {
+                  data: res?.list || [],
+                  success: true,
+                  total: res?.total || 0,
+                };
               }
               const res = await getMenuPermissions(selectedMenuId);
               const list = Array.isArray(res) ? res : [];
