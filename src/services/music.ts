@@ -4,9 +4,12 @@
  */
 
 import type {
-  MusicInfo,
+  CreateMusicParams,
+  CreateMusicResponse,
+  MusicItem,
   MusicListParams,
   MusicListResponse,
+  UploadMusicResponse,
 } from '@/types/music';
 import { http } from './request';
 
@@ -16,24 +19,33 @@ import { http } from './request';
  * @returns {Promise<MusicListResponse>} 音乐列表数据
  */
 export const getMusicList = (params: MusicListParams) => {
-  return http.get<MusicListResponse>('/music/list', params);
+  return http.get<MusicListResponse>('/musics/list', params);
 };
 
 /**
  * 上传音乐文件
  * @param {FormData} formData - 包含音乐文件的 FormData 对象
- * @returns {Promise<void>}
+ * @returns {Promise<UploadMusicResponse>} 上传结果
  */
 export const uploadMusic = (formData: FormData) => {
-  return http.upload<void>('/musics/upload', formData);
+  return http.upload<UploadMusicResponse>('/musics/upload', formData);
+};
+
+/**
+ * 新增音乐
+ * @param {CreateMusicParams} data - 音乐参数
+ * @returns {Promise<CreateMusicResponse>} 创建结果（含 id）
+ */
+export const createMusic = (data: CreateMusicParams) => {
+  return http.post<CreateMusicResponse>('/musics/music', data);
 };
 
 /**
  * 更新音乐信息
- * @param {Partial<MusicInfo> & { id: number }} data - 音乐数据（必须包含 id）
+ * @param {Partial<MusicItem> & { id: number }} data - 音乐数据（必须包含 id）
  * @returns {Promise<void>}
  */
-export const updateMusic = (data: Partial<MusicInfo> & { id: number }) => {
+export const updateMusic = (data: Partial<MusicItem> & { id: number }) => {
   return http.put<void>('/music/update', data);
 };
 
