@@ -7,17 +7,14 @@
  */
 export interface AdminInfo {
   id: number;
-  username: string;
-  nickname: string;
-  real_name: string;
-  avatar?: string;
-  email: string;
-  role_id: number;
-  role_name?: string;
-  last_login_time?: string;
-  last_login_ip?: string;
-  status: number;
-  created_at: string;
+  account: string; // 登录账号
+  username: string; // 真实姓名
+  email: string; // 邮箱
+  role_id: number; // 角色ID
+  role_name?: string; // 角色名称
+  status: number; // 状态：1启用 0禁用
+  last_login_time?: string; // 最近登录时间
+  created_at?: string; // 创建时间
 }
 
 /**
@@ -26,9 +23,9 @@ export interface AdminInfo {
 export interface AdminListParams {
   page?: number;
   page_size?: number;
-  username?: string;
-  role_id?: number;
-  status?: number;
+  account?: string; // 搜索：登录账号
+  role_id?: number; // 筛选：角色ID
+  status?: number; // 筛选：状态
 }
 
 /**
@@ -45,36 +42,22 @@ export interface AdminListResponse {
  * 创建管理员参数
  */
 export interface CreateAdminParams {
-  username: string;
-  password: string;
-  nickname: string;
-  real_name: string;
-  email: string;
-  role_id: number;
-  status: number;
+  account: string; // 登录账号，必填，唯一
+  username: string; // 真实姓名，必填
+  email: string; // 邮箱，必填
+  role_id: number; // 分配角色ID，必填
+  password: string; // 登录密码，必填
+  status?: number; // 账号状态，可选，默认1
 }
 
 /**
  * 更新管理员参数
  */
 export interface UpdateAdminParams {
-  nickname?: string;
-  real_name?: string;
-  email?: string;
-  role_id?: number;
-  status?: number;
-}
-
-/**
- * 重置密码响应
- */
-export interface ResetPasswordResponse {
-  message: string;
-}
-
-/**
- * 系统配置
- */
-export interface SystemConfig {
-  [key: string]: any;
+  account: string; // 管理员账号，必填
+  username: string; // 真实姓名，必填
+  email: string; // 邮箱，必填
+  role_id: number; // 分配角色ID，必填
+  status: number; // 账号状态，必填
+  password?: string; // 登录密码，可选（不填表示不修改）
 }

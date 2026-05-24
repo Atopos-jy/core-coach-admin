@@ -1,9 +1,4 @@
-import {
-  deleteAdmin,
-  getAdminList,
-  resetAdminPassword,
-  updateAdmin,
-} from '@/services/admin';
+import { deleteAdmin, getAdminList, updateAdmin } from '@/services/admin';
 import type { AdminInfo } from '@/types';
 import {
   DeleteOutlined,
@@ -43,16 +38,23 @@ const AdminManagement: React.FC = () => {
     }
   };
 
-  const handleResetPassword = async (id: number) => {
+  const handleResetPassword = async (record: AdminInfo) => {
     Modal.confirm({
       title: '确认重置密码',
-      content: '确定要重置该管理员的密码吗？密码将重置为默认密码：123456',
+      content: `确定要重置管理员"${record.username}"的密码吗？密码将重置为默认密码：123456`,
       okText: '确定重置',
       okButtonProps: { danger: true },
       cancelText: '取消',
       onOk: async () => {
         try {
-          await resetAdminPassword(id);
+          await updateAdmin(record.id, {
+            account: record.account,
+            username: record.username,
+            email: record.email,
+            role_id: record.role_id,
+            status: record.status,
+            password: '123456',
+          });
           message.success('密码已重置为默认密码：123456');
         } catch (error) {
           message.error('重置失败');
@@ -63,12 +65,15 @@ const AdminManagement: React.FC = () => {
 
   const handleStatusChange = async (record: AdminInfo, checked: boolean) => {
     try {
-      await updateAdmin({
-        id: record.id,
+      await updateAdmin(record.id, {
+        account: record.account,
+        username: record.username,
+        email: record.email,
+        role_id: record.role_id,
         status: checked ? 1 : 0,
       });
       message.success(
-        `${record.real_name} 状态更新为${checked ? '正常' : '禁用'}`,
+        `${record.username} 状态更新为${checked ? '启用' : '禁用'}`,
       );
       actionRef.current?.reload();
     } catch (error) {
@@ -80,17 +85,17 @@ const AdminManagement: React.FC = () => {
     {
       title: '管理员ID',
       dataIndex: 'id',
-      width: 100,
+      width: 80,
       search: false,
     },
     {
       title: '登录账号',
-      dataIndex: 'username',
+      dataIndex: 'account',
       width: 120,
     },
     {
       title: '真实姓名',
-      dataIndex: 'real_name',
+      dataIndex: 'username',
       width: 100,
       search: false,
     },
@@ -99,15 +104,16 @@ const AdminManagement: React.FC = () => {
       dataIndex: 'role_id',
       width: 120,
       valueType: 'select',
-      request: async () => {
-        // 从全局状态获取角色列表
-        const list = roleList.length > 0 ? roleList : await fetchRoleList();
-        return list.map((role) => ({
+      fieldProps: {
+        options: roleList.map((role) => ({
           label: role.name,
           value: role.id,
-        }));
+        })),
       },
       render: (_, record) => {
+        if (record.role_name) {
+          return <Tag color="blue">{record.role_name}</Tag>;
+        }
         const role = roleList.find((r) => r.id === record.role_id);
         return role ? <Tag color="blue">{role.name}</Tag> : <Tag>未知</Tag>;
       },
@@ -115,7 +121,7 @@ const AdminManagement: React.FC = () => {
     {
       title: '联系邮箱',
       dataIndex: 'email',
-      width: 150,
+      width: 180,
       search: false,
     },
     {
@@ -125,7 +131,7 @@ const AdminManagement: React.FC = () => {
       valueType: 'select',
       fieldProps: {
         options: [
-          { label: '正常', value: 1 },
+          { label: '启用', value: 1 },
           { label: '禁用', value: 0 },
         ],
       },
@@ -139,20 +145,20 @@ const AdminManagement: React.FC = () => {
     {
       title: '最近登录时间',
       dataIndex: 'last_login_time',
-      width: 160,
+      width: 170,
       search: false,
       render: (text) => text || '-',
     },
     {
       title: '创建时间',
       dataIndex: 'created_at',
-      width: 160,
+      width: 170,
       search: false,
     },
     {
       title: '操作',
       valueType: 'option',
-      width: 200,
+      width: 150,
       fixed: 'right',
       render: (_, record) => [
         <Button
@@ -169,7 +175,7 @@ const AdminManagement: React.FC = () => {
           type="link"
           size="small"
           icon={<KeyOutlined />}
-          onClick={() => handleResetPassword(record.id)}
+          onClick={() => handleResetPassword(record)}
           style={{ color: '#faad14' }}
         >
           重置密码
@@ -204,11 +210,18 @@ const AdminManagement: React.FC = () => {
               setModalVisible(true);
             }}
           >
-            新增系统管理员
+            新增管理员
           </Button>,
         ]}
         request={async (params) => {
-          const res = await getAdminList(params);
+          const queryParams = {
+            page: params.current,
+            page_size: params.pageSize,
+            account: params.account,
+            role_id: params.role_id,
+            status: params.status,
+          };
+          const res = await getAdminList(queryParams);
           return {
             data: res.list || [],
             success: true,
@@ -227,8 +240,8 @@ const AdminManagement: React.FC = () => {
         }}
         onSuccess={() => {
           setCurrentRecord(null);
+          actionRef.current?.reload();
         }}
-        actionRef={actionRef}
       />
     </PageContainer>
   );

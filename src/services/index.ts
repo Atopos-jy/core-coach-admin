@@ -19,11 +19,9 @@ export {
 export {
   createAdmin,
   deleteAdmin,
+  getAdminDetail,
   getAdminList,
-  getSystemConfig,
-  resetAdminPassword,
   updateAdmin,
-  updateSystemConfig,
 } from './admin';
 
 // API 权限相关 API

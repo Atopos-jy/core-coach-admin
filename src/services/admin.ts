@@ -1,57 +1,43 @@
-import type { AdminInfo } from '@/types';
+import type {
+  AdminInfo,
+  AdminListParams,
+  AdminListResponse,
+  CreateAdminParams,
+  UpdateAdminParams,
+} from '@/types';
 import { http } from './request';
 
 /**
  * 获取管理员列表
  */
-export const getAdminList = (params?: {
-  current?: number;
-  pageSize?: number;
-  username?: string;
-  role?: string;
-  status?: number;
-}) => {
-  return http.get<{ list: AdminInfo[]; total: number }>('/admin/list', params);
+export const getAdminList = (params?: AdminListParams) => {
+  return http.get<AdminListResponse>('/admin/admins/list', params);
+};
+
+/**
+ * 获取管理员详情（回显）
+ */
+export const getAdminDetail = (id: number) => {
+  return http.get<AdminInfo>(`/admin/admins/${id}`);
 };
 
 /**
  * 创建管理员
  */
-export const createAdmin = (data: Partial<AdminInfo>) => {
-  return http.post<void>('/admin/create', data);
+export const createAdmin = (data: CreateAdminParams) => {
+  return http.post<void>('/admin/admins/0', data);
 };
 
 /**
  * 更新管理员
  */
-export const updateAdmin = (data: Partial<AdminInfo>) => {
-  return http.put<void>('/admin/update', data);
+export const updateAdmin = (id: number, data: UpdateAdminParams) => {
+  return http.put<void>(`/admin/admins/${id}`, data);
 };
 
 /**
  * 删除管理员
  */
 export const deleteAdmin = (id: number) => {
-  return http.delete<void>(`/admin/${id}`);
-};
-
-/**
- * 重置管理员密码
- */
-export const resetAdminPassword = (id: number) => {
-  return http.post<void>(`/admin/resetPassword/${id}`);
-};
-
-/**
- * 获取系统配置
- */
-export const getSystemConfig = () => {
-  return http.get<Record<string, any>>('/system/config');
-};
-
-/**
- * 更新系统配置
- */
-export const updateSystemConfig = (data: Record<string, any>) => {
-  return http.put<void>('/system/config', data);
+  return http.delete<void>(`/admin/admins/${id}`);
 };
