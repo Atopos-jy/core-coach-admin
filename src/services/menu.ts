@@ -3,6 +3,7 @@
  */
 
 import type {
+  ApiPermissionItem,
   CreateMenuParams,
   MenuTreeResponse,
   UpdateMenuParams,
@@ -42,4 +43,11 @@ export const deleteMenu = (id: number) => {
  */
 export const updateMenuSort = (id: number, sort: number) => {
   return http.put<void>(`/menus/${id}/sort`, { sort });
+};
+
+/**
+ * 根据菜单 ID 查询关联的 API 权限列表
+ */
+export const getMenuPermissions = (id: number) => {
+  return http.get<ApiPermissionItem[]>(`/menus/${id}/permissions`);
 };

@@ -9,8 +9,10 @@ export interface ApiPermissionItem {
   id: number;
   permission_name: string;
   permission_key: string;
+  category: number;
   http_function: string;
   http_path: string;
+  sort: number;
   status: number;
   created_at: string;
 }
@@ -22,6 +24,7 @@ export interface ApiPermissionListParams {
   page?: number;
   page_size?: number;
   keyword?: string;
+  category?: number;
 }
 
 /**
@@ -40,8 +43,10 @@ export interface ApiPermissionListResponse {
 export interface CreateApiPermissionParams {
   permission_name: string;
   permission_key: string;
+  category: number;
   http_function: string;
   http_path: string;
+  sort: number;
   status: number;
 }
 
@@ -51,8 +56,10 @@ export interface CreateApiPermissionParams {
 export interface UpdateApiPermissionParams {
   permission_name?: string;
   permission_key?: string;
+  category?: number;
   http_function?: string;
   http_path?: string;
+  sort?: number;
   status?: number;
 }
 
@@ -63,4 +70,13 @@ export interface ApiPermissionAuthItem {
   id: number;
   permission_name: string;
   permission_key: string;
+}
+
+/**
+ * 权限分组信息
+ */
+export interface PermissionCategoryInfo {
+  id: number;
+  name: string;
+  children?: PermissionCategoryInfo[];
 }

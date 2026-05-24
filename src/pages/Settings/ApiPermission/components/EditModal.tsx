@@ -2,6 +2,7 @@
  * API 权限编辑弹窗
  */
 
+import { getCategoryOptions } from '@/constants/permissionCategories';
 import {
   createApiPermission,
   updateApiPermission,
@@ -13,6 +14,7 @@ import type {
 } from '@/types';
 import {
   ModalForm,
+  ProFormDigit,
   ProFormSelect,
   ProFormText,
 } from '@ant-design/pro-components';
@@ -48,8 +50,10 @@ const EditModal: React.FC<EditModalProps> = ({
       form.setFieldsValue({
         permission_name: currentRecord.permission_name,
         permission_key: currentRecord.permission_key,
+        category: currentRecord.category,
         http_function: currentRecord.http_function,
         http_path: currentRecord.http_path,
+        sort: currentRecord.sort,
         status: currentRecord.status,
       });
     } else if (visible) {
@@ -63,8 +67,10 @@ const EditModal: React.FC<EditModalProps> = ({
         const updateData: UpdateApiPermissionParams = {
           permission_name: values.permission_name,
           permission_key: values.permission_key,
+          category: values.category,
           http_function: values.http_function,
           http_path: values.http_path,
+          sort: values.sort,
           status: values.status,
         };
         await updateApiPermission(currentRecord.id, updateData);
@@ -73,8 +79,10 @@ const EditModal: React.FC<EditModalProps> = ({
         const createData: CreateApiPermissionParams = {
           permission_name: values.permission_name,
           permission_key: values.permission_key,
+          category: values.category,
           http_function: values.http_function,
           http_path: values.http_path,
+          sort: values.sort ?? 0,
           status: values.status ?? 1,
         };
         await createApiPermission(createData);
@@ -111,6 +119,12 @@ const EditModal: React.FC<EditModalProps> = ({
         disabled={isEdit}
       />
       <ProFormSelect
+        name="category"
+        label="所属分组"
+        options={getCategoryOptions()}
+        rules={[{ required: true, message: '请选择所属分组' }]}
+      />
+      <ProFormSelect
         name="http_function"
         label="请求方法"
         options={httpMethods}
@@ -121,6 +135,13 @@ const EditModal: React.FC<EditModalProps> = ({
         label="请求路径"
         placeholder="例如: /api/v1/users"
         rules={[{ required: true, message: '请输入请求路径' }]}
+      />
+      <ProFormDigit
+        name="sort"
+        label="排序号"
+        min={0}
+        fieldProps={{ precision: 0 }}
+        initialValue={0}
       />
       <ProFormSelect
         name="status"

@@ -60,17 +60,18 @@ export { exportLogList, getLogList } from './log';
 // 音乐相关 API
 export {
   batchDeleteMusic,
-  createMusic,
   deleteMusic,
   getMusicList,
   updateMusic,
   updateMusicStatus,
+  uploadMusic,
 } from './music';
 
 // 菜单相关 API
 export {
   createMenu,
   deleteMenu,
+  getMenuPermissions,
   getMenuTree,
   updateMenu,
   updateMenuSort,
