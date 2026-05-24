@@ -6,6 +6,15 @@
 export { http } from './request';
 export type { PageParams, PageResponse } from './request';
 
+// 动作相关 API
+export {
+  createAction,
+  deleteAction,
+  getActionList,
+  updateAction,
+  uploadFile,
+} from './action';
+
 // 认证相关 API
 export {
   forgotPassword,
