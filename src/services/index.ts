@@ -81,8 +81,9 @@ export {
   batchDeleteRole,
   createRole,
   deleteRole,
-  exportRole,
   getRoleList,
+  getRolePermissions,
+  saveRolePermissions,
   updateRole,
   updateRoleStatus,
 } from './role';

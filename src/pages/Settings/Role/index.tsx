@@ -2,6 +2,7 @@ import { deleteRole, getRoleList, updateRole } from '@/services/role';
 import type { RoleInfo } from '@/types';
 import {
   DeleteOutlined,
+  EditOutlined,
   PlusOutlined,
   SafetyOutlined,
 } from '@ant-design/icons';
@@ -11,6 +12,7 @@ import { useModel } from '@umijs/max';
 import { Button, message, Popconfirm, Switch } from 'antd';
 import React, { useRef, useState } from 'react';
 import EditModal from './components/EditModal';
+import PermissionModal from './components/PermissionModal';
 
 const RoleManagement: React.FC = () => {
   const actionRef = useRef<ActionType>();
@@ -18,9 +20,20 @@ const RoleManagement: React.FC = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const [currentRecord, setCurrentRecord] = useState<RoleInfo | null>(null);
 
+  // 权限配置弹窗
+  const [permissionModalVisible, setPermissionModalVisible] = useState(false);
+  const [permissionRoleId, setPermissionRoleId] = useState<number | null>(null);
+  const [permissionRoleName, setPermissionRoleName] = useState('');
+
   const handleEdit = (record: RoleInfo) => {
     setCurrentRecord(record);
     setModalVisible(true);
+  };
+
+  const handlePermission = (record: RoleInfo) => {
+    setPermissionRoleId(record.id);
+    setPermissionRoleName(record.name);
+    setPermissionModalVisible(true);
   };
 
   const handleDelete = async (id: number) => {
@@ -28,7 +41,6 @@ const RoleManagement: React.FC = () => {
       await deleteRole(id);
       message.success('删除成功');
       actionRef.current?.reload();
-      // 刷新全局角色状态
       refreshRoleList();
     } catch (error) {
       message.error('删除失败');
@@ -37,13 +49,9 @@ const RoleManagement: React.FC = () => {
 
   const handleStatusChange = async (record: RoleInfo, checked: boolean) => {
     try {
-      await updateRole({
-        id: record.id,
-        status: checked ? 1 : 0,
-      });
+      await updateRole(record.id, { status: checked ? 1 : 0 });
       message.success(`${record.name} 状态更新为${checked ? '启用' : '禁用'}`);
       actionRef.current?.reload();
-      // 刷新全局角色状态
       refreshRoleList();
     } catch (error) {
       message.error('状态更新失败');
@@ -54,7 +62,7 @@ const RoleManagement: React.FC = () => {
     {
       title: '角色ID',
       dataIndex: 'id',
-      width: 100,
+      width: 80,
       search: false,
     },
     {
@@ -71,7 +79,7 @@ const RoleManagement: React.FC = () => {
     {
       title: '角色状态',
       dataIndex: 'status',
-      width: 120,
+      width: 100,
       valueType: 'select',
       fieldProps: {
         options: [
@@ -87,7 +95,7 @@ const RoleManagement: React.FC = () => {
       ),
     },
     {
-      title: '角色备注描述',
+      title: '角色描述',
       dataIndex: 'remark',
       search: false,
       ellipsis: true,
@@ -95,21 +103,30 @@ const RoleManagement: React.FC = () => {
     {
       title: '创建时间',
       dataIndex: 'createTime',
-      width: 180,
+      width: 170,
       search: false,
     },
     {
       title: '操作',
       valueType: 'option',
-      width: 200,
+      width: 220,
       fixed: 'right',
       render: (_, record) => [
+        <Button
+          key="edit"
+          type="link"
+          size="small"
+          icon={<EditOutlined />}
+          onClick={() => handleEdit(record)}
+        >
+          编辑
+        </Button>,
         <Button
           key="permission"
           type="link"
           size="small"
           icon={<SafetyOutlined />}
-          onClick={() => handleEdit(record)}
+          onClick={() => handlePermission(record)}
         >
           分配权限
         </Button>,
@@ -147,7 +164,13 @@ const RoleManagement: React.FC = () => {
           </Button>,
         ]}
         request={async (params) => {
-          const res = await getRoleList(params);
+          const queryParams = {
+            current: params.current,
+            pageSize: params.pageSize,
+            name: params.name,
+            status: params.status,
+          };
+          const res = await getRoleList(queryParams);
           return {
             data: res.list || [],
             success: true,
@@ -166,10 +189,25 @@ const RoleManagement: React.FC = () => {
         }}
         onSuccess={() => {
           setCurrentRecord(null);
-          // 刷新全局角色状态
+          actionRef.current?.reload();
           refreshRoleList();
         }}
-        actionRef={actionRef}
+      />
+
+      <PermissionModal
+        visible={permissionModalVisible}
+        roleId={permissionRoleId}
+        roleName={permissionRoleName}
+        onCancel={() => {
+          setPermissionModalVisible(false);
+          setPermissionRoleId(null);
+          setPermissionRoleName('');
+        }}
+        onSuccess={() => {
+          setPermissionModalVisible(false);
+          setPermissionRoleId(null);
+          setPermissionRoleName('');
+        }}
       />
     </PageContainer>
   );

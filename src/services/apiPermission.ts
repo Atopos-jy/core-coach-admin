@@ -16,7 +16,10 @@ import { http } from './request';
  * 获取 API 权限列表
  */
 export const getApiPermissionList = (params?: ApiPermissionListParams) => {
-  return http.get<ApiPermissionListResponse>('/permissions', { params });
+  return http.get<ApiPermissionListResponse>(
+    '/permissions',
+    params as Record<string, any>,
+  );
 };
 
 /**

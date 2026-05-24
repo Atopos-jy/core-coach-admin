@@ -16,6 +16,7 @@ export interface MenuInfo {
   icon: string;
   sort: number;
   status: number;
+  hide_in_menu: 0 | 1;
   created_at: string;
   children?: MenuInfo[];
 }
