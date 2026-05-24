@@ -101,6 +101,9 @@ const ActionListPage: React.FC = () => {
           onChange={async (checked) => {
             await editAction({
               id: record.id,
+              action_name: record.action_name,
+              image_url: record.image_url,
+              video_url: record.video_url,
               status: checked ? 1 : 0,
             });
             actionRef.current?.reload();
