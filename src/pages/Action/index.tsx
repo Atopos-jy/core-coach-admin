@@ -30,7 +30,7 @@ const ActionListPage: React.FC = () => {
     openEditModal = () => {},
   } = actionModel;
 
-  // ── 表格列定义 ──────────────────────────────────────────
+  // 表格列定义
   const columns: ProColumns<ActionInfo>[] = [
     {
       title: '动作ID',
@@ -40,7 +40,7 @@ const ActionListPage: React.FC = () => {
     },
     {
       title: '动作名称',
-      dataIndex: 'name',
+      dataIndex: 'action_name',
       width: 150,
       fieldProps: {
         placeholder: '请输入动作名称',
@@ -48,14 +48,14 @@ const ActionListPage: React.FC = () => {
     },
     {
       title: '动作图片',
-      dataIndex: 'image',
+      dataIndex: 'image_url',
       width: 120,
       search: false,
       render: (_, record) =>
-        record.image ? (
+        record.image_url ? (
           <Image
-            src={record.image}
-            alt={record.name}
+            src={record.image_url}
+            alt={record.action_name}
             width={60}
             height={60}
             style={{ objectFit: 'cover', borderRadius: 4 }}
@@ -67,14 +67,14 @@ const ActionListPage: React.FC = () => {
     },
     {
       title: '二维码',
-      dataIndex: 'qrcode',
+      dataIndex: 'video_url',
       width: 120,
       search: false,
       render: (_, record) =>
-        record.qrcode ? (
+        record.video_url ? (
           <Image
-            src={record.qrcode}
-            alt={`${record.name}二维码`}
+            src={record.video_url}
+            alt={`${record.action_name}二维码`}
             width={60}
             height={60}
             style={{ objectFit: 'cover', borderRadius: 4 }}
@@ -99,7 +99,13 @@ const ActionListPage: React.FC = () => {
           checkedChildren="启用"
           unCheckedChildren="禁用"
           onChange={async (checked) => {
-            await editAction({ id: record.id, status: checked ? 1 : 0 });
+            await editAction({
+              id: record.id,
+              action_name: record.action_name,
+              image_url: record.image_url,
+              video_url: record.video_url,
+              status: checked ? 1 : 0,
+            });
             actionRef.current?.reload();
           }}
         />
@@ -107,7 +113,7 @@ const ActionListPage: React.FC = () => {
     },
     {
       title: '创建时间',
-      dataIndex: 'createdAt',
+      dataIndex: 'created_at',
       width: 180,
       search: false,
       valueType: 'dateTime',
@@ -123,7 +129,7 @@ const ActionListPage: React.FC = () => {
             type="link"
             size="small"
             icon={<EditOutlined />}
-            onClick={() => openEditModal(record.id)}
+            onClick={() => openEditModal(record)}
           >
             编辑
           </Button>
@@ -144,12 +150,12 @@ const ActionListPage: React.FC = () => {
     },
   ];
 
-  // ── 请求函数 ──────────────────────────────────────────────
+  // 请求函数
   const fetchList = async (params: any) => {
     const result = await fetchActionList({
       current: params.current,
       pageSize: params.pageSize,
-      name: params.name,
+      action_name: params.action_name,
       status: params.status,
     });
     return { data: result.data, success: true, total: result.total };
@@ -185,7 +191,7 @@ const ActionListPage: React.FC = () => {
         request={fetchList}
         columns={columns}
         pagination={{
-          pageSize: 10,
+          defaultPageSize: 10,
           showSizeChanger: true,
           showQuickJumper: true,
           showTotal: (total: number) => `共 ${total} 条`,
