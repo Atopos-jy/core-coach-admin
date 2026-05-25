@@ -3,12 +3,7 @@
  * 提供角色 CRUD、状态管理、权限配置能力
  */
 
-import type {
-  RoleInfo,
-  RoleListParams,
-  RolePermissionConfig,
-  RolePermissionResponse,
-} from '@/types';
+import type { RoleInfo, RoleListParams } from '@/types';
 import { http } from './request';
 
 /**
@@ -18,6 +13,10 @@ import { http } from './request';
  */
 export const getRoleList = (params?: RoleListParams) => {
   return http.get<{ list: RoleInfo[]; total: number }>('/roles/list', params);
+};
+
+export const getRoleDetail = (id: number) => {
+  return http.get<void>(`/roles/${id}`);
 };
 
 /**
@@ -49,15 +48,6 @@ export const deleteRole = (id: number) => {
 };
 
 /**
- * 批量删除角色
- * @param {number[]} ids - 角色ID数组
- * @returns {Promise<void>}
- */
-export const batchDeleteRole = (ids: number[]) => {
-  return http.post<void>('/roles/batch-delete', { ids });
-};
-
-/**
  * 更新角色启用/禁用状态
  * @param {number} id - 角色ID
  * @param {number} status - 状态值（0=禁用 1=启用）
@@ -68,21 +58,13 @@ export const updateRoleStatus = (id: number, status: number) => {
 };
 
 /**
- * 获取角色权限配置
- * @description 返回角色关联的菜单权限ID列表和API权限ID列表
+ * 给角色分配权限
  * @param {number} id - 角色ID
- * @returns {Promise<RolePermissionResponse>} 权限配置
- */
-export const getRolePermissions = (id: number) => {
-  return http.get<RolePermissionResponse>(`/roles/${id}/permissions`);
-};
-
-/**
- * 保存角色权限配置
- * @param {number} id - 角色ID
- * @param {RolePermissionConfig} data - 权限配置
+ * @param {number[]} permissionIds - 权限ID数组
  * @returns {Promise<void>}
  */
-export const saveRolePermissions = (id: number, data: RolePermissionConfig) => {
-  return http.put<void>(`/roles/${id}/permissions`, data);
+export const assignRolePermissions = (id: number, permissionIds: number[]) => {
+  return http.post<void>(`/roles/${id}/auth`, {
+    permission_ids: permissionIds,
+  });
 };

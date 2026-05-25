@@ -97,12 +97,13 @@ const RoleManagement: React.FC = () => {
     {
       title: '角色描述',
       dataIndex: 'remark',
+      width: 120,
       search: false,
       ellipsis: true,
     },
     {
       title: '创建时间',
-      dataIndex: 'createTime',
+      dataIndex: 'created_at',
       width: 170,
       search: false,
     },
@@ -207,6 +208,8 @@ const RoleManagement: React.FC = () => {
           setPermissionModalVisible(false);
           setPermissionRoleId(null);
           setPermissionRoleName('');
+          actionRef.current?.reload();
+          refreshRoleList();
         }}
       />
     </PageContainer>

@@ -79,12 +79,11 @@ export {
 
 // 角色相关 API
 export {
-  batchDeleteRole,
+  assignRolePermissions,
   createRole,
   deleteRole,
+  getRoleDetail,
   getRoleList,
-  getRolePermissions,
-  saveRolePermissions,
   updateRole,
   updateRoleStatus,
 } from './role';

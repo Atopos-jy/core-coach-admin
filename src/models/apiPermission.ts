@@ -2,23 +2,28 @@
  * API 权限全局状态管理
  */
 
+import { getCategoryName } from '@/constants/permissionCategories';
 import {
   createApiPermission,
   deleteApiPermission,
+  getApiPermissionAuthList,
   getApiPermissionList,
   updateApiPermission,
 } from '@/services/apiPermission';
 import type {
+  ApiPermissionAuthItem,
   ApiPermissionItem,
   ApiPermissionListParams,
   CreateApiPermissionParams,
   UpdateApiPermissionParams,
 } from '@/types';
 import { message } from 'antd';
-import { useState } from 'react';
+import type { DataNode } from 'antd/es/tree';
+import { useMemo, useState } from 'react';
 
 export default function useApiPermissionModel() {
   const [permissionList, setPermissionList] = useState<ApiPermissionItem[]>([]);
+  const [authList, setAuthList] = useState<ApiPermissionAuthItem[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
 
@@ -35,6 +40,92 @@ export default function useApiPermissionModel() {
     } catch (error) {
       console.error('获取 API 权限列表失败', error);
       return { data: [], total: 0 };
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  /**
+   * 获取全部 API 权限列表（用于权限分配弹窗）
+   */
+  const fetchAllPermissions = async () => {
+    if (permissionList.length > 0) {
+      return permissionList;
+    }
+    setLoading(true);
+    try {
+      const res = await getApiPermissionList({ page: 1, page_size: 99 });
+      const list = res.list || [];
+      setPermissionList(list);
+      setTotal(res.total || 0);
+      return list;
+    } catch (error) {
+      console.error('获取全部 API 权限失败', error);
+      return [];
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  /**
+   * 按 category 分组的 API 权限树（用于权限分配弹窗）
+   */
+  const permissionTreeData = useMemo((): DataNode[] => {
+    const grouped = permissionList.reduce((acc, perm) => {
+      const cat = perm.category;
+      if (!acc[cat]) acc[cat] = [];
+      acc[cat].push(perm);
+      return acc;
+    }, {} as Record<number, ApiPermissionItem[]>);
+
+    return Object.entries(grouped)
+      .sort(([a], [b]) => Number(a) - Number(b))
+      .map(([cat, perms]) => ({
+        title: getCategoryName(Number(cat)),
+        key: `category-${cat}`,
+        children: perms
+          .sort((a, b) => a.sort - b.sort)
+          .map((perm) => ({
+            title: perm.permission_name,
+            key: perm.id,
+          })),
+      }));
+  }, [permissionList]);
+
+  /**
+   * 获取 API 权限授权列表（用于角色权限分配）
+   */
+  const fetchAuthList = async () => {
+    if (authList.length > 0) {
+      return authList;
+    }
+    setLoading(true);
+    try {
+      const res = await getApiPermissionAuthList();
+      const list = res || [];
+      setAuthList(list);
+      return list;
+    } catch (error) {
+      console.error('获取 API 权限授权列表失败', error);
+      return [];
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  /**
+   * 刷新 API 权限授权列表
+   */
+  const refreshAuthList = async () => {
+    setLoading(true);
+    try {
+      const res = await getApiPermissionAuthList();
+      const list = res || [];
+      setAuthList(list);
+      return list;
+    } catch (error) {
+      console.error('刷新 API 权限授权列表失败', error);
+      return [];
     } finally {
       setLoading(false);
     }
@@ -71,9 +162,14 @@ export default function useApiPermissionModel() {
 
   return {
     permissionList,
+    permissionTreeData,
+    authList,
     total,
     loading,
     fetchPermissionList,
+    fetchAllPermissions,
+    fetchAuthList,
+    refreshAuthList,
     addPermission,
     modifyPermission,
     removePermission,
