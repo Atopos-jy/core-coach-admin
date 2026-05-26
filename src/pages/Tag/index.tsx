@@ -9,6 +9,7 @@ import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
 import { history, useModel } from '@umijs/max';
 import { Badge, Button, Space, Switch, Tag } from 'antd';
+import dayjs from 'dayjs';
 import React, { useRef, useState } from 'react';
 import DeleteModal from './components/DeleteModal';
 import EditModal from './components/EditModal';
@@ -150,6 +151,8 @@ const TagPage: React.FC = () => {
       dataIndex: 'created_at',
       width: 180,
       search: false,
+      render: (_, record) =>
+        dayjs(record.created_at).format('YYYY-MM-DD HH:mm:ss'),
     },
     {
       title: '关联用户',
