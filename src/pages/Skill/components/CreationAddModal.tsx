@@ -1,48 +1,41 @@
-import { useModel } from '@umijs/max';
-import { Form, Input, InputNumber, Modal, Switch } from 'antd';
+import { createFlow } from '@/services/flow';
+import { Form, Input, InputNumber, Modal, Switch, message } from 'antd';
 import React, { useEffect } from 'react';
 
 interface CreationAddModalProps {
+  open: boolean;
+  onCancel: () => void;
   onSuccess?: () => void;
 }
 
-const CreationAddModal: React.FC<CreationAddModalProps> = ({ onSuccess }) => {
-  const skillModel = useModel('skill');
+const CreationAddModal: React.FC<CreationAddModalProps> = ({
+  open,
+  onCancel,
+  onSuccess,
+}) => {
   const [form] = Form.useForm();
   const [loading, setLoading] = React.useState(false);
 
-  const {
-    creationModalVisible = false,
-    closeCreationModal = () => {},
-    addSkill = async () => {},
-  } = skillModel ?? {};
-
   useEffect(() => {
-    if (!creationModalVisible) return;
+    if (!open) return;
     form.resetFields();
     form.setFieldsValue({ status: true });
-  }, [creationModalVisible]);
+  }, [open]);
 
-  const handleSubmit = async () => {
+  const handleOk = async () => {
     try {
       const values = await form.validateFields();
       setLoading(true);
-      const stepConfig = Array.from({ length: values.stepCount }, (_, i) => ({
-        id: `step_${i + 1}`,
-        title: `步骤${i + 1}`,
-        fields: [],
-        sort: i + 1,
-      }));
-      await addSkill({
-        ...values,
-        page: 'creation' as const,
+      await createFlow({
+        description: values.description,
+        flow_id: values.flow_id,
+        type: 0,
         status: values.status ? 1 : 0,
-        stepConfig,
+        image_need: 0,
+        step_count: values.step_count,
       });
-      closeCreationModal();
+      message.success('新建成功');
       onSuccess?.();
-    } catch {
-      // validateFields 失败时 antd 自动显示校验信息
     } finally {
       setLoading(false);
     }
@@ -51,9 +44,9 @@ const CreationAddModal: React.FC<CreationAddModalProps> = ({ onSuccess }) => {
   return (
     <Modal
       title="新建创作技能"
-      open={creationModalVisible}
-      onOk={handleSubmit}
-      onCancel={closeCreationModal}
+      open={open}
+      onOk={handleOk}
+      onCancel={onCancel}
       confirmLoading={loading}
       width={520}
       okText="确定"
@@ -61,16 +54,16 @@ const CreationAddModal: React.FC<CreationAddModalProps> = ({ onSuccess }) => {
     >
       <Form form={form} layout="vertical">
         <Form.Item
-          label="技能名称"
-          name="name"
-          rules={[{ required: true, message: '请输入技能名称' }]}
+          label="描述"
+          name="description"
+          rules={[{ required: true, message: '请输入描述' }]}
         >
-          <Input placeholder="请输入技能名称" />
+          <Input placeholder="请输入描述" />
         </Form.Item>
 
         <Form.Item
           label="工作流ID"
-          name="workflowId"
+          name="flow_id"
           rules={[{ required: true, message: '请输入工作流ID' }]}
         >
           <Input placeholder="请输入工作流ID" />
@@ -78,7 +71,7 @@ const CreationAddModal: React.FC<CreationAddModalProps> = ({ onSuccess }) => {
 
         <Form.Item
           label="步骤数"
-          name="stepCount"
+          name="step_count"
           rules={[{ required: true, message: '请输入步骤数' }]}
         >
           <InputNumber

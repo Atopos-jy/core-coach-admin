@@ -7,6 +7,7 @@ export * from './api';
 export * from './apiPermission';
 export * from './coach';
 export * from './dashboard';
+export * from './flow';
 export * from './game';
 export * from './gameProperty';
 export * from './level';

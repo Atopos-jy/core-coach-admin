@@ -85,7 +85,7 @@ export const formatMenusForProLayout = (
   if (!menus || !Array.isArray(menus)) return [];
 
   return menus
-    .filter((menu) => menu.status === 1 && menu.hide_in_menu === 1) // 过滤：只显示启用且 hide_in_menu=1 的菜单
+    .filter((menu) => menu.status === 1 && menu.hide_in_menu === 0) // 过滤：只显示启用且 hide_in_menu=0（不隐藏）的菜单
     .sort((a, b) => a.sort - b.sort) // 按排序字段排序
     .map((menu) => {
       const item: ProLayoutMenuItem = {
