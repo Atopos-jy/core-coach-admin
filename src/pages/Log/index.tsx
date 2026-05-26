@@ -13,39 +13,57 @@ const LogList: React.FC = () => {
   const columns: ProColumns<LogInfo>[] = [
     {
       title: '操作时间',
-      dataIndex: 'createTime',
+      dataIndex: 'created_at',
+      key: 'date',
       width: 180,
-      valueType: 'dateTime',
+      valueType: 'date',
+      fieldProps: { placeholder: '选择日期' },
     },
     {
       title: '操作者',
-      dataIndex: 'operator',
+      dataIndex: 'operator_name',
       width: 120,
     },
     {
-      title: '操作类型',
-      dataIndex: 'actionType',
-      width: 150,
-      valueType: 'select',
-      fieldProps: {
-        options: [
-          { label: '修改等级', value: '修改等级' },
-          { label: '新增等级', value: '新增等级' },
-          { label: '编辑权限', value: '编辑权限' },
-          { label: '删除等级', value: '删除等级' },
-          { label: '批量修改等级', value: '批量修改等级' },
-        ],
-      },
-    },
-    {
-      title: '目标对象',
-      dataIndex: 'targetName',
+      title: '操作动作',
+      dataIndex: 'action',
       width: 150,
     },
     {
-      title: '变更详情',
-      dataIndex: 'detail',
+      title: '请求方法',
+      dataIndex: 'method',
+      width: 100,
+      search: false,
+    },
+    {
+      title: '请求路径',
+      dataIndex: 'path',
+      width: 250,
       ellipsis: true,
+      search: false,
+    },
+    {
+      title: '资源类型',
+      dataIndex: 'resource_type',
+      width: 100,
+    },
+    {
+      title: '操作对象id',
+      dataIndex: 'resource_id',
+      width: 100,
+      search: false,
+    },
+    {
+      title: 'IP地址',
+      dataIndex: 'ip',
+      width: 130,
+      search: false,
+    },
+    {
+      title: '状态',
+      dataIndex: 'status',
+      width: 80,
+      search: false,
     },
   ];
 
@@ -83,7 +101,14 @@ const LogList: React.FC = () => {
           </Button>,
         ]}
         request={async (params) => {
-          const res = await getLogList(params as LogListParams);
+          const res = await getLogList({
+            page: params.current,
+            page_size: params.pageSize,
+            action: params.action,
+            operator_name: params.operator_name,
+            resource_type: params.resource_type,
+            date: params.date,
+          });
           return { data: res.list, success: true, total: res.total };
         }}
         columns={columns}
