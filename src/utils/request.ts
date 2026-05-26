@@ -15,6 +15,7 @@ import {
   TOKEN_CONFIG,
 } from '@/utils/auth';
 import { handleError } from '@/utils/error';
+import { message } from 'antd';
 import type {
   AxiosInstance,
   AxiosRequestConfig,
@@ -153,6 +154,13 @@ service.interceptors.response.use(
     // HTTP 401 尝试刷新 token
     if (error.response?.status === 401 && getRefreshToken()) {
       return handleTokenRefresh(error.config);
+    }
+
+    // 提取后端返回的 message
+    const backendMessage = error.response?.data?.message;
+    if (backendMessage) {
+      message.error(backendMessage);
+      return Promise.reject(new Error(backendMessage));
     }
 
     // 统一错误处理

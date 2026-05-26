@@ -1,5 +1,8 @@
 import HeaderActions from '@/components/HeaderActions';
 import Logo from '@/components/Logo';
+import type { BackendMenuItem } from '@/menuMap';
+import { formatMenusForProLayout } from '@/menuMap';
+import { getMenuTree } from '@/services/menu';
 import { getCurrentUser, isLoggedIn } from '@/utils/auth';
 import type { RuntimeConfig } from '@umijs/max';
 import { history } from '@umijs/max';
@@ -33,12 +36,28 @@ export function rootContainer(container: React.ReactNode) {
   return <RootContainer>{container}</RootContainer>;
 }
 
-export async function getInitialState(): Promise<{ currentUser?: any }> {
+export async function getInitialState(): Promise<{
+  currentUser?: any;
+  menus?: BackendMenuItem[];
+}> {
   const isLogin = isLoggedIn();
   const userInfo = getCurrentUser();
 
   if (!isLogin && history.location.pathname !== '/login') {
     history.push('/login');
+    return { currentUser: null, menus: [] };
+  }
+
+  // 如果已登录，获取菜单树
+  let menus: BackendMenuItem[] = [];
+  if (isLogin) {
+    try {
+      const res = await getMenuTree();
+      menus = res.list || [];
+      console.log('菜单树数据:', menus); // 调试用
+    } catch (error) {
+      console.error('获取菜单树失败:', error);
+    }
   }
 
   return {
@@ -47,6 +66,7 @@ export async function getInitialState(): Promise<{ currentUser?: any }> {
       avatar:
         'https://gw.alipayobjects.com/zos/antfincdn/XAosXuNZyF/BiazfanxmamNRoxxVxka.png',
     },
+    menus,
   };
 }
 
@@ -75,6 +95,23 @@ export const layout: RuntimeConfig['layout'] = () => {
     collapsedWidth: 48,
     logo: <Logo />,
     title: '',
+
+    // 动态菜单数据 - 直接在 request 中获取
+    menu: {
+      request: async () => {
+        try {
+          const res = await getMenuTree();
+          const menus = res.list || [];
+          console.log('菜单树数据:', menus); // 调试用
+          const formatted = formatMenusForProLayout(menus);
+          console.log('格式化后的菜单:', formatted); // 调试用
+          return formatted;
+        } catch (error) {
+          console.error('获取菜单失败:', error);
+          return [];
+        }
+      },
+    },
 
     childrenRender: (children: React.ReactNode) => (
       <>

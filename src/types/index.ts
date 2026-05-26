@@ -2,7 +2,10 @@
  * 统一导出所有类型
  */
 
+export * from './action';
+export * from './admin';
 export * from './api';
+export * from './apiPermission';
 export * from './coach';
 export * from './dashboard';
 export * from './game';
