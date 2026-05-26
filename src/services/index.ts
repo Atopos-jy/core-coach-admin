@@ -15,6 +15,17 @@ export {
   uploadFile,
 } from './action';
 
+// 个人中心相关 API
+export {
+  clearAllNotifications,
+  getCenterProfile,
+  getNotifications,
+  markAllNotificationsRead,
+  updateCenterProfile,
+  updateEmail,
+  uploadAvatar,
+} from './center';
+
 // 认证相关 API
 export {
   forgotPassword,
