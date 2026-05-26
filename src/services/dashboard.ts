@@ -12,7 +12,7 @@ import { http } from './request';
  * @returns {Promise<DashboardStats>} 看板统计数据
  */
 export const getDashboardStats = () => {
-  return http.get<DashboardStats>('/dashboard/stats');
+  return http.get<DashboardStats>('/dashboard/status');
 };
 
 /**

@@ -19,10 +19,10 @@ import bgIcon4 from './icons/icon-4.svg';
 const Dashboard: React.FC = () => {
   //获取数据
   const [safeStats, setSafeStats] = useState<DashboardStats>({
-    totalCoaches: 0,
-    levelDistribution: [],
-    todayActive: 0,
-    coachCountByStore: [],
+    coach_count: 0,
+    today_active: 0,
+    paid_member_count: 0,
+    new_users_today: 0,
   });
 
   const { initialState } = useModel('@@initialState');
@@ -104,7 +104,7 @@ const Dashboard: React.FC = () => {
             >
               <Statistic
                 title="教练总数"
-                value={safeStats.totalCoaches}
+                value={safeStats.coach_count}
                 prefix={<UserOutlined />}
                 styles={{
                   title: {
@@ -133,7 +133,7 @@ const Dashboard: React.FC = () => {
             >
               <Statistic
                 title="今日活跃教练"
-                value={safeStats.todayActive}
+                value={safeStats.today_active}
                 prefix={<ThunderboltOutlined />}
                 styles={{
                   title: {
@@ -162,7 +162,7 @@ const Dashboard: React.FC = () => {
             >
               <Statistic
                 title="享有会员总数"
-                value={safeStats.levelDistribution.length}
+                value={safeStats.paid_member_count}
                 prefix={<CrownOutlined />}
                 styles={{
                   title: {
@@ -191,7 +191,7 @@ const Dashboard: React.FC = () => {
             >
               <Statistic
                 title="新增用户"
-                value={safeStats.levelDistribution.length}
+                value={safeStats.new_users_today}
                 prefix={<UserAddOutlined />}
                 styles={{
                   title: {

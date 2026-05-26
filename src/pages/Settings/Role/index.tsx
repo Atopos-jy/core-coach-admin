@@ -43,7 +43,7 @@ const RoleManagement: React.FC = () => {
       actionRef.current?.reload();
       refreshRoleList();
     } catch (error) {
-      message.error('删除失败');
+      // 拦截器统一处理错误提示
     }
   };
 
@@ -54,7 +54,7 @@ const RoleManagement: React.FC = () => {
       actionRef.current?.reload();
       refreshRoleList();
     } catch (error) {
-      message.error('状态更新失败');
+      // 拦截器统一处理错误提示
     }
   };
 

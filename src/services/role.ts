@@ -54,7 +54,7 @@ export const deleteRole = (id: number) => {
  * @returns {Promise<void>}
  */
 export const updateRoleStatus = (id: number, status: number) => {
-  return http.put<void>(`/roles/${id}/status`, { status });
+  return http.patch<void>(`/roles/${id}/status`, { status });
 };
 
 /**

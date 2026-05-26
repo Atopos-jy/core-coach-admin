@@ -83,7 +83,7 @@ const ApiPermissionManagement: React.FC = () => {
       message.success('删除成功');
       actionRef.current?.reload();
     } catch (error) {
-      message.error('删除失败');
+      // 拦截器统一处理错误提示
     }
   };
 
