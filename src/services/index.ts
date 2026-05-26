@@ -45,6 +45,16 @@ export {
 
 export { getDashboardStats, getDashboardTimeline } from './dashboard';
 
+// 技能流程相关 API
+export {
+  createFlow,
+  deleteFlow,
+  getFlowDetail,
+  getFlowList,
+  updateFlow,
+  updateFlowStatus,
+} from './flow';
+
 // 用户相关 API
 export {
   batchUpdateUserStatus,
@@ -89,12 +99,11 @@ export {
 
 // 角色相关 API
 export {
-  batchDeleteRole,
+  assignRolePermissions,
   createRole,
   deleteRole,
+  getRoleDetail,
   getRoleList,
-  getRolePermissions,
-  saveRolePermissions,
   updateRole,
   updateRoleStatus,
 } from './role';

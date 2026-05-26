@@ -1,43 +1,21 @@
-import type { SkillInfo } from '@/models/skill';
+import { deleteFlow, getFlowList, updateFlowStatus } from '@/services/flow';
+import type { FlowInfo } from '@/types/flow';
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
-import { useModel, useSearchParams } from '@umijs/max';
 import { Button, Popconfirm, Space, Switch, Tabs, Tag, message } from 'antd';
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import CreationAddModal from './components/CreationAddModal';
 import QnAEditModal from './components/QnAEditModal';
 
-/**
- * 技能管理页面
- *
- * - 两个 Tab：问答页面技能 / 创作页面技能
- * - 问答技能使用 Modal 编辑
- * - 创作技能使用 Modal 新建，仅支持删除操作
- * - 所有数据操作通过 useModel('skill') 完成
- */
 const SkillPage: React.FC = () => {
-  const skillModel = useModel('skill');
-  const [searchParams] = useSearchParams();
-  const defaultTab = searchParams.get('tab') || 'qna';
   const qnaActionRef = useRef<ActionType>();
   const creationActionRef = useRef<ActionType>();
+  const [editOpen, setEditOpen] = useState(false);
+  const [editFlowId, setEditFlowId] = useState<number | null>(null);
+  const [addOpen, setAddOpen] = useState(false);
 
-  if (!skillModel) {
-    return <PageContainer loading />;
-  }
-
-  const {
-    fetchSkillList = async () => ({ data: [], total: 0 }),
-    removeSkill = async () => {},
-    editSkill = async () => {},
-    openAddModal = () => {},
-    openEditModal = () => {},
-    openAddCreationModal = () => {},
-  } = skillModel;
-
-  // ── 问答表格列定义 ────────────────────────────────────────
-  const qnaColumns: ProColumns<SkillInfo>[] = [
+  const baseColumns: ProColumns<FlowInfo>[] = [
     {
       title: '序号',
       dataIndex: 'index',
@@ -46,18 +24,21 @@ const SkillPage: React.FC = () => {
       render: (_, __, index) => index + 1,
     },
     {
-      title: '技能名称',
-      dataIndex: 'name',
+      title: '描述',
+      dataIndex: 'description',
       width: 150,
     },
     {
       title: '工作流ID',
-      dataIndex: 'workflowId',
-      width: 120,
+      dataIndex: 'flow_id',
+      width: 200,
       search: false,
     },
+  ];
+
+  const tailColumns: ProColumns<FlowInfo>[] = [
     {
-      title: '是否启用',
+      title: '状态',
       dataIndex: 'status',
       width: 100,
       valueType: 'select',
@@ -71,11 +52,18 @@ const SkillPage: React.FC = () => {
           checkedChildren="启用"
           unCheckedChildren="禁用"
           onChange={async (checked) => {
-            await editSkill({ id: record.id, status: checked ? 1 : 0 });
+            await updateFlowStatus(record.id, checked ? 1 : 0);
+            message.success('状态更新成功');
             qnaActionRef.current?.reload();
           }}
         />
       ),
+    },
+    {
+      title: '创建时间',
+      dataIndex: 'created_at',
+      width: 180,
+      search: false,
     },
     {
       title: '操作',
@@ -88,16 +76,20 @@ const SkillPage: React.FC = () => {
             type="link"
             size="small"
             icon={<EditOutlined />}
-            onClick={() => openEditModal(record.id)}
+            onClick={() => {
+              setEditFlowId(record.id);
+              setEditOpen(true);
+            }}
           >
             编辑
           </Button>
           <Popconfirm
             title="确认删除该技能？"
             onConfirm={async () => {
-              await removeSkill(record.id);
+              await deleteFlow(record.id);
               message.success('删除成功');
               qnaActionRef.current?.reload();
+              creationActionRef.current?.reload();
             }}
           >
             <Button type="link" danger size="small" icon={<DeleteOutlined />}>
@@ -109,100 +101,37 @@ const SkillPage: React.FC = () => {
     },
   ];
 
-  // ── 创作表格列定义 ────────────────────────────────────────
-  const creationColumns: ProColumns<SkillInfo>[] = [
-    {
-      title: '序号',
-      dataIndex: 'index',
-      width: 70,
-      search: false,
-      render: (_, __, index) => index + 1,
-    },
-    {
-      title: '技能名称',
-      dataIndex: 'name',
-      width: 150,
-    },
-    {
-      title: '工作流ID',
-      dataIndex: 'workflowId',
-      width: 120,
-      search: false,
-    },
+  const qnaColumns: ProColumns<FlowInfo>[] = [...baseColumns, ...tailColumns];
+  const creationColumns: ProColumns<FlowInfo>[] = [
+    ...baseColumns,
     {
       title: '步骤数',
-      dataIndex: 'stepConfig',
+      dataIndex: 'step_count',
       width: 100,
       search: false,
-      render: (_, record) => {
-        const count = record.stepConfig?.length || 0;
-        return <Tag color="blue">{count} 步</Tag>;
-      },
+      render: (_, record) => <Tag color="blue">{record.step_count} 步</Tag>,
     },
-    {
-      title: '是否启用',
-      dataIndex: 'status',
-      width: 100,
-      valueType: 'select',
-      valueEnum: {
-        0: { text: '禁用', status: 'default' },
-        1: { text: '启用', status: 'success' },
-      },
-      render: (_, record) => (
-        <Switch
-          checked={record.status === 1}
-          checkedChildren="启用"
-          unCheckedChildren="禁用"
-          onChange={async (checked) => {
-            await editSkill({ id: record.id, status: checked ? 1 : 0 });
-            creationActionRef.current?.reload();
-          }}
-        />
-      ),
-    },
-    {
-      title: '操作',
-      valueType: 'option',
-      width: 150,
-      fixed: 'right',
-      render: (_, record) => (
-        <Popconfirm
-          title="确认删除该技能？"
-          onConfirm={async () => {
-            await removeSkill(record.id);
-            message.success('删除成功');
-            creationActionRef.current?.reload();
-          }}
-        >
-          <Button type="link" danger size="small" icon={<DeleteOutlined />}>
-            删除
-          </Button>
-        </Popconfirm>
-      ),
-    },
+    ...tailColumns,
   ];
 
-  // ── 请求函数 ──────────────────────────────────────────────
   const fetchQnAList = async (params: any) => {
-    const result = await fetchSkillList({
-      current: params.current,
-      pageSize: params.pageSize,
-      name: params.name,
+    const result = await getFlowList({
+      page: String(params.current || 1),
+      page_size: String(params.pageSize || 10),
       status: params.status,
-      page: 'qna',
+      type: '1',
     });
-    return { data: result.data, success: true, total: result.total };
+    return { data: result.list, success: true, total: result.total };
   };
 
   const fetchCreationList = async (params: any) => {
-    const result = await fetchSkillList({
-      current: params.current,
-      pageSize: params.pageSize,
-      name: params.name,
+    const result = await getFlowList({
+      page: String(params.current || 1),
+      page_size: String(params.pageSize || 10),
       status: params.status,
-      page: 'creation',
+      type: '0',
     });
-    return { data: result.data, success: true, total: result.total };
+    return { data: result.list, success: true, total: result.total };
   };
 
   return (
@@ -213,14 +142,14 @@ const SkillPage: React.FC = () => {
       }}
     >
       <Tabs
-        defaultActiveKey={defaultTab}
+        defaultActiveKey="qna"
         items={[
           {
             key: 'qna',
             label: '问答页面技能',
             children: (
               <>
-                <ProTable<SkillInfo>
+                <ProTable<FlowInfo>
                   headerTitle="问答技能列表"
                   actionRef={qnaActionRef}
                   rowKey="id"
@@ -230,7 +159,10 @@ const SkillPage: React.FC = () => {
                       key="add"
                       type="primary"
                       icon={<PlusOutlined />}
-                      onClick={openAddModal}
+                      onClick={() => {
+                        setEditFlowId(null);
+                        setEditOpen(true);
+                      }}
                     >
                       新建技能
                     </Button>,
@@ -244,9 +176,6 @@ const SkillPage: React.FC = () => {
                     showTotal: (total: number) => `共 ${total} 条`,
                   }}
                 />
-                <QnAEditModal
-                  onSuccess={() => qnaActionRef.current?.reload()}
-                />
               </>
             ),
           },
@@ -255,7 +184,7 @@ const SkillPage: React.FC = () => {
             label: '创作页面技能',
             children: (
               <>
-                <ProTable<SkillInfo>
+                <ProTable<FlowInfo>
                   headerTitle="创作技能列表"
                   actionRef={creationActionRef}
                   rowKey="id"
@@ -265,7 +194,7 @@ const SkillPage: React.FC = () => {
                       key="add"
                       type="primary"
                       icon={<PlusOutlined />}
-                      onClick={openAddCreationModal}
+                      onClick={() => setAddOpen(true)}
                     >
                       新建技能
                     </Button>,
@@ -279,13 +208,28 @@ const SkillPage: React.FC = () => {
                     showTotal: (total: number) => `共 ${total} 条`,
                   }}
                 />
-                <CreationAddModal
-                  onSuccess={() => creationActionRef.current?.reload()}
-                />
               </>
             ),
           },
         ]}
+      />
+      <QnAEditModal
+        open={editOpen}
+        flowId={editFlowId}
+        onCancel={() => setEditOpen(false)}
+        onSuccess={() => {
+          setEditOpen(false);
+          qnaActionRef.current?.reload();
+          creationActionRef.current?.reload();
+        }}
+      />
+      <CreationAddModal
+        open={addOpen}
+        onCancel={() => setAddOpen(false)}
+        onSuccess={() => {
+          setAddOpen(false);
+          creationActionRef.current?.reload();
+        }}
       />
     </PageContainer>
   );

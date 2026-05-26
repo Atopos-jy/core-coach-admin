@@ -21,17 +21,48 @@ export interface RoleListParams {
 }
 
 /**
- * 角色权限配置
+ * 角色详情中的权限项
  */
-export interface RolePermissionConfig {
-  menu_ids: number[]; // 菜单权限 ID 列表
-  permission_ids: number[]; // API 权限 ID 列表
+export interface RolePermissionItem {
+  id: number;
+  permission_name: string;
+  permission_key: string;
+  sort: number;
+  status: number;
+  is_menu: boolean;
+  checked: boolean;
+  http_function?: string;
+  http_path?: string;
+  children?: RolePermissionItem[];
 }
 
 /**
- * 角色权限响应
+ * 角色详情中的菜单项
  */
-export interface RolePermissionResponse {
-  menu_ids: number[];
-  permission_ids: number[];
+export interface RoleMenuItem {
+  id: number;
+  name: string;
+  parent_id: number;
+  menu_type: number;
+  route_path: string;
+  icon: string;
+  sort: number;
+  status: number;
+  checked: boolean;
+  children?: RoleMenuItem[];
+}
+
+/**
+ * 角色详情响应
+ */
+export interface RoleDetailResponse {
+  id: number;
+  name: string;
+  role_key: string;
+  description: string;
+  status: number;
+  created_at: string;
+  updated_at: string;
+  menus: RoleMenuItem[];
+  permissions: RolePermissionItem[];
 }
