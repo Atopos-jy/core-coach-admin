@@ -4,6 +4,7 @@ import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
 import { Button, Popconfirm, Space, Switch, Tabs, Tag, message } from 'antd';
+import dayjs from 'dayjs';
 import React, { useRef, useState } from 'react';
 import CreationAddModal from './components/CreationAddModal';
 import QnAEditModal from './components/QnAEditModal';
@@ -64,6 +65,8 @@ const SkillPage: React.FC = () => {
       dataIndex: 'created_at',
       width: 180,
       search: false,
+      render: (_, record) =>
+        dayjs(record.created_at).format('YYYY-MM-DD HH:mm:ss'),
     },
     {
       title: '操作',
