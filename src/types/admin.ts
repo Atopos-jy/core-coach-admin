@@ -3,7 +3,7 @@
  */
 
 /**
- * 管理员信息
+ * 管理员信息（列表/详情）
  */
 export interface AdminInfo {
   id: number;
@@ -15,6 +15,51 @@ export interface AdminInfo {
   status: number; // 状态：1启用 0禁用
   last_login_time?: string; // 最近登录时间
   created_at?: string; // 创建时间
+}
+
+/**
+ * 个人中心 - 管理员信息
+ */
+export interface CenterProfile {
+  id: number;
+  user_name: string; // 昵称
+  email: string; // 邮箱
+  avatar_url: string; // 头像URL
+  role_name: string; // 角色名
+}
+
+/**
+ * 个人中心 - 修改昵称请求
+ */
+export interface UpdateProfileRequest {
+  user_name: string; // 新昵称
+}
+
+/**
+ * 个人中心 - 修改邮箱请求
+ */
+export interface UpdateEmailRequest {
+  Captcha: string; // 验证码，6位数字
+  NewEmail: string; // 新邮箱
+}
+
+/**
+ * 个人中心 - 头像上传响应
+ */
+export interface AvatarUploadResponse {
+  id: number;
+  avatar_url: string; // 头像路径
+}
+
+/**
+ * 个人中心 - 消息通知项
+ */
+export interface CenterNotificationItem {
+  id: number;
+  type: string; // 类型：安全提醒，登录异常提醒
+  content: string; // 内容
+  is_read: boolean; // 是否已读
+  created_at: string; // 消息创建时间
 }
 
 /**

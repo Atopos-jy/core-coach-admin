@@ -1,3 +1,4 @@
+import { sendEmailCode } from '@/services/login';
 import { Button, Form, Input, message, Modal, Space, Typography } from 'antd';
 import React, { useEffect, useRef, useState } from 'react';
 
@@ -7,10 +8,8 @@ interface EmailModalProps {
   visible: boolean;
   currentEmail: string;
   onCancel: () => void;
-  onSuccess: (newEmail: string) => void;
+  onSuccess: (code: string, newEmail: string) => void;
 }
-
-const MOCK_CODE = '123456';
 
 const EmailModal: React.FC<EmailModalProps> = ({
   visible,
@@ -46,28 +45,26 @@ const EmailModal: React.FC<EmailModalProps> = ({
     }, 1000);
   };
 
-  const handleSendCode = () => {
-    message.success(`验证码已发送至 ${currentEmail}`);
-    startCountdown();
+  const handleSendCode = async () => {
+    try {
+      await sendEmailCode(currentEmail, 'login');
+      message.success(`验证码已发送至 ${currentEmail}`);
+      startCountdown();
+    } catch (error) {
+      console.error('发送验证码失败:', error);
+    }
   };
 
   const handleSubmit = async () => {
     try {
       const values = await form.validateFields();
-      if (values.code !== MOCK_CODE) {
-        message.error('验证码错误');
-        return;
-      }
       const email = values.email.trim();
       if (email === currentEmail) {
         message.info('新邮箱与当前邮箱相同');
         return;
       }
       setLoading(true);
-      await new Promise((resolve) => {
-        setTimeout(resolve, 500);
-      });
-      onSuccess(email);
+      onSuccess(values.code, email);
     } catch {
       // 校验失败
     } finally {

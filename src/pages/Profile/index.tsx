@@ -9,6 +9,7 @@ import {
 } from '@ant-design/icons';
 import { PageContainer } from '@ant-design/pro-components';
 import { useModel } from '@umijs/max';
+import type { UploadProps } from 'antd';
 import {
   Avatar,
   Badge,
@@ -21,6 +22,7 @@ import {
   Row,
   Space,
   Typography,
+  Upload,
 } from 'antd';
 import React, { useState } from 'react';
 import EmailModal from './components/EmailModal';
@@ -30,8 +32,13 @@ import PasswordModal from './components/PasswordModal';
 const { Title, Text } = Typography;
 
 const ProfilePage: React.FC = () => {
-  const { adminInfo, updateNickname, updateEmail, updatePassword } =
-    useModel('admin');
+  const {
+    adminInfo,
+    updateNickname,
+    updateAvatar,
+    updateEmail,
+    updatePassword,
+  } = useModel('admin');
   const { notifications, unreadCount, markAllRead, clearAll } =
     useModel('notification');
 
@@ -39,6 +46,17 @@ const ProfilePage: React.FC = () => {
   const [nicknameModalVisible, setNicknameModalVisible] = useState(false);
   const [emailModalVisible, setEmailModalVisible] = useState(false);
   const [passwordModalVisible, setPasswordModalVisible] = useState(false);
+
+  const handleAvatarChange: UploadProps['beforeUpload'] = (file) => {
+    const isImage = ['image/jpeg', 'image/png', 'image/webp'].includes(
+      file.type,
+    );
+    if (!isImage) {
+      return false;
+    }
+    updateAvatar(file);
+    return false;
+  };
 
   return (
     <PageContainer ghost>
@@ -56,33 +74,39 @@ const ProfilePage: React.FC = () => {
           >
             {/* 头像区域 */}
             <div style={{ textAlign: 'center', marginBottom: 32 }}>
-              <Badge
-                count={
-                  <CameraOutlined
-                    style={{
-                      fontSize: 16,
-                      color: '#fff',
-                      background: '#1890ff',
-                      borderRadius: '50%',
-                      padding: 8,
-                      cursor: 'pointer',
-                    }}
-                  />
-                }
-                offset={[-10, 90]}
+              <Upload
+                showUploadList={false}
+                beforeUpload={handleAvatarChange}
+                accept=".jpg,.jpeg,.png,.webp"
               >
-                <Avatar
-                  size={100}
-                  src={adminInfo.avatar}
-                  icon={<UserOutlined />}
-                  style={{ border: '4px solid #f0f0f0' }}
-                />
-              </Badge>
+                <Badge
+                  count={
+                    <CameraOutlined
+                      style={{
+                        fontSize: 16,
+                        color: '#fff',
+                        background: '#1890ff',
+                        borderRadius: '50%',
+                        padding: 8,
+                        cursor: 'pointer',
+                      }}
+                    />
+                  }
+                  offset={[-10, 90]}
+                >
+                  <Avatar
+                    size={100}
+                    src={adminInfo.avatar_url}
+                    icon={<UserOutlined />}
+                    style={{ border: '4px solid #f0f0f0' }}
+                  />
+                </Badge>
+              </Upload>
               {/* 昵称显示与修改图标 */}
               <div style={{ marginTop: 16, marginBottom: 4 }}>
                 <Space align="center" size="small">
                   <Title level={4} style={{ margin: 0 }}>
-                    {adminInfo.nickname}
+                    {adminInfo.user_name}
                   </Title>
                   <EditOutlined
                     style={{
@@ -215,7 +239,7 @@ const ProfilePage: React.FC = () => {
                   <List.Item
                     style={{
                       padding: '16px',
-                      background: item.read ? '#fff' : '#fafafa',
+                      background: item.is_read ? '#fff' : '#fafafa',
                       borderRadius: 8,
                       marginBottom: 12,
                       border: '1px solid #f0f0f0',
@@ -228,19 +252,28 @@ const ProfilePage: React.FC = () => {
                             width: 48,
                             height: 48,
                             borderRadius: '50%',
-                            background: item.bgColor,
+                            background:
+                              item.type === '安全提醒' ? '#fffbe6' : '#f6ffed',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
                           }}
                         >
-                          {item.icon}
+                          {item.type === '安全提醒' ? (
+                            <SafetyOutlined
+                              style={{ fontSize: 24, color: '#faad14' }}
+                            />
+                          ) : (
+                            <LockOutlined
+                              style={{ fontSize: 24, color: '#52c41a' }}
+                            />
+                          )}
                         </div>
                       }
                       title={
                         <Space>
-                          <Text strong>{item.title}</Text>
-                          {!item.read && (
+                          <Text strong>{item.type}</Text>
+                          {!item.is_read && (
                             <Badge status="error" style={{ marginLeft: 8 }} />
                           )}
                         </Space>
@@ -253,9 +286,9 @@ const ProfilePage: React.FC = () => {
                     />
                     <div style={{ textAlign: 'right' }}>
                       <Text type="secondary" style={{ fontSize: 12 }}>
-                        {item.time}
+                        {item.created_at}
                       </Text>
-                      {!item.read && (
+                      {!item.is_read && (
                         <div style={{ marginTop: 8 }}>
                           <Badge status="processing" />
                         </div>
@@ -272,7 +305,7 @@ const ProfilePage: React.FC = () => {
       {/* 修改昵称弹窗 */}
       <NicknameModal
         visible={nicknameModalVisible}
-        currentNickname={adminInfo.nickname}
+        currentNickname={adminInfo.user_name}
         onCancel={() => setNicknameModalVisible(false)}
         onSuccess={(newNickname) => {
           updateNickname(newNickname);
@@ -285,8 +318,8 @@ const ProfilePage: React.FC = () => {
         visible={emailModalVisible}
         currentEmail={adminInfo.email}
         onCancel={() => setEmailModalVisible(false)}
-        onSuccess={(newEmail) => {
-          updateEmail(newEmail);
+        onSuccess={(code, newEmail) => {
+          updateEmail(code, newEmail);
           setEmailModalVisible(false);
         }}
       />
@@ -296,8 +329,8 @@ const ProfilePage: React.FC = () => {
         visible={passwordModalVisible}
         currentEmail={adminInfo.email}
         onCancel={() => setPasswordModalVisible(false)}
-        onSuccess={() => {
-          updatePassword();
+        onSuccess={(code, newPassword) => {
+          updatePassword(adminInfo.email, code, newPassword);
           setPasswordModalVisible(false);
         }}
       />
