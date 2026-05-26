@@ -1,15 +1,20 @@
-import { deleteFlow, getFlowList, updateFlowStatus } from '@/services/flow';
 import type { FlowInfo } from '@/types/flow';
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
-import { Button, Popconfirm, Space, Switch, Tabs, Tag, message } from 'antd';
+import { useModel } from '@umijs/max';
+import { Button, Popconfirm, Space, Switch, Tabs, Tag } from 'antd';
 import dayjs from 'dayjs';
 import React, { useRef, useState } from 'react';
 import CreationAddModal from './components/CreationAddModal';
 import QnAEditModal from './components/QnAEditModal';
 
+const PINNED_FLOW_ID = '7639722909792419886';
+
 const SkillPage: React.FC = () => {
+  const { fetchFlowList, removeFlow, toggleFlowStatus } =
+    useModel('skill') ?? {};
+
   const qnaActionRef = useRef<ActionType>();
   const creationActionRef = useRef<ActionType>();
   const [editOpen, setEditOpen] = useState(false);
@@ -54,10 +59,7 @@ const SkillPage: React.FC = () => {
           checkedChildren="启用"
           unCheckedChildren="禁用"
           onChange={async (checked) => {
-            const newStatus = checked ? 1 : 0;
-            await updateFlowStatus(record.id, newStatus);
-            message.success('状态更新成功');
-            record.status = newStatus;
+            await toggleFlowStatus?.(record.id, checked ? 1 : 0);
             (activeTab === 'qna'
               ? qnaActionRef
               : creationActionRef
@@ -95,10 +97,11 @@ const SkillPage: React.FC = () => {
           <Popconfirm
             title="确认删除该技能？"
             onConfirm={async () => {
-              await deleteFlow(record.id);
-              message.success('删除成功');
-              qnaActionRef.current?.reload();
-              creationActionRef.current?.reload();
+              await removeFlow?.(record.id);
+              (activeTab === 'qna'
+                ? qnaActionRef
+                : creationActionRef
+              ).current?.reload();
             }}
           >
             <Button type="link" danger size="small" icon={<DeleteOutlined />}>
@@ -123,29 +126,31 @@ const SkillPage: React.FC = () => {
     ...tailColumns,
   ];
 
-  const PINNED_FLOW_ID = '7639722909792419886';
-
   const fetchQnAList = async (params: any) => {
-    const result = await getFlowList({
+    const result = await fetchFlowList?.({
       page: String(params.current || 1),
       page_size: String(params.pageSize || 10),
       status: params.status,
       type: '1',
     });
-    const sorted = [...result.list].sort((a, b) =>
+    const sorted = [...(result?.data ?? [])].sort((a, b) =>
       a.flow_id === PINNED_FLOW_ID ? -1 : b.flow_id === PINNED_FLOW_ID ? 1 : 0,
     );
-    return { data: sorted, success: true, total: result.total };
+    return { data: sorted, success: true, total: result?.total ?? 0 };
   };
 
   const fetchCreationList = async (params: any) => {
-    const result = await getFlowList({
+    const result = await fetchFlowList?.({
       page: String(params.current || 1),
       page_size: String(params.pageSize || 10),
       status: params.status,
       type: '0',
     });
-    return { data: result.list, success: true, total: result.total };
+    return {
+      data: result?.data ?? [],
+      success: true,
+      total: result?.total ?? 0,
+    };
   };
 
   return (

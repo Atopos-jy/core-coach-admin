@@ -1,5 +1,5 @@
-import { createFlow } from '@/services/flow';
-import { Button, Form, Input, Modal, Switch, message } from 'antd';
+import { useModel } from '@umijs/max';
+import { Button, Form, Input, Modal, Switch } from 'antd';
 import React, { useEffect } from 'react';
 
 interface CreationAddModalProps {
@@ -13,6 +13,7 @@ const CreationAddModal: React.FC<CreationAddModalProps> = ({
   onCancel,
   onSuccess,
 }) => {
+  const { addFlow } = useModel('skill') ?? {};
   const [form] = Form.useForm();
   const [loading, setLoading] = React.useState(false);
   const [stepCount, setStepCount] = React.useState(1);
@@ -27,7 +28,7 @@ const CreationAddModal: React.FC<CreationAddModalProps> = ({
     try {
       const values = await form.validateFields();
       setLoading(true);
-      await createFlow({
+      await addFlow?.({
         description: values.description,
         flow_id: values.flow_id,
         type: 0,
@@ -35,7 +36,6 @@ const CreationAddModal: React.FC<CreationAddModalProps> = ({
         image_need: 0,
         step_count: values.step_count,
       });
-      message.success('新建成功');
       onSuccess?.();
     } finally {
       setLoading(false);

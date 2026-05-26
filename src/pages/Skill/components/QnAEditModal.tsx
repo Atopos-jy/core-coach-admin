@@ -1,5 +1,5 @@
-import { createFlow, getFlowDetail, updateFlow } from '@/services/flow';
-import { Form, Input, Modal, Switch, message } from 'antd';
+import { useModel } from '@umijs/max';
+import { Form, Input, Modal, Switch } from 'antd';
 import React, { useEffect, useState } from 'react';
 
 interface QnAEditModalProps {
@@ -16,6 +16,7 @@ const QnAEditModal: React.FC<QnAEditModalProps> = ({
   onSuccess,
 }) => {
   const PINNED_FLOW_ID = '7639722909792419886';
+  const { addFlow, editFlow, fetchFlowDetail } = useModel('skill') ?? {};
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
   const [currentFlowId, setCurrentFlowId] = useState('');
@@ -28,7 +29,7 @@ const QnAEditModal: React.FC<QnAEditModalProps> = ({
 
     if (isEdit) {
       setLoading(true);
-      getFlowDetail(flowId)
+      fetchFlowDetail?.(flowId)
         .then((res) => {
           setCurrentFlowId(res.flow_id);
           form.setFieldsValue({
@@ -58,11 +59,9 @@ const QnAEditModal: React.FC<QnAEditModalProps> = ({
         step_count: 0,
       };
       if (isEdit) {
-        await updateFlow(flowId, payload);
-        message.success('编辑成功');
+        await editFlow?.(flowId, payload);
       } else {
-        await createFlow(payload);
-        message.success('新建成功');
+        await addFlow?.(payload);
       }
       onSuccess?.();
     } finally {
