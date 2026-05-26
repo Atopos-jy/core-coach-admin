@@ -12,20 +12,15 @@ const LogList: React.FC = () => {
 
   const columns: ProColumns<LogInfo>[] = [
     {
-      title: '操作时间',
-      dataIndex: 'createTime',
-      width: 180,
-      valueType: 'dateTime',
-    },
-    {
       title: '操作者',
       dataIndex: 'operator',
-      width: 120,
+      width: '20%',
+      search: false, // 不在搜索框中显示
     },
     {
       title: '操作类型',
       dataIndex: 'actionType',
-      width: 150,
+      width: '20%',
       valueType: 'select',
       fieldProps: {
         options: [
@@ -40,12 +35,19 @@ const LogList: React.FC = () => {
     {
       title: '目标对象',
       dataIndex: 'targetName',
-      width: 150,
+      width: '20%',
     },
     {
       title: '变更详情',
       dataIndex: 'detail',
+      width: '20%',
       ellipsis: true,
+    },
+    {
+      title: '操作时间',
+      dataIndex: 'createTime',
+      width: '20%',
+      valueType: 'dateTime',
     },
   ];
 
