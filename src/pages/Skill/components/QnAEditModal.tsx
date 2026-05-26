@@ -15,10 +15,13 @@ const QnAEditModal: React.FC<QnAEditModalProps> = ({
   onCancel,
   onSuccess,
 }) => {
+  const PINNED_FLOW_ID = '7639722909792419886';
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
+  const [currentFlowId, setCurrentFlowId] = useState('');
 
   const isEdit = flowId !== null;
+  const isPinned = currentFlowId === PINNED_FLOW_ID;
 
   useEffect(() => {
     if (!open) return;
@@ -27,6 +30,7 @@ const QnAEditModal: React.FC<QnAEditModalProps> = ({
       setLoading(true);
       getFlowDetail(flowId)
         .then((res) => {
+          setCurrentFlowId(res.flow_id);
           form.setFieldsValue({
             description: res.description,
             flow_id: res.flow_id,
@@ -35,6 +39,7 @@ const QnAEditModal: React.FC<QnAEditModalProps> = ({
         })
         .finally(() => setLoading(false));
     } else {
+      setCurrentFlowId('');
       form.resetFields();
       form.setFieldsValue({ status: true });
     }
@@ -77,15 +82,15 @@ const QnAEditModal: React.FC<QnAEditModalProps> = ({
       cancelText="取消"
     >
       <Form form={form} layout="vertical">
-        <Form.Item label="描述" name="description">
-          <Input placeholder="请输入描述" />
+        <Form.Item label="技能名称" name="description">
+          <Input disabled={isPinned} placeholder="请输入技能名称" />
         </Form.Item>
         <Form.Item
           label="工作流ID"
           name="flow_id"
           rules={isEdit ? [] : [{ required: true, message: '请输入工作流ID' }]}
         >
-          <Input disabled={isEdit} placeholder="请输入工作流ID" />
+          <Input disabled={isPinned} placeholder="请输入工作流ID" />
         </Form.Item>
         <Form.Item label="是否启用" name="status" valuePropName="checked">
           <Switch checkedChildren="启用" unCheckedChildren="禁用" />

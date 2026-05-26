@@ -15,6 +15,7 @@ const SkillPage: React.FC = () => {
   const [editOpen, setEditOpen] = useState(false);
   const [editFlowId, setEditFlowId] = useState<number | null>(null);
   const [addOpen, setAddOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState('qna');
 
   const baseColumns: ProColumns<FlowInfo>[] = [
     {
@@ -25,7 +26,7 @@ const SkillPage: React.FC = () => {
       render: (_, __, index) => index + 1,
     },
     {
-      title: '描述',
+      title: '技能名称',
       dataIndex: 'description',
       width: 150,
     },
@@ -53,9 +54,14 @@ const SkillPage: React.FC = () => {
           checkedChildren="启用"
           unCheckedChildren="禁用"
           onChange={async (checked) => {
-            await updateFlowStatus(record.id, checked ? 1 : 0);
+            const newStatus = checked ? 1 : 0;
+            await updateFlowStatus(record.id, newStatus);
             message.success('状态更新成功');
-            qnaActionRef.current?.reload();
+            record.status = newStatus;
+            (activeTab === 'qna'
+              ? qnaActionRef
+              : creationActionRef
+            ).current?.reload();
           }}
         />
       ),
@@ -117,6 +123,8 @@ const SkillPage: React.FC = () => {
     ...tailColumns,
   ];
 
+  const PINNED_FLOW_ID = '7639722909792419886';
+
   const fetchQnAList = async (params: any) => {
     const result = await getFlowList({
       page: String(params.current || 1),
@@ -124,7 +132,10 @@ const SkillPage: React.FC = () => {
       status: params.status,
       type: '1',
     });
-    return { data: result.list, success: true, total: result.total };
+    const sorted = [...result.list].sort((a, b) =>
+      a.flow_id === PINNED_FLOW_ID ? -1 : b.flow_id === PINNED_FLOW_ID ? 1 : 0,
+    );
+    return { data: sorted, success: true, total: result.total };
   };
 
   const fetchCreationList = async (params: any) => {
@@ -145,7 +156,8 @@ const SkillPage: React.FC = () => {
       }}
     >
       <Tabs
-        defaultActiveKey="qna"
+        activeKey={activeTab}
+        onChange={setActiveTab}
         items={[
           {
             key: 'qna',
