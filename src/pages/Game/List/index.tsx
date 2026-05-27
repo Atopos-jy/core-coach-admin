@@ -12,6 +12,7 @@ import {
   getGamePlans,
 } from '@/services/game';
 import type { GamePlanInfo, GamePlanListParams } from '@/types/game';
+import { getTagColor } from '@/utils/tagColor';
 import {
   DeleteOutlined,
   DownloadOutlined,
@@ -116,10 +117,9 @@ const GamePlans: React.FC = () => {
         循环式: { text: '循环式' },
         折返式: { text: '折返式' },
       },
-      render: (_, record) => {
-        const color = record.game_type === '循环式' ? 'blue' : 'orange';
-        return <Tag color={color}>{record.game_type}</Tag>;
-      },
+      render: (_, record) => (
+        <Tag color={getTagColor(record.game_type)}>{record.game_type}</Tag>
+      ),
     },
     {
       title: '年龄段',

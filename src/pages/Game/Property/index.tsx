@@ -14,6 +14,7 @@ import type {
   GamePropertyInfo,
   GamePropertyListParams,
 } from '@/types/gameProperty';
+import { getTagColor } from '@/utils/tagColor';
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
@@ -82,13 +83,15 @@ const GamePropertyPage: React.FC = () => {
       title: '类型名称',
       dataIndex: 'name',
       width: 150,
+      render: (_, record) => (
+        <Tag color={getTagColor(record.name)}>{record.name}</Tag>
+      ),
     },
     {
-      title: '类型编码',
+      title: '唯一标识',
       dataIndex: 'code',
       width: 150,
       search: false,
-      render: (_, record) => <Tag>{record.code}</Tag>,
     },
     {
       title: '描述',

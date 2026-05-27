@@ -7,6 +7,7 @@
 
 import { getGamePlanDetail } from '@/services/game';
 import type { GamePlanDetail } from '@/types/game';
+import { getTagColor } from '@/utils/tagColor';
 import { ArrowLeftOutlined, CopyOutlined } from '@ant-design/icons';
 import { PageContainer } from '@ant-design/pro-components';
 import { useNavigate, useParams } from '@umijs/max';
@@ -185,9 +186,7 @@ const GameDetail: React.FC = () => {
           </Descriptions.Item>
           <Descriptions.Item label="年龄段">{detail.age}岁</Descriptions.Item>
           <Descriptions.Item label="游戏形式">
-            <Tag color={detail.game_type === '循环式' ? 'blue' : 'orange'}>
-              {detail.game_type}
-            </Tag>
+            <Tag color={getTagColor(detail.game_type)}>{detail.game_type}</Tag>
           </Descriptions.Item>
           <Descriptions.Item label="收藏时间">
             {detail.collection_time
