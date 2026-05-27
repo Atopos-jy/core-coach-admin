@@ -1,18 +1,18 @@
 /**
  * 文件名: src/pages/Game/List/index.tsx
- * 功能: 游戏管理列表页面
+ * 功能: 游戏方案列表页面
  * 所属模块: 游戏管理
- * 核心作用: 展示游戏列表、管理游戏状态、批量操作、导出数据
+ * 核心作用: 展示游戏方案列表、搜索筛选
  */
 
 import {
-  batchDeleteGames,
-  deleteGame,
-  exportGameList,
-  getGameList,
-  updateGameStatus,
+  batchDeleteGamePlans,
+  deleteGamePlan,
+  exportGamePlans,
+  getGamePlans,
 } from '@/services/game';
-import type { GameInfo, GameListParams } from '@/types/game';
+import type { GamePlanInfo, GamePlanListParams } from '@/types/game';
+import { getTagColor } from '@/utils/tagColor';
 import {
   DeleteOutlined,
   DownloadOutlined,
@@ -21,68 +21,30 @@ import {
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
 import { useNavigate } from '@umijs/max';
-import { Button, Modal, Switch, Tag, message } from 'antd';
+import { Button, Modal, Tag, message } from 'antd';
 import dayjs from 'dayjs';
 import React, { useRef, useState } from 'react';
 
-const GameList: React.FC = () => {
+const GamePlans: React.FC = () => {
   const navigate = useNavigate();
   const actionRef = useRef<ActionType>();
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
 
-  /**
-   * 处理游戏状态切换
-   */
-  const handleStatusChange = async (record: GameInfo, checked: boolean) => {
-    try {
-      await updateGameStatus(record.id, checked ? 1 : 0);
-      message.success(`已${checked ? '启用' : '禁用'}游戏"${record.name}"`);
-      actionRef.current?.reload();
-    } catch (error) {
-      // 拦截器统一处理错误提示
-    }
-  };
-
-  /**
-   * 处理删除游戏
-   */
-  const handleDelete = (record: GameInfo) => {
-    Modal.confirm({
-      title: '确认删除',
-      content: `确定要删除游戏"${record.name}"吗？此操作不可恢复。`,
-      okText: '确定',
-      cancelText: '取消',
-      okButtonProps: { danger: true },
-      onOk: async () => {
-        try {
-          await deleteGame(record.id);
-          message.success('删除成功');
-          actionRef.current?.reload();
-        } catch (error) {
-          // 拦截器统一处理错误提示
-        }
-      },
-    });
-  };
-
-  /**
-   * 批量删除游戏
-   */
   const handleBatchDelete = () => {
     if (selectedRowKeys.length === 0) {
-      message.warning('请先选择要删除的游戏');
+      message.warning('请先选择要删除的游戏方案');
       return;
     }
 
     Modal.confirm({
       title: '确认批量删除',
-      content: `确定要删除选中的 ${selectedRowKeys.length} 个游戏吗？此操作不可恢复。`,
+      content: `确定要删除选中的 ${selectedRowKeys.length} 个游戏方案吗？此操作不可恢复。`,
       okText: '确定',
       cancelText: '取消',
       okButtonProps: { danger: true },
       onOk: async () => {
         try {
-          await batchDeleteGames(selectedRowKeys as number[]);
+          await batchDeleteGamePlans(selectedRowKeys as number[]);
           message.success('批量删除成功');
           setSelectedRowKeys([]);
           actionRef.current?.reload();
@@ -93,20 +55,19 @@ const GameList: React.FC = () => {
     });
   };
 
-  /**
-   * 导出游戏列表
-   */
   const handleExport = async () => {
+    if (selectedRowKeys.length === 0) {
+      message.warning('请先选择要导出的游戏方案');
+      return;
+    }
+
     try {
-      const params: GameListParams = {};
-      const res = await exportGameList(params);
-      const blob = new Blob([res as any], {
-        type: 'application/vnd.ms-excel',
-      });
+      const res = await exportGamePlans(selectedRowKeys as number[]);
+      const blob = new Blob([res as any], { type: 'application/zip' });
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `游戏列表_${dayjs().format('YYYYMMDD')}.xlsx`;
+      a.download = `游戏方案_${dayjs().format('YYYYMMDD')}.zip`;
       a.click();
       window.URL.revokeObjectURL(url);
       message.success('导出成功');
@@ -115,76 +76,66 @@ const GameList: React.FC = () => {
     }
   };
 
-  const columns: ProColumns<GameInfo>[] = [
+  const handleDelete = (record: GamePlanInfo) => {
+    Modal.confirm({
+      title: '确认删除',
+      content: `确定要删除游戏"${record.game_name}"吗？此操作不可恢复。`,
+      okText: '确定',
+      cancelText: '取消',
+      okButtonProps: { danger: true },
+      onOk: async () => {
+        try {
+          await deleteGamePlan(record.id);
+          message.success('删除成功');
+          actionRef.current?.reload();
+        } catch (error) {
+          // 拦截器统一处理错误提示
+        }
+      },
+    });
+  };
+
+  const columns: ProColumns<GamePlanInfo>[] = [
     {
-      title: '游戏ID',
+      title: 'ID',
       dataIndex: 'id',
-      width: 100,
+      width: 80,
       search: false,
     },
     {
       title: '游戏名称',
-      dataIndex: 'name',
-      width: 150,
+      dataIndex: 'game_name',
+      width: 200,
       ellipsis: true,
+    },
+    {
+      title: '游戏形式',
+      dataIndex: 'game_type',
+      width: 120,
+      valueType: 'select',
+      valueEnum: {
+        循环式: { text: '循环式' },
+        折返式: { text: '折返式' },
+      },
+      render: (_, record) => (
+        <Tag color={getTagColor(record.game_type)}>{record.game_type}</Tag>
+      ),
     },
     {
       title: '年龄段',
       dataIndex: 'age',
-      width: 120,
+      width: 100,
       search: false,
     },
     {
-      title: '游戏形式',
-      dataIndex: 'gameType',
+      title: '收藏时间',
+      dataIndex: 'collection_time',
       width: 180,
-      valueType: 'select',
-      valueEnum: {
-        循环式: { text: '循环式' },
-        '奔跑/追逐类': { text: '奔跑/追逐类' },
-        '反应/指令类': { text: '反应/指令类' },
-        '模仿/表演类': { text: '模仿/表演类' },
-        '角色扮演/情境类': { text: '角色扮演/情境类' },
-        '障碍/路线类': { text: '障碍/路线类' },
-      },
-      render: (_, record) => {
-        let color = 'default';
-        if (record.gameType === '循环式') color = 'blue';
-        else if (record.gameType === '奔跑/追逐类') color = 'orange';
-        else if (record.gameType === '反应/指令类') color = 'green';
-        else if (record.gameType === '模仿/表演类') color = 'purple';
-        else if (record.gameType === '角色扮演/情境类') color = 'cyan';
-        else if (record.gameType === '障碍/路线类') color = 'red';
-        return <Tag color={color}>{record.gameType}</Tag>;
-      },
-    },
-    {
-      title: '状态',
-      dataIndex: 'status',
-      width: 100,
-      valueType: 'select',
-      valueEnum: {
-        0: { text: '禁用', status: 'Default' },
-        1: { text: '启用', status: 'Success' },
-      },
-      render: (_, record) => (
-        <Switch
-          checked={record.status === 1}
-          checkedChildren="启用"
-          unCheckedChildren="禁用"
-          onChange={(checked) => handleStatusChange(record, checked)}
-        />
-      ),
-    },
-    {
-      title: '创建时间',
-      dataIndex: 'createdAt',
-      width: 180,
-      valueType: 'dateRange',
-      search: {
-        transform: (value) => ({ createdAtRange: value }),
-      },
-      render: (_, record) => record.createdAt,
+      search: false,
+      render: (_, record) =>
+        record.collection_time
+          ? dayjs(record.collection_time).format('YYYY-MM-DD HH:mm:ss')
+          : '-',
     },
     {
       title: '操作',
@@ -216,8 +167,8 @@ const GameList: React.FC = () => {
 
   return (
     <PageContainer breadcrumbRender={false}>
-      <ProTable<GameInfo>
-        headerTitle="游戏管理"
+      <ProTable<GamePlanInfo>
+        headerTitle="游戏方案"
         actionRef={actionRef}
         rowKey="id"
         search={{ labelWidth: 'auto' }}
@@ -234,13 +185,20 @@ const GameList: React.FC = () => {
           <Button
             key="export"
             icon={<DownloadOutlined />}
+            disabled={selectedRowKeys.length === 0}
             onClick={handleExport}
           >
             批量导出
           </Button>,
         ]}
         request={async (params) => {
-          const res = await getGameList(params as GameListParams);
+          const queryParams: GamePlanListParams = {
+            game_name: params.game_name,
+            game_type: params.game_type,
+            page: params.current,
+            page_size: params.pageSize,
+          };
+          const res = await getGamePlans(queryParams);
           return {
             data: res.list || [],
             success: true,
@@ -252,10 +210,10 @@ const GameList: React.FC = () => {
           selectedRowKeys,
           onChange: (keys) => setSelectedRowKeys(keys),
         }}
-        scroll={{ x: 1500 }}
+        scroll={{ x: 1000 }}
       />
     </PageContainer>
   );
 };
 
-export default GameList;
+export default GamePlans;

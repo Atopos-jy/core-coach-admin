@@ -1,8 +1,8 @@
 /**
  * 文件名: src/pages/Game/Property/index.tsx
- * 功能: 游戏属性管理页面
+ * 功能: 游戏类型管理页面
  * 所属模块: 游戏管理
- * 核心作用: 管理游戏标签分类
+ * 核心作用: 管理游戏类型
  */
 
 import {
@@ -14,33 +14,39 @@ import type {
   GamePropertyInfo,
   GamePropertyListParams,
 } from '@/types/gameProperty';
+import { getTagColor } from '@/utils/tagColor';
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
-import { Button, Modal, Space, Switch, message } from 'antd';
-import React, { useRef } from 'react';
+import { Button, Modal, Space, Switch, Tag, message } from 'antd';
+import dayjs from 'dayjs';
+import React, { useRef, useState } from 'react';
+import EditModal from './components/EditModal';
 
 const GamePropertyPage: React.FC = () => {
   const actionRef = useRef<ActionType>();
+  const [editVisible, setEditVisible] = useState(false);
+  const [currentRecord, setCurrentRecord] = useState<GamePropertyInfo | null>(
+    null,
+  );
 
   const handleAdd = () => {
-    message.info('新增功能开发中');
+    setCurrentRecord(null);
+    setEditVisible(true);
   };
 
   const handleEdit = (record: GamePropertyInfo) => {
-    message.info(`编辑标签：${record.name}`);
+    setCurrentRecord(record);
+    setEditVisible(true);
   };
 
-  /**
-   * 处理状态切换
-   */
   const handleStatusChange = async (
     record: GamePropertyInfo,
     checked: boolean,
   ) => {
     try {
       await updateGamePropertyStatus(record.id, checked ? 1 : 0);
-      message.success(`已${checked ? '启用' : '禁用'}标签"${record.name}"`);
+      message.success(`已${checked ? '启用' : '禁用'}游戏类型"${record.name}"`);
       actionRef.current?.reload();
     } catch (error) {
       // 拦截器统一处理错误提示
@@ -50,7 +56,7 @@ const GamePropertyPage: React.FC = () => {
   const handleDelete = (record: GamePropertyInfo) => {
     Modal.confirm({
       title: '确认删除',
-      content: `确定要删除标签"${record.name}"吗？删除后关联的游戏将失去该标签。`,
+      content: `确定要删除游戏类型"${record.name}"吗？删除后关联的游戏将失去该类型。`,
       okText: '确定',
       cancelText: '取消',
       okButtonProps: { danger: true },
@@ -74,12 +80,21 @@ const GamePropertyPage: React.FC = () => {
       search: false,
     },
     {
-      title: '标签名称',
+      title: '类型名称',
       dataIndex: 'name',
-      width: 200,
+      width: 150,
+      render: (_, record) => (
+        <Tag color={getTagColor(record.name)}>{record.name}</Tag>
+      ),
     },
     {
-      title: '标签描述',
+      title: '唯一标识',
+      dataIndex: 'code',
+      width: 150,
+      search: false,
+    },
+    {
+      title: '描述',
       dataIndex: 'description',
       width: 200,
       ellipsis: true,
@@ -105,9 +120,13 @@ const GamePropertyPage: React.FC = () => {
     },
     {
       title: '创建时间',
-      dataIndex: 'createdAt',
+      dataIndex: 'created_at',
       width: 180,
       search: false,
+      render: (_, record) =>
+        record.created_at
+          ? dayjs(record.created_at).format('YYYY-MM-DD HH:mm:ss')
+          : '-',
     },
     {
       title: '操作',
@@ -141,7 +160,7 @@ const GamePropertyPage: React.FC = () => {
   return (
     <PageContainer title="游戏类型管理" breadcrumbRender={false}>
       <ProTable<GamePropertyInfo>
-        headerTitle="游戏形式列表"
+        headerTitle="游戏类型列表"
         actionRef={actionRef}
         rowKey="id"
         search={{ labelWidth: 'auto' }}
@@ -152,13 +171,17 @@ const GamePropertyPage: React.FC = () => {
             icon={<PlusOutlined />}
             onClick={handleAdd}
           >
-            新增标签
+            新增类型
           </Button>,
         ]}
         request={async (params) => {
-          const res = await getGamePropertyList(
-            params as GamePropertyListParams,
-          );
+          const queryParams: GamePropertyListParams = {
+            name: params.name,
+            status: params.status,
+            page: params.current,
+            page_size: params.pageSize,
+          };
+          const res = await getGamePropertyList(queryParams);
           return {
             data: res.list || [],
             success: true,
@@ -166,6 +189,13 @@ const GamePropertyPage: React.FC = () => {
           };
         }}
         columns={columns}
+      />
+
+      <EditModal
+        visible={editVisible}
+        currentRecord={currentRecord}
+        onClose={() => setEditVisible(false)}
+        onSuccess={() => actionRef.current?.reload()}
       />
     </PageContainer>
   );

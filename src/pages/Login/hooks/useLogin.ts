@@ -1,6 +1,11 @@
 // pages/Login/hooks/useLogin.ts
-import { emailLogin, getCaptcha, login } from '@/services/login';
-import type { CaptchaResponse, LoginFormValues, LoginParams } from '@/types';
+import { emailLogin, getCaptcha, getUserInfo, login } from '@/services/login';
+import type {
+  AuthInfoResponse,
+  CaptchaResponse,
+  LoginFormValues,
+  LoginParams,
+} from '@/types';
 import { setSessionId, setTokens, startTokenRefresher } from '@/utils/auth';
 import { setUserInfo } from '@/utils/storage';
 import { useNavigate } from '@umijs/max';
@@ -68,8 +73,24 @@ export const useLogin = () => {
       // 存储 sessionId
       setSessionId(sessionId);
 
-      // 存储用户信息到 localStorage
-      setUserInfo({ userId, username, avatar_url });
+      // 获取完整用户信息（含 permissions 和 menus）并存储
+      try {
+        const authInfo = (await getUserInfo()) as AuthInfoResponse;
+        setUserInfo({
+          userId: authInfo.user_id,
+          username: authInfo.username,
+          avatar_url: authInfo.avatar_url,
+          account: authInfo.account,
+          email: authInfo.email,
+          role_id: authInfo.role_id,
+          role_name: authInfo.role_name,
+          permissions: authInfo.permissions,
+          menus: authInfo.menus,
+        });
+      } catch {
+        // 降级：接口失败时用登录返回的基本信息
+        setUserInfo({ userId, username, avatar_url });
+      }
 
       // 启动主动刷新定时器
       startTokenRefresher();

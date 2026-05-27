@@ -4,7 +4,14 @@
  * 所属模块: 游戏管理
  */
 
-import type { GameInfo, GameListParams, GameListResponse } from '@/types/game';
+import type {
+  GameInfo,
+  GameListParams,
+  GameListResponse,
+  GamePlanDetail,
+  GamePlanListParams,
+  GamePlanListResponse,
+} from '@/types/game';
 import type {
   GamePropertyInfo,
   GamePropertyListParams,
@@ -50,10 +57,10 @@ export const updateGameStatus = (id: number, status: 0 | 1) => {
 };
 
 /**
- * 删除游戏
+ * 删除游戏（复用批量删除接口，传单个id）
  */
 export const deleteGame = (id: number) => {
-  return http.delete<void>(`/games/${id}`);
+  return http.post<void>('/games/batchDelete', { ids: [id] });
 };
 
 /**
@@ -79,48 +86,88 @@ export const exportGameList = (params: GameListParams, filename?: string) => {
   return http.download('/games/export', params, filename);
 };
 
-// ==================== 游戏属性管理 ====================
+// ==================== 游戏方案 ====================
 
 /**
- * 获取游戏属性列表
+ * 获取游戏方案列表
+ */
+export const getGamePlans = (params: GamePlanListParams) => {
+  return http.get<GamePlanListResponse>('/admin/game/plans', params);
+};
+
+/**
+ * 获取游戏方案详情
+ */
+export const getGamePlanDetail = (id: number) => {
+  return http.get<GamePlanDetail>(`/admin/game/plans/${id}`);
+};
+
+/**
+ * 删除单个游戏方案
+ */
+export const deleteGamePlan = (id: number) => {
+  return http.delete<void>(`/admin/game/plans/${id}`);
+};
+
+/**
+ * 批量删除游戏方案
+ */
+export const batchDeleteGamePlans = (ids: number[]) => {
+  return http.post<{ success_count: number }>(
+    '/admin/game/plans/batch-delete',
+    { ids },
+  );
+};
+
+/**
+ * 批量导出游戏方案
+ */
+export const exportGamePlans = (ids: number[]) => {
+  return http.download('/admin/game/plans/export', { ids });
+};
+
+// ==================== 游戏类型管理 ====================
+
+/**
+ * 获取游戏类型列表
  */
 export const getGamePropertyList = (params: GamePropertyListParams) => {
-  return http.get<GamePropertyListResponse>('/game-properties/list', params);
+  return http.get<GamePropertyListResponse>('/admin/game/types', params);
 };
 
 /**
- * 获取游戏属性详情
+ * 获取游戏类型详情
  */
 export const getGamePropertyDetail = (id: number) => {
-  return http.get<GamePropertyInfo>(`/game-properties/${id}`);
+  return http.get<GamePropertyInfo>(`/admin/game/types/${id}`);
 };
 
 /**
- * 创建游戏属性
+ * 创建游戏类型
  */
 export const createGameProperty = (data: Partial<GamePropertyInfo>) => {
-  return http.post<GamePropertyInfo>('/game-properties/create', data);
+  return http.post<GamePropertyInfo>('/admin/game/types', data);
 };
 
 /**
- * 更新游戏属性
+ * 更新游戏类型
  */
 export const updateGameProperty = (
   data: Partial<GamePropertyInfo> & { id: number },
 ) => {
-  return http.put<void>('/game-properties/update', data);
+  return http.put<void>(`/admin/game/types/${data.id}`, data);
 };
 
 /**
- * 更新游戏属性状态
+ * 更新游戏类型状态
  */
 export const updateGamePropertyStatus = (id: number, status: 0 | 1) => {
-  return http.post<void>('/game-properties/updateStatus', { id, status });
+  return http.put<void>(`/admin/game/types/${id}/status`, { status });
 };
 
 /**
- * 删除游戏属性
+ * 删除游戏类型
  */
 export const deleteGameProperty = (id: number) => {
-  return http.delete<void>(`/game-properties/${id}`);
+  return http.delete<void>(`/admin/game/types/${id}`);
 };

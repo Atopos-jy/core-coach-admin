@@ -172,7 +172,7 @@ const HeaderActions: React.FC = () => {
                 {adminInfo?.username?.[0]?.toUpperCase() || 'U'}
               </Avatar>
               <span className="text-sm text-gray-600">
-                {adminInfo?.nickname || adminInfo?.username}
+                {adminInfo?.user_name || adminInfo?.account}
               </span>
             </div>
           </Dropdown>
