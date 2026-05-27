@@ -16,7 +16,7 @@ interface LogListData {
  * 获取操作日志列表（分页）
  */
 export const getLogList = (params: LogListParams) => {
-  return http.get<LogListData>('/admin/log/operations', params);
+  return http.get<LogListData>('/admin/log/list', params);
 };
 
 /**

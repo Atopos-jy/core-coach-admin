@@ -35,19 +35,6 @@ const LogList: React.FC = () => {
       width: 150,
     },
     {
-      title: '请求方法',
-      dataIndex: 'method',
-      width: 100,
-      search: false,
-    },
-    {
-      title: '请求路径',
-      dataIndex: 'path',
-      width: 250,
-      ellipsis: true,
-      search: false,
-    },
-    {
       title: '状态',
       dataIndex: 'status',
       width: 80,

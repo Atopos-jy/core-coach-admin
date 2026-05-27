@@ -36,7 +36,7 @@ export const getAdminDetail = (id: number) => {
  * @returns {Promise<void>}
  */
 export const createAdmin = (data: CreateAdminParams) => {
-  return http.post<void>('/admin/admins/0', data);
+  return http.post<void>('/admin/0', data);
 };
 
 /**
