@@ -1,30 +1,52 @@
 import {
-  getCenterProfile,
   updateCenterProfile,
   updateEmail as updateEmailApi,
   uploadAvatar,
 } from '@/services/center';
-import { forgotPassword } from '@/services/login';
-import type { CenterProfile } from '@/types';
+import { forgotPassword, getUserInfo } from '@/services/login';
+import type { AuthInfoResponse } from '@/types';
 import { message } from 'antd';
 import { useCallback, useEffect, useState } from 'react';
 
+export interface AdminInfo {
+  id: number;
+  user_name: string;
+  account: string;
+  email: string;
+  avatar_url: string;
+  role_id: number;
+  role_name: string;
+  permissions: string[];
+}
+
 const useAdminModel = () => {
-  const [adminInfo, setAdminInfo] = useState<CenterProfile>({
+  const [adminInfo, setAdminInfo] = useState<AdminInfo>({
     id: 0,
     user_name: '',
+    account: '',
     email: '',
     avatar_url: '',
+    role_id: 0,
     role_name: '',
+    permissions: [],
   });
   const [loading, setLoading] = useState(false);
 
   const fetchAdminInfo = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await getCenterProfile();
+      const res = (await getUserInfo()) as AuthInfoResponse;
       if (res) {
-        setAdminInfo(res);
+        setAdminInfo({
+          id: res.user_id,
+          user_name: res.username,
+          account: res.account,
+          email: res.email,
+          avatar_url: res.avatar_url,
+          role_id: res.role_id,
+          role_name: res.role_name,
+          permissions: res.permissions,
+        });
       }
     } catch (error) {
       console.error('获取管理员信息失败:', error);
