@@ -1,5 +1,5 @@
-import { createFlow } from '@/services/flow';
-import { Form, Input, InputNumber, Modal, Switch, message } from 'antd';
+import { useModel } from '@umijs/max';
+import { Button, Form, Input, Modal, Switch } from 'antd';
 import React, { useEffect } from 'react';
 
 interface CreationAddModalProps {
@@ -13,20 +13,22 @@ const CreationAddModal: React.FC<CreationAddModalProps> = ({
   onCancel,
   onSuccess,
 }) => {
+  const { addFlow } = useModel('skill') ?? {};
   const [form] = Form.useForm();
   const [loading, setLoading] = React.useState(false);
+  const [stepCount, setStepCount] = React.useState(1);
 
   useEffect(() => {
     if (!open) return;
     form.resetFields();
-    form.setFieldsValue({ status: true });
+    setStepCount(1);
   }, [open]);
 
   const handleOk = async () => {
     try {
       const values = await form.validateFields();
       setLoading(true);
-      await createFlow({
+      await addFlow?.({
         description: values.description,
         flow_id: values.flow_id,
         type: 0,
@@ -34,7 +36,6 @@ const CreationAddModal: React.FC<CreationAddModalProps> = ({
         image_need: 0,
         step_count: values.step_count,
       });
-      message.success('新建成功');
       onSuccess?.();
     } finally {
       setLoading(false);
@@ -52,7 +53,11 @@ const CreationAddModal: React.FC<CreationAddModalProps> = ({
       okText="确定"
       cancelText="取消"
     >
-      <Form form={form} layout="vertical">
+      <Form
+        form={form}
+        layout="vertical"
+        initialValues={{ status: true, step_count: 1 }}
+      >
         <Form.Item
           label="描述"
           name="description"
@@ -74,22 +79,41 @@ const CreationAddModal: React.FC<CreationAddModalProps> = ({
           name="step_count"
           rules={[{ required: true, message: '请输入步骤数' }]}
         >
-          <InputNumber
-            min={1}
-            max={10}
-            placeholder="请输入步骤数"
-            style={{ width: '100%' }}
-          />
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            <Button
+              onClick={() => {
+                if (stepCount > 1) {
+                  const newVal = stepCount - 1;
+                  setStepCount(newVal);
+                  form.setFieldsValue({ step_count: newVal });
+                }
+              }}
+            >
+              -
+            </Button>
+            <span style={{ width: 50, textAlign: 'center', fontSize: 16 }}>
+              {stepCount}
+            </span>
+            <Button
+              onClick={() => {
+                if (stepCount < 10) {
+                  const newVal = stepCount + 1;
+                  setStepCount(newVal);
+                  form.setFieldsValue({ step_count: newVal });
+                }
+              }}
+            >
+              +
+            </Button>
+          </div>
         </Form.Item>
 
         <Form.Item label="是否启用" name="status" valuePropName="checked">
-          <div className="flex items-center">
-            <Switch checkedChildren="启用" unCheckedChildren="禁用" />
-            <span className="ml-3 text-gray-500 text-sm">
-              禁用后该技能将不可使用
-            </span>
-          </div>
+          <Switch checkedChildren="启用" unCheckedChildren="禁用" />
         </Form.Item>
+        <div className="text-gray-500 text-sm -mt-3 mb-4">
+          禁用后该技能将不可使用
+        </div>
       </Form>
     </Modal>
   );
