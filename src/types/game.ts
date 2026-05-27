@@ -49,3 +49,51 @@ export interface GameListResponse {
   /** 总数 */
   total: number;
 }
+
+// ==================== 游戏方案 ====================
+
+/**
+ * 游戏方案信息
+ */
+export interface GamePlanInfo {
+  id: number;
+  record_id: number;
+  game_name: string;
+  game_type: string;
+  age: number;
+  collection_time: string;
+}
+
+/**
+ * 游戏方案列表查询参数
+ */
+export interface GamePlanListParams {
+  game_name?: string;
+  game_type?: string;
+  page?: number;
+  page_size?: number;
+}
+
+/**
+ * 游戏方案列表响应
+ */
+export interface GamePlanListResponse {
+  list: GamePlanInfo[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
+/**
+ * 游戏方案详情
+ */
+export interface GamePlanDetail {
+  id: number;
+  record_id: number;
+  game_name: string;
+  game_type: string;
+  age: number;
+  generated_content: string;
+  music_url: string;
+  collection_time: string;
+}

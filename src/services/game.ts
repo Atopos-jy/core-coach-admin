@@ -4,7 +4,14 @@
  * 所属模块: 游戏管理
  */
 
-import type { GameInfo, GameListParams, GameListResponse } from '@/types/game';
+import type {
+  GameInfo,
+  GameListParams,
+  GameListResponse,
+  GamePlanDetail,
+  GamePlanListParams,
+  GamePlanListResponse,
+} from '@/types/game';
 import type {
   GamePropertyInfo,
   GamePropertyListParams,
@@ -77,6 +84,39 @@ export const batchImportGames = (file: File) => {
  */
 export const exportGameList = (params: GameListParams, filename?: string) => {
   return http.download('/games/export', params, filename);
+};
+
+// ==================== 游戏方案 ====================
+
+/**
+ * 获取游戏方案列表
+ */
+export const getGamePlans = (params: GamePlanListParams) => {
+  return http.get<GamePlanListResponse>('/admin/game/plans', params);
+};
+
+/**
+ * 获取游戏方案详情
+ */
+export const getGamePlanDetail = (id: number) => {
+  return http.get<GamePlanDetail>(`/admin/game/plans/${id}`);
+};
+
+/**
+ * 批量删除游戏方案
+ */
+export const batchDeleteGamePlans = (ids: number[]) => {
+  return http.post<{ success_count: number }>(
+    '/admin/game/plans/batch-delete',
+    { ids },
+  );
+};
+
+/**
+ * 批量导出游戏方案
+ */
+export const exportGamePlans = (ids: number[]) => {
+  return http.download('/admin/game/plans/export', { ids });
 };
 
 // ==================== 游戏属性管理 ====================

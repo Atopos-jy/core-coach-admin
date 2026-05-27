@@ -56,6 +56,9 @@ export {
 
 export { getDashboardStats, getDashboardTimeline } from './dashboard';
 
+// 游戏方案相关 API
+export { getGamePlanDetail, getGamePlans } from './game';
+
 // 技能流程相关 API
 export {
   createFlow,
