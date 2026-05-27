@@ -7,7 +7,7 @@
 
 import {
   batchDeleteGamePlans,
-  deleteGame,
+  deleteGamePlan,
   exportGamePlans,
   getGamePlans,
 } from '@/services/game';
@@ -85,7 +85,7 @@ const GamePlans: React.FC = () => {
       okButtonProps: { danger: true },
       onOk: async () => {
         try {
-          await deleteGame(record.id);
+          await deleteGamePlan(record.id);
           message.success('删除成功');
           actionRef.current?.reload();
         } catch (error) {

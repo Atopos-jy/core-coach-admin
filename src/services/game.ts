@@ -57,10 +57,10 @@ export const updateGameStatus = (id: number, status: 0 | 1) => {
 };
 
 /**
- * 删除游戏
+ * 删除游戏（复用批量删除接口，传单个id）
  */
 export const deleteGame = (id: number) => {
-  return http.delete<void>(`/games/${id}`);
+  return http.post<void>('/games/batchDelete', { ids: [id] });
 };
 
 /**
@@ -100,6 +100,13 @@ export const getGamePlans = (params: GamePlanListParams) => {
  */
 export const getGamePlanDetail = (id: number) => {
   return http.get<GamePlanDetail>(`/admin/game/plans/${id}`);
+};
+
+/**
+ * 删除单个游戏方案
+ */
+export const deleteGamePlan = (id: number) => {
+  return http.delete<void>(`/admin/game/plans/${id}`);
 };
 
 /**
