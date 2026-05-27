@@ -15,26 +15,29 @@ import { message } from 'antd';
 import { useEffect, useMemo, useState } from 'react';
 
 const useSkillModel = () => {
+  /** 完整技能列表（不受 type 过滤影响，用于 skillOptions） */
+  const [allFlowList, setAllFlowList] = useState<FlowInfo[]>([]);
   const [flowList, setFlowList] = useState<FlowInfo[]>([]);
   const [total, setTotal] = useState(0);
   const [listLoading, setListLoading] = useState(false);
 
-  /** 初始化时拉取全部技能用于生成 skillOptions */
+  /** 初始化时拉取全部技能 */
   useEffect(() => {
     getFlowList({ page: '1', page_size: '100' }).then((res) => {
+      setAllFlowList(res.list || []);
       setFlowList(res.list || []);
       setTotal(res.total || 0);
     });
   }, []);
 
-  /** 从 flowList 动态派生技能选项 */
+  /** 从完整列表动态派生技能选项 */
   const skillOptions = useMemo(
     () =>
-      flowList.map((item) => ({
+      allFlowList.map((item) => ({
         label: item.description,
-        value: item.description,
+        value: item.flow_id,
       })),
-    [flowList],
+    [allFlowList],
   );
 
   const fetchFlowList = async (params: FlowListParams) => {
@@ -73,15 +76,17 @@ const useSkillModel = () => {
   const removeFlow = async (id: number) => {
     await deleteFlow(id);
     setFlowList((prev) => prev.filter((item) => item.id !== id));
+    setAllFlowList((prev) => prev.filter((item) => item.id !== id));
     setTotal((prev) => prev - 1);
     message.success('删除成功');
   };
 
   const toggleFlowStatus = async (id: number, status: 0 | 1) => {
     await updateFlowStatus(id, status);
-    setFlowList((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, status } : item)),
-    );
+    const updater = (prev: FlowInfo[]) =>
+      prev.map((item) => (item.id === id ? { ...item, status } : item));
+    setFlowList(updater);
+    setAllFlowList(updater);
     message.success('状态更新成功');
   };
 
