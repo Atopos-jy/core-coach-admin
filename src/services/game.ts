@@ -5,6 +5,9 @@
  */
 
 import type {
+  AdminFavoriteDetail,
+  AdminFavoriteListParams,
+  AdminFavoriteListResponse,
   GameInfo,
   GameListParams,
   GameListResponse,
@@ -126,6 +129,25 @@ export const exportGamePlans = (ids: number[]) => {
   return http.download('/admin/game/plans/export', { ids });
 };
 
+/**
+ * 收藏单个游戏方案
+ */
+export const favoriteGamePlan = (id: number) => {
+  return http.post<{ record_id: number; message: string }>(
+    `/admin/game/plans/${id}/favorite`,
+  );
+};
+
+/**
+ * 批量收藏游戏方案
+ */
+export const batchFavoriteGamePlans = (ids: number[]) => {
+  return http.post<{ success_count: number }>(
+    '/admin/game/plans/batch-favorite',
+    { ids },
+  );
+};
+
 // ==================== 游戏类型管理 ====================
 
 /**
@@ -170,4 +192,44 @@ export const updateGamePropertyStatus = (id: number, status: 0 | 1) => {
  */
 export const deleteGameProperty = (id: number) => {
   return http.delete<void>(`/admin/game/types/${id}`);
+};
+
+// ==================== 管理员收藏 ====================
+
+/**
+ * 获取管理员收藏列表
+ */
+export const getAdminFavorites = (params: AdminFavoriteListParams) => {
+  return http.get<AdminFavoriteListResponse>('/admin/game/favorites', params);
+};
+
+/**
+ * 获取管理员收藏详情
+ */
+export const getAdminFavoriteDetail = (id: number) => {
+  return http.get<AdminFavoriteDetail>(`/admin/game/favorites/${id}`);
+};
+
+/**
+ * 删除单个管理员收藏
+ */
+export const deleteAdminFavorite = (id: number) => {
+  return http.delete<void>(`/admin/game/favorites/${id}`);
+};
+
+/**
+ * 批量删除管理员收藏
+ */
+export const batchDeleteAdminFavorites = (ids: number[]) => {
+  return http.post<{ success_count: number }>(
+    '/admin/game/favorites/batch-delete',
+    { ids },
+  );
+};
+
+/**
+ * 导出管理员收藏
+ */
+export const exportAdminFavorites = (ids: number[]) => {
+  return http.download('/admin/game/favorites/export', { ids });
 };

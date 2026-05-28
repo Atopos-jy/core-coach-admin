@@ -57,11 +57,14 @@ export interface GameListResponse {
  */
 export interface GamePlanInfo {
   id: number;
-  record_id: number;
+  record_id?: number;
   game_name: string;
   game_type: string;
   age: number;
-  collection_time: string;
+  music_url?: string;
+  created_at?: string;
+  is_admin_collected?: number;
+  collection_time?: string;
 }
 
 /**
@@ -96,4 +99,56 @@ export interface GamePlanDetail {
   generated_content: string;
   music_url: string;
   collection_time: string;
+}
+
+// ==================== 管理员收藏 ====================
+
+/**
+ * 管理员收藏信息
+ */
+export interface AdminFavoriteInfo {
+  id: number;
+  record_id: number;
+  game_name: string;
+  game_type: string;
+  age: number;
+  source_type: 'admin_manual' | 'user_favorite';
+  collected_at: string;
+}
+
+/**
+ * 管理员收藏列表查询参数
+ */
+export interface AdminFavoriteListParams {
+  page?: number;
+  page_size?: number;
+  game_name?: string;
+  game_type?: string;
+  source_type?: string;
+}
+
+/**
+ * 管理员收藏列表响应
+ */
+export interface AdminFavoriteListResponse {
+  list: AdminFavoriteInfo[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
+/**
+ * 管理员收藏详情
+ */
+export interface AdminFavoriteDetail {
+  id: number;
+  record_id: number;
+  game_name: string;
+  game_type: string;
+  scene_template: string;
+  age: number;
+  generated_content: string;
+  music_url: string;
+  source_type: string;
+  collected_at: string;
 }
