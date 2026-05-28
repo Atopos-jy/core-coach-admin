@@ -1,13 +1,17 @@
 import { handleLogout } from '@/utils/auth';
 import {
   BellOutlined,
+  CheckOutlined,
   CloseOutlined,
   CloseSquareOutlined,
   ColumnWidthOutlined,
+  DeleteOutlined,
   DownOutlined,
   FullscreenExitOutlined,
   FullscreenOutlined,
+  LockOutlined,
   QuestionCircleOutlined,
+  SafetyOutlined,
 } from '@ant-design/icons';
 import { history, useLocation, useModel, useSelectedRoutes } from '@umijs/max';
 import {
@@ -15,15 +19,30 @@ import {
   Badge,
   Breadcrumb,
   Dropdown,
+  Empty,
   MenuProps,
+  Spin,
   Tabs,
   Tooltip,
 } from 'antd';
+import dayjs from 'dayjs';
+import 'dayjs/locale/zh-cn';
+import relativeTime from 'dayjs/plugin/relativeTime';
 import React, { useEffect, useState } from 'react';
+
+dayjs.extend(relativeTime);
+dayjs.locale('zh-cn');
 
 const HeaderActions: React.FC = () => {
   const { adminInfo } = useModel('admin');
-  const { unreadCount } = useModel('notification');
+  const {
+    notifications,
+    unreadCount,
+    loading,
+    fetchNotifications,
+    markAllRead,
+    clearAll,
+  } = useModel('notification');
   const selectedRoutes = useSelectedRoutes();
   const location = useLocation();
   const [fullscreen, setFullscreen] = useState(false);
@@ -143,16 +162,113 @@ const HeaderActions: React.FC = () => {
           </Tooltip>
 
           {/* 通知 */}
-          <Tooltip title="通知">
-            <div
-              className="px-3 cursor-pointer hover:text-blue-500 transition-colors"
-              onClick={() => history.push('/profile')}
-            >
-              <Badge count={unreadCount} size="small" offset={[4, -2]}>
-                <BellOutlined className="text-lg" />
-              </Badge>
-            </div>
-          </Tooltip>
+          <Dropdown
+            trigger={['click']}
+            onOpenChange={(open) => {
+              if (open) fetchNotifications();
+            }}
+            dropdownRender={() => (
+              <div className="bg-white rounded-lg shadow-lg border border-gray-200 w-80 max-h-96 flex flex-col">
+                {/* 头部 */}
+                <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
+                  <span className="font-medium text-gray-800">
+                    通知{' '}
+                    {unreadCount > 0 && (
+                      <Badge
+                        count={unreadCount}
+                        size="small"
+                        className="ml-1"
+                      />
+                    )}
+                  </span>
+                  <div className="flex gap-2">
+                    <Tooltip title="全部已读">
+                      <CheckOutlined
+                        className="text-gray-400 hover:text-blue-500 cursor-pointer text-sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          markAllRead();
+                        }}
+                      />
+                    </Tooltip>
+                    <Tooltip title="清空消息">
+                      <DeleteOutlined
+                        className="text-gray-400 hover:text-red-500 cursor-pointer text-sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          clearAll();
+                        }}
+                      />
+                    </Tooltip>
+                  </div>
+                </div>
+
+                {/* 列表 */}
+                <div className="flex-1 overflow-y-auto">
+                  {loading ? (
+                    <div className="flex items-center justify-center py-8">
+                      <Spin size="small" />
+                    </div>
+                  ) : notifications.length === 0 ? (
+                    <Empty description="暂无通知" className="py-8" />
+                  ) : (
+                    notifications.map((item) => (
+                      <div
+                        key={item.id}
+                        className={`flex gap-3 px-4 py-3 hover:bg-gray-50 cursor-pointer border-b border-gray-50 transition-colors ${
+                          !item.is_read ? 'bg-blue-50/40' : ''
+                        }`}
+                        onClick={() => history.push('/profile')}
+                      >
+                        <div className="flex-shrink-0 mt-0.5">
+                          {item.type === 1 ? (
+                            <SafetyOutlined
+                              style={{ fontSize: 18, color: '#faad14' }}
+                            />
+                          ) : (
+                            <LockOutlined
+                              style={{ fontSize: 18, color: '#52c41a' }}
+                            />
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="text-sm text-gray-700 line-clamp-2">
+                            {item.content}
+                          </div>
+                          <div className="text-xs text-gray-400 mt-1">
+                            {dayjs(item.created_at).fromNow()}
+                          </div>
+                        </div>
+                        {!item.is_read && (
+                          <div className="flex-shrink-0 mt-2">
+                            <div className="w-2 h-2 rounded-full bg-blue-500" />
+                          </div>
+                        )}
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                {/* 底部 */}
+                {notifications.length > 0 && (
+                  <div
+                    className="text-center py-2 text-sm text-blue-500 hover:text-blue-600 cursor-pointer border-t border-gray-100"
+                    onClick={() => history.push('/profile')}
+                  >
+                    查看全部
+                  </div>
+                )}
+              </div>
+            )}
+          >
+            <Tooltip title="通知">
+              <div className="px-3 cursor-pointer hover:text-blue-500 transition-colors">
+                <Badge count={unreadCount} size="small" offset={[4, -2]}>
+                  <BellOutlined className="text-lg" />
+                </Badge>
+              </div>
+            </Tooltip>
+          </Dropdown>
 
           {/* 用户下拉菜单 */}
           <Dropdown

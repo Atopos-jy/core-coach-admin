@@ -73,8 +73,9 @@ export const updateEmail = (data: UpdateEmailRequest) => {
  * 获取个人消息列表
  * @returns {Promise<{ list: CenterNotificationItem[] }>} 消息列表
  */
-export const getNotifications = () => {
+export const getNotifications = (params?: { page?: number; size?: number }) => {
   return http.get<{ list: CenterNotificationItem[] }>(
     '/admin/center/notifications',
+    { page: params?.page ?? 1, size: params?.size ?? 20 },
   );
 };

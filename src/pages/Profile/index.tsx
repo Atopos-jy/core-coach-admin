@@ -33,14 +33,14 @@ const { Title, Text } = Typography;
 
 // 消息类型图标映射
 const notificationIconMap: Record<
-  string,
+  number,
   { icon: React.ReactNode; bgColor: string }
 > = {
-  安全提醒: {
+  1: {
     icon: <SafetyOutlined style={{ fontSize: 24, color: '#faad14' }} />,
     bgColor: '#fffbe6',
   },
-  登录异常提醒: {
+  2: {
     icon: <LockOutlined style={{ fontSize: 24, color: '#52c41a' }} />,
     bgColor: '#f6ffed',
   },
