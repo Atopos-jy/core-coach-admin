@@ -1,76 +1,69 @@
 import { useModel } from '@umijs/max';
 import { Form, Input, Modal, Switch } from 'antd';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 
-/**
- * 问答技能编辑弹窗
- *
- * - 弹窗开关、skillId 来自 useModel('skill')
- * - 表单字段：技能名称、工作流ID、权限标识key、是否启用
- * - 完成编辑后通过 onSuccess 回调通知父组件刷新列表
- */
 interface QnAEditModalProps {
+  open: boolean;
+  flowId: number | null;
+  onCancel: () => void;
   onSuccess?: () => void;
 }
 
-const QnAEditModal: React.FC<QnAEditModalProps> = ({ onSuccess }) => {
-  const skillModel = useModel('skill');
+const QnAEditModal: React.FC<QnAEditModalProps> = ({
+  open,
+  flowId,
+  onCancel,
+  onSuccess,
+}) => {
+  const PINNED_FLOW_ID = '7639722909792419886';
+  const { addFlow, editFlow, fetchFlowDetail } = useModel('skill') ?? {};
   const [form] = Form.useForm();
-  const [loading, setLoading] = React.useState(false);
+  const [loading, setLoading] = useState(false);
+  const [currentFlowId, setCurrentFlowId] = useState('');
 
-  const {
-    editModalVisible = false,
-    selectedSkillId = null,
-    closeModal = () => {},
-    fetchSkillDetail = async () => null,
-    addSkill = async () => {},
-    editSkill = async () => {},
-  } = skillModel ?? {};
-
-  const isEdit = selectedSkillId !== null;
+  const isEdit = flowId !== null;
+  const isPinned = currentFlowId === PINNED_FLOW_ID;
 
   useEffect(() => {
-    if (!editModalVisible) return;
+    if (!open) return;
 
-    if (isEdit && fetchSkillDetail && selectedSkillId) {
+    if (isEdit) {
       setLoading(true);
-      fetchSkillDetail(selectedSkillId)
+      fetchFlowDetail?.(flowId)
         .then((res) => {
-          if (res) {
-            form.setFieldsValue({
-              name: res.name,
-              workflowId: res.workflowId,
-              status: res.status === 1,
-            });
-          }
+          setCurrentFlowId(res.flow_id);
+          form.setFieldsValue({
+            description: res.description,
+            flow_id: res.flow_id,
+            status: res.status === 1,
+          });
         })
         .finally(() => setLoading(false));
     } else {
+      setCurrentFlowId('');
       form.resetFields();
       form.setFieldsValue({ status: true });
     }
-  }, [editModalVisible, selectedSkillId, isEdit]);
+  }, [open, flowId]);
 
-  const handleSubmit = async () => {
+  const handleOk = async () => {
     try {
       const values = await form.validateFields();
       setLoading(true);
       const payload = {
-        ...values,
-        page: 'qna' as const,
+        description: values.description,
+        flow_id: values.flow_id,
+        type: 1,
         status: values.status ? 1 : 0,
+        image_need: 0,
+        step_count: 0,
       };
-
       if (isEdit) {
-        await editSkill({ id: selectedSkillId!, ...payload });
+        await editFlow?.(flowId, payload);
       } else {
-        await addSkill(payload);
+        await addFlow?.(payload);
       }
-
-      closeModal();
       onSuccess?.();
-    } catch {
-      // validateFields 失败时 antd 自动显示校验信息
     } finally {
       setLoading(false);
     }
@@ -79,38 +72,27 @@ const QnAEditModal: React.FC<QnAEditModalProps> = ({ onSuccess }) => {
   return (
     <Modal
       title={isEdit ? '编辑技能' : '新建技能'}
-      open={editModalVisible}
-      onOk={handleSubmit}
-      onCancel={closeModal}
+      open={open}
+      onOk={handleOk}
+      onCancel={onCancel}
       confirmLoading={loading}
       width={520}
       okText="确定"
       cancelText="取消"
     >
       <Form form={form} layout="vertical">
-        <Form.Item
-          label="技能名称"
-          name="name"
-          rules={[{ required: true, message: '请输入技能名称' }]}
-        >
-          <Input placeholder="请输入技能名称" />
+        <Form.Item label="技能名称" name="description">
+          <Input disabled={isPinned} placeholder="请输入技能名称" />
         </Form.Item>
-
         <Form.Item
           label="工作流ID"
-          name="workflowId"
-          rules={[{ required: true, message: '请输入工作流ID' }]}
+          name="flow_id"
+          rules={isEdit ? [] : [{ required: true, message: '请输入工作流ID' }]}
         >
-          <Input placeholder="请输入工作流ID" />
+          <Input disabled={isPinned} placeholder="请输入工作流ID" />
         </Form.Item>
-
         <Form.Item label="是否启用" name="status" valuePropName="checked">
-          <div className="flex items-center">
-            <Switch checkedChildren="启用" unCheckedChildren="禁用" />
-            <span className="ml-3 text-gray-500 text-sm">
-              禁用后该技能将不可使用
-            </span>
-          </div>
+          <Switch checkedChildren="启用" unCheckedChildren="禁用" />
         </Form.Item>
       </Form>
     </Modal>

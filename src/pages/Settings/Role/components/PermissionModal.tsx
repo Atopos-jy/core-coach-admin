@@ -2,21 +2,10 @@
  * 角色权限配置弹窗
  */
 
-import { getApiPermissionAuthList } from '@/services/apiPermission';
-import { getMenuTree } from '@/services/menu';
-import { getRolePermissions, saveRolePermissions } from '@/services/role';
-import type { MenuInfo } from '@/types';
-import type { ApiPermissionAuthItem } from '@/types/apiPermission';
-import {
-  Button,
-  Checkbox,
-  Input,
-  message,
-  Modal,
-  Space,
-  Spin,
-  Tree,
-} from 'antd';
+import { assignRolePermissions, getRoleDetail } from '@/services/role';
+import type { RolePermissionItem } from '@/types';
+import { useModel } from '@umijs/max';
+import { Button, Input, message, Modal, Space, Spin, Tree } from 'antd';
 import type { DataNode } from 'antd/es/tree';
 import React, { useEffect, useMemo, useState } from 'react';
 
@@ -39,14 +28,13 @@ const PermissionModal: React.FC<PermissionModalProps> = ({
   const [saving, setSaving] = useState(false);
   const [searchKeyword, setSearchKeyword] = useState('');
 
+  const { menuTreeData, fetchMenuTree } = useModel('menu');
+  const { permissionTreeData, fetchAllPermissions } = useModel('apiPermission');
+
   // 菜单权限相关
-  const [menuTree, setMenuTree] = useState<MenuInfo[]>([]);
   const [checkedMenuKeys, setCheckedMenuKeys] = useState<number[]>([]);
 
   // API 权限相关
-  const [apiPermissions, setApiPermissions] = useState<ApiPermissionAuthItem[]>(
-    [],
-  );
   const [checkedPermissionKeys, setCheckedPermissionKeys] = useState<number[]>(
     [],
   );
@@ -54,39 +42,41 @@ const PermissionModal: React.FC<PermissionModalProps> = ({
   const loadData = async () => {
     setLoading(true);
     try {
-      const [menuResult, permResult, rolePermResult] = await Promise.allSettled(
-        [
-          getMenuTree(),
-          getApiPermissionAuthList(),
-          getRolePermissions(roleId!),
-        ],
-      );
+      const [, , roleDetail] = await Promise.allSettled([
+        fetchMenuTree(),
+        fetchAllPermissions(),
+        getRoleDetail(roleId!),
+      ]);
 
-      if (menuResult.status === 'fulfilled') {
-        const menuRes = menuResult.value;
-        setMenuTree(menuRes?.list || []);
-      } else {
-        console.error('获取菜单树失败:', menuResult.reason);
-      }
+      if (roleDetail.status === 'fulfilled') {
+        const detail = roleDetail.value;
 
-      if (permResult.status === 'fulfilled') {
-        setApiPermissions(permResult.value || []);
-      } else {
-        console.error('获取API权限列表失败:', permResult.reason);
-      }
+        // 从 menus 中提取 checked 的菜单 ID
+        const getCheckedMenuIds = (menus: typeof detail.menus): number[] =>
+          menus.reduce(
+            (ids, menu) => [
+              ...ids,
+              ...(menu.checked ? [menu.id] : []),
+              ...getCheckedMenuIds(menu.children || []),
+            ],
+            [] as number[],
+          );
+        setCheckedMenuKeys(getCheckedMenuIds(detail?.menus || []));
 
-      if (rolePermResult.status === 'fulfilled') {
-        const rolePermRes = rolePermResult.value;
-        setCheckedMenuKeys(rolePermRes?.menu_ids || []);
-        setCheckedPermissionKeys(rolePermRes?.permission_ids || []);
-      } else {
-        console.warn(
-          '获取角色权限失败（可能接口未实现）:',
-          rolePermResult.reason,
-        );
+        // 从 permissions 中提取 checked 的 API 权限 ID（is_menu: false）
+        const getCheckedPermIds = (perms: RolePermissionItem[]): number[] =>
+          perms.reduce(
+            (ids, perm) => [
+              ...ids,
+              ...(!perm.is_menu && perm.checked ? [perm.id] : []),
+              ...getCheckedPermIds(perm.children || []),
+            ],
+            [] as number[],
+          );
+        setCheckedPermissionKeys(getCheckedPermIds(detail?.permissions || []));
       }
     } catch (error) {
-      console.error('加载权限数据失败', error);
+      // 拦截器统一处理错误提示
     } finally {
       setLoading(false);
     }
@@ -99,44 +89,43 @@ const PermissionModal: React.FC<PermissionModalProps> = ({
     }
   }, [visible, roleId]);
 
-  // 将菜单树转换为 Tree 组件数据
-  const menuTreeData = useMemo((): DataNode[] => {
-    const convertTree = (menus: MenuInfo[]): DataNode[] => {
-      return menus
-        .filter((menu) => menu.status === 1)
-        .sort((a, b) => a.sort - b.sort)
-        .map((menu) => ({
-          title: menu.name,
-          key: menu.id,
-          children: menu.children ? convertTree(menu.children) : [],
-        }));
-    };
-    return convertTree(menuTree);
-  }, [menuTree]);
+  // 搜索过滤 API 权限树
+  const filteredPermissionTreeData = useMemo((): DataNode[] => {
+    if (!searchKeyword) return permissionTreeData;
 
-  // 过滤 API 权限
-  const filteredApiPermissions = useMemo(() => {
-    if (!searchKeyword) return apiPermissions;
     const keyword = searchKeyword.toLowerCase();
-    return apiPermissions.filter(
-      (perm) =>
-        perm.permission_name.toLowerCase().includes(keyword) ||
-        perm.permission_key.toLowerCase().includes(keyword),
-    );
-  }, [apiPermissions, searchKeyword]);
+    const filterTree = (nodes: DataNode[]): DataNode[] => {
+      return nodes
+        .map((node) => {
+          const title = node.title as string;
+          const children = (node.children as DataNode[]) || [];
+          const filteredChildren = filterTree(children);
+          const selfMatch = title.toLowerCase().includes(keyword);
+          if (selfMatch || filteredChildren.length > 0) {
+            return {
+              ...node,
+              children: selfMatch ? children : filteredChildren,
+            };
+          }
+          return null;
+        })
+        .filter(Boolean) as DataNode[];
+    };
+    return filterTree(permissionTreeData);
+  }, [permissionTreeData, searchKeyword]);
 
   // 全选菜单
   const handleSelectAllMenus = () => {
-    const getAllIds = (menus: MenuInfo[]): number[] => {
-      return menus.reduce((ids: number[], menu) => {
-        ids.push(menu.id);
-        if (menu.children) {
-          ids.push(...getAllIds(menu.children));
-        }
-        return ids;
-      }, []);
-    };
-    setCheckedMenuKeys(getAllIds(menuTree));
+    const getAllIds = (nodes: DataNode[]): number[] =>
+      nodes.reduce(
+        (ids, node) => [
+          ...ids,
+          node.key as number,
+          ...getAllIds((node.children as DataNode[]) || []),
+        ],
+        [] as number[],
+      );
+    setCheckedMenuKeys(getAllIds(menuTreeData));
   };
 
   // 清空菜单
@@ -146,22 +135,34 @@ const PermissionModal: React.FC<PermissionModalProps> = ({
 
   // 反选菜单
   const handleInvertMenus = () => {
-    const getAllIds = (menus: MenuInfo[]): number[] => {
-      return menus.reduce((ids: number[], menu) => {
-        ids.push(menu.id);
-        if (menu.children) {
-          ids.push(...getAllIds(menu.children));
-        }
-        return ids;
-      }, []);
-    };
-    const allIds = getAllIds(menuTree);
+    const getAllIds = (nodes: DataNode[]): number[] =>
+      nodes.reduce(
+        (ids, node) => [
+          ...ids,
+          node.key as number,
+          ...getAllIds((node.children as DataNode[]) || []),
+        ],
+        [] as number[],
+      );
+    const allIds = getAllIds(menuTreeData);
     setCheckedMenuKeys(allIds.filter((id) => !checkedMenuKeys.includes(id)));
   };
 
   // 全选 API
   const handleSelectAllApis = () => {
-    setCheckedPermissionKeys(apiPermissions.map((perm) => perm.id));
+    const getAllIds = (nodes: DataNode[]): number[] =>
+      nodes.reduce(
+        (ids, node) => [
+          ...ids,
+          ...(typeof node.key === 'number' &&
+          !String(node.key).startsWith('category')
+            ? [node.key]
+            : []),
+          ...getAllIds((node.children as DataNode[]) || []),
+        ],
+        [] as number[],
+      );
+    setCheckedPermissionKeys(getAllIds(permissionTreeData));
   };
 
   // 清空 API
@@ -171,7 +172,19 @@ const PermissionModal: React.FC<PermissionModalProps> = ({
 
   // 反选 API
   const handleInvertApis = () => {
-    const allIds = apiPermissions.map((perm) => perm.id);
+    const getAllIds = (nodes: DataNode[]): number[] =>
+      nodes.reduce(
+        (ids, node) => [
+          ...ids,
+          ...(typeof node.key === 'number' &&
+          !String(node.key).startsWith('category')
+            ? [node.key]
+            : []),
+          ...getAllIds((node.children as DataNode[]) || []),
+        ],
+        [] as number[],
+      );
+    const allIds = getAllIds(permissionTreeData);
     setCheckedPermissionKeys(
       allIds.filter((id) => !checkedPermissionKeys.includes(id)),
     );
@@ -183,10 +196,11 @@ const PermissionModal: React.FC<PermissionModalProps> = ({
 
     setSaving(true);
     try {
-      await saveRolePermissions(roleId, {
-        menu_ids: checkedMenuKeys,
-        permission_ids: checkedPermissionKeys,
-      });
+      await assignRolePermissions(
+        roleId,
+        checkedMenuKeys,
+        checkedPermissionKeys,
+      );
       message.success('权限配置保存成功');
       onSuccess();
     } catch (error) {
@@ -280,7 +294,7 @@ const PermissionModal: React.FC<PermissionModalProps> = ({
             )}
           </div>
 
-          {/* 右侧：API 权限列表 */}
+          {/* 右侧：API 权限树 */}
           <div
             style={{
               flex: 1,
@@ -293,26 +307,23 @@ const PermissionModal: React.FC<PermissionModalProps> = ({
           >
             <div style={{ fontWeight: 500, marginBottom: 12 }}>接口API权限</div>
             <Input
-              placeholder="搜索权限名称或标识"
+              placeholder="搜索权限名称"
               value={searchKeyword}
               onChange={(e) => setSearchKeyword(e.target.value)}
               style={{ marginBottom: 12 }}
               allowClear
             />
-            <Checkbox.Group
-              value={checkedPermissionKeys}
-              onChange={(checked) => {
-                setCheckedPermissionKeys(checked as number[]);
-              }}
-              style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
-            >
-              {filteredApiPermissions.map((perm) => (
-                <Checkbox key={perm.id} value={perm.id}>
-                  {perm.permission_name}
-                </Checkbox>
-              ))}
-            </Checkbox.Group>
-            {filteredApiPermissions.length === 0 && (
+            {filteredPermissionTreeData.length > 0 ? (
+              <Tree
+                checkable
+                defaultExpandAll
+                checkedKeys={checkedPermissionKeys}
+                onCheck={(checked) => {
+                  setCheckedPermissionKeys(checked as number[]);
+                }}
+                treeData={filteredPermissionTreeData}
+              />
+            ) : (
               <div style={{ color: '#999', textAlign: 'center', padding: 20 }}>
                 暂无API权限数据
               </div>

@@ -7,7 +7,7 @@ import {
   deleteApiPermission,
   getApiPermissionList,
 } from '@/services/apiPermission';
-import { getMenuPermissions, getMenuTree } from '@/services/menu';
+import { getMenuPermissions } from '@/services/menu';
 import type { ApiPermissionItem, MenuInfo } from '@/types';
 import {
   DeleteOutlined,
@@ -19,6 +19,7 @@ import {
 } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProCard, ProTable } from '@ant-design/pro-components';
+import { useModel } from '@umijs/max';
 import { Button, Input, message, Popconfirm, Switch, Tag, Tree } from 'antd';
 import type { DataNode } from 'antd/es/tree';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -31,22 +32,12 @@ const ApiPermissionManagement: React.FC = () => {
     null,
   );
 
+  const { menuList, menuTreeData, fetchMenuTree } = useModel('menu');
+
   // 菜单树相关状态
-  const [menuTree, setMenuTree] = useState<MenuInfo[]>([]);
   const [selectedMenuId, setSelectedMenuId] = useState<number | null>(null);
   const [expandedKeys, setExpandedKeys] = useState<React.Key[]>([]);
   const [searchMenu, setSearchMenu] = useState('');
-
-  // 加载菜单树
-  const fetchMenuTree = async () => {
-    try {
-      const res = await getMenuTree();
-      const list = res?.list || [];
-      setMenuTree(list);
-    } catch (error) {
-      console.error('获取菜单树失败', error);
-    }
-  };
 
   useEffect(() => {
     fetchMenuTree();
@@ -56,46 +47,30 @@ const ApiPermissionManagement: React.FC = () => {
     actionRef.current?.reload();
   }, [selectedMenuId]);
 
-  // 将菜单树转换为 Tree 组件数据
-  const menuTreeData = useMemo((): DataNode[] => {
-    const convertTree = (menus: MenuInfo[]): DataNode[] => {
-      return menus
-        .filter((menu) => menu.status === 1)
-        .sort((a, b) => a.sort - b.sort)
-        .map((menu) => ({
-          title: menu.name,
-          key: menu.id,
-          children: menu.children ? convertTree(menu.children) : [],
-        }));
+  // 搜索过滤菜单树
+  const filteredMenuTreeData = useMemo((): DataNode[] => {
+    if (!searchMenu) return menuTreeData;
+
+    const keyword = searchMenu.toLowerCase();
+    const filterTree = (nodes: DataNode[]): DataNode[] => {
+      return nodes
+        .map((node) => {
+          const title = node.title as string;
+          const children = (node.children as DataNode[]) || [];
+          const filteredChildren = filterTree(children);
+          const selfMatch = title.toLowerCase().includes(keyword);
+          if (selfMatch || filteredChildren.length > 0) {
+            return {
+              ...node,
+              children: selfMatch ? children : filteredChildren,
+            };
+          }
+          return null;
+        })
+        .filter(Boolean) as DataNode[];
     };
-
-    let nodes = convertTree(menuTree);
-
-    // 搜索过滤
-    if (searchMenu) {
-      const keyword = searchMenu.toLowerCase();
-      const filterTree = (nodes: DataNode[]): DataNode[] => {
-        return nodes
-          .map((node) => {
-            const title = node.title as string;
-            const children = (node.children as DataNode[]) || [];
-            const filteredChildren = filterTree(children);
-            const selfMatch = title.toLowerCase().includes(keyword);
-            if (selfMatch || filteredChildren.length > 0) {
-              return {
-                ...node,
-                children: selfMatch ? children : filteredChildren,
-              };
-            }
-            return null;
-          })
-          .filter(Boolean) as DataNode[];
-      };
-      nodes = filterTree(nodes);
-    }
-
-    return nodes;
-  }, [menuTree, searchMenu]);
+    return filterTree(menuTreeData);
+  }, [menuTreeData, searchMenu]);
 
   const handleEdit = (record: ApiPermissionItem) => {
     setCurrentRecord(record);
@@ -226,7 +201,7 @@ const ApiPermissionManagement: React.FC = () => {
                       return keys;
                     }, []);
                   };
-                  setExpandedKeys(getAllKeys(menuTree));
+                  setExpandedKeys(getAllKeys(menuList));
                 }
               }}
             />
@@ -248,7 +223,7 @@ const ApiPermissionManagement: React.FC = () => {
           <div
             style={{ padding: '0 16px 12px', maxHeight: 500, overflow: 'auto' }}
           >
-            {menuTreeData.length > 0 ? (
+            {filteredMenuTreeData.length > 0 ? (
               <Tree
                 showLine
                 expandedKeys={expandedKeys}
@@ -258,7 +233,7 @@ const ApiPermissionManagement: React.FC = () => {
                   const key = keys[0] as number | undefined;
                   setSelectedMenuId(key ?? null);
                 }}
-                treeData={menuTreeData}
+                treeData={filteredMenuTreeData}
               />
             ) : (
               <div style={{ color: '#999', textAlign: 'center', padding: 20 }}>

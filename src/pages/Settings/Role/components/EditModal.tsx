@@ -43,8 +43,8 @@ const EditModal: React.FC<EditModalProps> = ({
         currentRecord
           ? {
               name: currentRecord.name,
-              code: currentRecord.code,
-              remark: currentRecord.remark,
+              role_key: currentRecord.role_key,
+              description: currentRecord.description,
               status: currentRecord.status,
             }
           : {
@@ -79,14 +79,14 @@ const EditModal: React.FC<EditModalProps> = ({
         rules={[{ required: true, message: '请输入角色名称' }]}
       />
       <ProFormText
-        name="code"
+        name="role_key"
         label="角色标识"
         placeholder="请输入角色标识，如：content_admin"
         rules={[{ required: true, message: '请输入角色标识' }]}
         disabled={isEdit}
       />
       <ProFormTextArea
-        name="remark"
+        name="description"
         label="角色描述"
         placeholder="请输入角色描述"
         fieldProps={{

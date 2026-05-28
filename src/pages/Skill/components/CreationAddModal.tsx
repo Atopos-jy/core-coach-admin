@@ -1,48 +1,42 @@
 import { useModel } from '@umijs/max';
-import { Form, Input, InputNumber, Modal, Switch } from 'antd';
+import { Button, Form, Input, Modal, Switch } from 'antd';
 import React, { useEffect } from 'react';
 
 interface CreationAddModalProps {
+  open: boolean;
+  onCancel: () => void;
   onSuccess?: () => void;
 }
 
-const CreationAddModal: React.FC<CreationAddModalProps> = ({ onSuccess }) => {
-  const skillModel = useModel('skill');
+const CreationAddModal: React.FC<CreationAddModalProps> = ({
+  open,
+  onCancel,
+  onSuccess,
+}) => {
+  const { addFlow } = useModel('skill') ?? {};
   const [form] = Form.useForm();
   const [loading, setLoading] = React.useState(false);
-
-  const {
-    creationModalVisible = false,
-    closeCreationModal = () => {},
-    addSkill = async () => {},
-  } = skillModel ?? {};
+  const [stepCount, setStepCount] = React.useState(1);
 
   useEffect(() => {
-    if (!creationModalVisible) return;
+    if (!open) return;
     form.resetFields();
-    form.setFieldsValue({ status: true });
-  }, [creationModalVisible]);
+    setStepCount(1);
+  }, [open]);
 
-  const handleSubmit = async () => {
+  const handleOk = async () => {
     try {
       const values = await form.validateFields();
       setLoading(true);
-      const stepConfig = Array.from({ length: values.stepCount }, (_, i) => ({
-        id: `step_${i + 1}`,
-        title: `步骤${i + 1}`,
-        fields: [],
-        sort: i + 1,
-      }));
-      await addSkill({
-        ...values,
-        page: 'creation' as const,
+      await addFlow?.({
+        description: values.description,
+        flow_id: values.flow_id,
+        type: 0,
         status: values.status ? 1 : 0,
-        stepConfig,
+        image_need: 0,
+        step_count: values.step_count,
       });
-      closeCreationModal();
       onSuccess?.();
-    } catch {
-      // validateFields 失败时 antd 自动显示校验信息
     } finally {
       setLoading(false);
     }
@@ -51,26 +45,30 @@ const CreationAddModal: React.FC<CreationAddModalProps> = ({ onSuccess }) => {
   return (
     <Modal
       title="新建创作技能"
-      open={creationModalVisible}
-      onOk={handleSubmit}
-      onCancel={closeCreationModal}
+      open={open}
+      onOk={handleOk}
+      onCancel={onCancel}
       confirmLoading={loading}
       width={520}
       okText="确定"
       cancelText="取消"
     >
-      <Form form={form} layout="vertical">
+      <Form
+        form={form}
+        layout="vertical"
+        initialValues={{ status: true, step_count: 1 }}
+      >
         <Form.Item
-          label="技能名称"
-          name="name"
-          rules={[{ required: true, message: '请输入技能名称' }]}
+          label="描述"
+          name="description"
+          rules={[{ required: true, message: '请输入描述' }]}
         >
-          <Input placeholder="请输入技能名称" />
+          <Input placeholder="请输入描述" />
         </Form.Item>
 
         <Form.Item
           label="工作流ID"
-          name="workflowId"
+          name="flow_id"
           rules={[{ required: true, message: '请输入工作流ID' }]}
         >
           <Input placeholder="请输入工作流ID" />
@@ -78,25 +76,44 @@ const CreationAddModal: React.FC<CreationAddModalProps> = ({ onSuccess }) => {
 
         <Form.Item
           label="步骤数"
-          name="stepCount"
+          name="step_count"
           rules={[{ required: true, message: '请输入步骤数' }]}
         >
-          <InputNumber
-            min={1}
-            max={10}
-            placeholder="请输入步骤数"
-            style={{ width: '100%' }}
-          />
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            <Button
+              onClick={() => {
+                if (stepCount > 1) {
+                  const newVal = stepCount - 1;
+                  setStepCount(newVal);
+                  form.setFieldsValue({ step_count: newVal });
+                }
+              }}
+            >
+              -
+            </Button>
+            <span style={{ width: 50, textAlign: 'center', fontSize: 16 }}>
+              {stepCount}
+            </span>
+            <Button
+              onClick={() => {
+                if (stepCount < 10) {
+                  const newVal = stepCount + 1;
+                  setStepCount(newVal);
+                  form.setFieldsValue({ step_count: newVal });
+                }
+              }}
+            >
+              +
+            </Button>
+          </div>
         </Form.Item>
 
         <Form.Item label="是否启用" name="status" valuePropName="checked">
-          <div className="flex items-center">
-            <Switch checkedChildren="启用" unCheckedChildren="禁用" />
-            <span className="ml-3 text-gray-500 text-sm">
-              禁用后该技能将不可使用
-            </span>
-          </div>
+          <Switch checkedChildren="启用" unCheckedChildren="禁用" />
         </Form.Item>
+        <div className="text-gray-500 text-sm -mt-3 mb-4">
+          禁用后该技能将不可使用
+        </div>
       </Form>
     </Modal>
   );

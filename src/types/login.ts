@@ -47,3 +47,30 @@ export interface LoginFormValues extends Partial<LoginParams> {
   email?: string;
   loginType: 'account' | 'email';
 }
+
+/**
+ * 登录后获取的用户信息（/admin/auth/info 响应）
+ */
+export interface AuthInfoResponse {
+  user_id: number;
+  account: string;
+  username: string;
+  avatar_url: string;
+  email: string;
+  role_id: number;
+  role_name: string;
+  permissions: string[];
+  menus: AuthMenuItem[];
+}
+
+export interface AuthMenuItem {
+  id: number;
+  parent_id: number;
+  name: string;
+  menu_type: number;
+  route_path: string;
+  component: string;
+  icon: string;
+  sort: number;
+  children?: AuthMenuItem[];
+}

@@ -10,6 +10,7 @@ import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
 import { useModel } from '@umijs/max';
 import { Button, message, Modal, Popconfirm, Switch, Tag } from 'antd';
+import dayjs from 'dayjs';
 import React, { useEffect, useRef, useState } from 'react';
 import EditModal from './components/EditModal';
 
@@ -147,13 +148,18 @@ const AdminManagement: React.FC = () => {
       dataIndex: 'last_login_time',
       width: 170,
       search: false,
-      render: (text) => text || '-',
+      render: (_, record) =>
+        record.last_login_time
+          ? dayjs(record.last_login_time).format('YYYY-MM-DD HH:mm:ss')
+          : '-',
     },
     {
       title: '创建时间',
       dataIndex: 'created_at',
       width: 170,
       search: false,
+      render: (_, record) =>
+        dayjs(record.created_at).format('YYYY-MM-DD HH:mm:ss'),
     },
     {
       title: '操作',

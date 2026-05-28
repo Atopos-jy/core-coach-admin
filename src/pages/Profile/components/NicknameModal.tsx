@@ -33,10 +33,6 @@ const NicknameModal: React.FC<NicknameModalProps> = ({
         return;
       }
       setLoading(true);
-      // mock 保存
-      await new Promise((resolve) => {
-        setTimeout(resolve, 500);
-      });
       onSuccess(nickname);
     } catch {
       // 表单校验失败，不处理

@@ -4,11 +4,29 @@
 
 import { getMenuTree } from '@/services/menu';
 import type { MenuInfo } from '@/types';
-import { useState } from 'react';
+import type { DataNode } from 'antd/es/tree';
+import { useMemo, useState } from 'react';
 
 export default function useMenuModel() {
   const [menuList, setMenuList] = useState<MenuInfo[]>([]);
   const [loading, setLoading] = useState(false);
+
+  /**
+   * 将菜单树转换为 antd Tree 组件数据
+   */
+  const menuTreeData = useMemo((): DataNode[] => {
+    const convertTree = (menus: MenuInfo[]): DataNode[] => {
+      return menus
+        .filter((menu) => menu.status === 1)
+        .sort((a, b) => a.sort - b.sort)
+        .map((menu) => ({
+          title: menu.name,
+          key: menu.id,
+          children: menu.children ? convertTree(menu.children) : [],
+        }));
+    };
+    return convertTree(menuList);
+  }, [menuList]);
 
   /**
    * 加载菜单树
@@ -59,6 +77,7 @@ export default function useMenuModel() {
 
   return {
     menuList,
+    menuTreeData,
     loading,
     fetchMenuTree,
     refreshMenuTree,

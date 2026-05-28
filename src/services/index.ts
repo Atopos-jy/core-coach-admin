@@ -15,6 +15,17 @@ export {
   uploadFile,
 } from './action';
 
+// 个人中心相关 API
+export {
+  clearAllNotifications,
+  getCenterProfile,
+  getNotifications,
+  markAllNotificationsRead,
+  updateCenterProfile,
+  updateEmail,
+  uploadAvatar,
+} from './center';
+
 // 认证相关 API
 export {
   forgotPassword,
@@ -44,6 +55,19 @@ export {
 } from './apiPermission';
 
 export { getDashboardStats, getDashboardTimeline } from './dashboard';
+
+// 游戏方案相关 API
+export { getGamePlanDetail, getGamePlans } from './game';
+
+// 技能流程相关 API
+export {
+  createFlow,
+  deleteFlow,
+  getFlowDetail,
+  getFlowList,
+  updateFlow,
+  updateFlowStatus,
+} from './flow';
 
 // 用户相关 API
 export {
@@ -89,12 +113,11 @@ export {
 
 // 角色相关 API
 export {
-  batchDeleteRole,
+  assignRolePermissions,
   createRole,
   deleteRole,
+  getRoleDetail,
   getRoleList,
-  getRolePermissions,
-  saveRolePermissions,
   updateRole,
   updateRoleStatus,
 } from './role';
