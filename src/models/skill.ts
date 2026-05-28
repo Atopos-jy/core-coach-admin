@@ -36,7 +36,11 @@ const useSkillModel = () => {
   const fetchAllFlows = async () => {
     if (allFlowsLoaded.current) return;
     try {
-      const res = await getFlowList({ page: '1', page_size: '100' });
+      const res = await getFlowList({
+        page: '1',
+        page_size: '100',
+        status: '1',
+      });
       setAllFlowList(res.list || []);
       allFlowsLoaded.current = true;
     } catch {
