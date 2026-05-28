@@ -1,9 +1,7 @@
 import {
-  checkEmailUnique,
   updateCenterProfile,
   updateEmail as updateEmailApi,
   uploadAvatar,
-  verifyPassword,
 } from '@/services/center';
 import { forgotPassword, getUserInfo } from '@/services/login';
 import type { AuthInfoResponse } from '@/types';
@@ -102,24 +100,6 @@ const useAdminModel = () => {
     }
   };
 
-  const verifyCurrentPassword = async (password: string) => {
-    try {
-      const res = await verifyPassword(password);
-      return res?.valid ?? false;
-    } catch {
-      return false;
-    }
-  };
-
-  const checkEmailAvailable = async (email: string) => {
-    try {
-      const res = await checkEmailUnique(email);
-      return res?.available ?? false;
-    } catch {
-      return false;
-    }
-  };
-
   const updatePassword = async (
     email: string,
     captcha: string,
@@ -141,8 +121,6 @@ const useAdminModel = () => {
     updateAvatar,
     updateEmail,
     updatePassword,
-    verifyCurrentPassword,
-    checkEmailAvailable,
   };
 };
 

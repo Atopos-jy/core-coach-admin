@@ -70,28 +70,6 @@ export const updateEmail = (data: UpdateEmailRequest) => {
 };
 
 /**
- * 验证当前密码
- * @param {string} password - 当前密码
- * @returns {Promise<{ valid: boolean }>}
- */
-export const verifyPassword = (password: string) => {
-  return http.post<{ valid: boolean }>('/admin/center/verify-password', {
-    password,
-  });
-};
-
-/**
- * 检查邮箱是否已被占用
- * @param {string} email - 邮箱地址
- * @returns {Promise<{ available: boolean }>}
- */
-export const checkEmailUnique = (email: string) => {
-  return http.get<{ available: boolean }>('/admin/center/check-email', {
-    email,
-  });
-};
-
-/**
  * 获取个人消息列表
  * @returns {Promise<{ list: CenterNotificationItem[] }>} 消息列表
  */

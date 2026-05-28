@@ -1,4 +1,3 @@
-import { useModel } from '@umijs/max';
 import {
   Button,
   Form,
@@ -9,7 +8,7 @@ import {
   Space,
   Typography,
 } from 'antd';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 const { Text } = Typography;
 
@@ -17,10 +16,10 @@ interface EmailModalProps {
   visible: boolean;
   currentEmail: string;
   onCancel: () => void;
-  onSuccess: (password: string, newEmail: string) => void;
+  onSuccess: (password: string, newEmail: string) => Promise<void> | void;
 }
 
-type Step = 'password' | 'email' | 'success';
+type Step = 'form' | 'success';
 
 const EmailModal: React.FC<EmailModalProps> = ({
   visible,
@@ -29,26 +28,21 @@ const EmailModal: React.FC<EmailModalProps> = ({
   onSuccess,
 }) => {
   const [form] = Form.useForm();
-  const [step, setStep] = useState<Step>('password');
+  const [step, setStep] = useState<Step>('form');
   const [loading, setLoading] = useState(false);
-  const [emailCheckStatus, setEmailCheckStatus] = useState<
-    '' | 'checking' | 'available' | 'taken'
-  >('');
+  const [submittedEmail, setSubmittedEmail] = useState('');
   const [countdown, setCountdown] = useState(0);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
-  const debounceRef = useRef<NodeJS.Timeout | null>(null);
-  const { verifyCurrentPassword, checkEmailAvailable } = useModel('admin');
 
   useEffect(() => {
     if (visible) {
       form.resetFields();
-      setStep('password');
-      setEmailCheckStatus('');
+      setStep('form');
+      setSubmittedEmail('');
       setCountdown(0);
     }
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
-      if (debounceRef.current) clearTimeout(debounceRef.current);
     };
   }, [visible, form]);
 
@@ -64,71 +58,24 @@ const EmailModal: React.FC<EmailModalProps> = ({
       });
     }, 1000);
   };
-  // Step 1: verify password
-  const handleVerifyPassword = async () => {
-    try {
-      const values = await form.validateFields(['password']);
-      setLoading(true);
-      const valid = await verifyCurrentPassword(values.password);
-      if (valid) {
-        setStep('email');
-        form.setFieldsValue({ password: values.password });
-      } else {
-        message.error('当前密码错误，请重试');
-      }
-    } catch {
-      // validation failed
-    } finally {
-      setLoading(false);
-    }
-  };
 
-  // Step 2: debounce check email unique
-  const handleEmailChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      const email = e.target.value.trim();
-      setEmailCheckStatus('');
-
-      if (debounceRef.current) clearTimeout(debounceRef.current);
-
-      if (!email) return;
-
-      const emailRegex = /^[^\s@]+@([^\s@]+\.)+[^\s@]+$/;
-      if (!emailRegex.test(email)) return;
-
-      if (email === currentEmail) return;
-
-      setEmailCheckStatus('checking');
-      debounceRef.current = setTimeout(async () => {
-        const available = await checkEmailAvailable(email);
-        setEmailCheckStatus(available ? 'available' : 'taken');
-      }, 500);
-    },
-    [currentEmail, checkEmailAvailable],
-  );
-
-  // Step 2: submit
   const handleSubmit = async () => {
     try {
-      const values = await form.validateFields(['email']);
-      const email = values.email.trim();
+      const values = await form.validateFields();
+      const email = values.new_email.trim();
 
       if (email === currentEmail) {
         message.warning('新邮箱不能与当前邮箱相同');
         return;
       }
 
-      if (emailCheckStatus === 'taken') {
-        message.warning('该邮箱已被其他账号绑定');
-        return;
-      }
-
       setLoading(true);
-      onSuccess(values.password, email);
+      await onSuccess(values.cur_password, email);
+      setSubmittedEmail(email);
       setStep('success');
       startCountdown();
     } catch {
-      // validation failed
+      // interceptor handles error display
     } finally {
       setLoading(false);
     }
@@ -138,65 +85,24 @@ const EmailModal: React.FC<EmailModalProps> = ({
     if (countdown > 0) return;
     try {
       const values = form.getFieldsValue();
-      onSuccess(values.password, values.email.trim());
+      await onSuccess(values.cur_password, values.new_email.trim());
       startCountdown();
       message.success('验证邮件已重新发送');
     } catch {
-      // ignore
+      // interceptor handles error display
     }
   };
 
   const handleCancel = () => {
     if (timerRef.current) clearInterval(timerRef.current);
-    if (debounceRef.current) clearTimeout(debounceRef.current);
     form.resetFields();
-    setStep('password');
-    setEmailCheckStatus('');
+    setStep('form');
+    setSubmittedEmail('');
     setCountdown(0);
     onCancel();
   };
 
-  const getTitle = () => {
-    switch (step) {
-      case 'password':
-        return '身份验证';
-      case 'email':
-        return '修改邮箱';
-      case 'success':
-        return '验证邮件已发送';
-    }
-  };
-
-  const emailHelp = () => {
-    if (emailCheckStatus === 'checking') return '正在检查邮箱...';
-    if (emailCheckStatus === 'taken') return '该邮箱已被其他账号绑定';
-    if (emailCheckStatus === 'available') return '邮箱可用';
-    return undefined;
-  };
-
-  const emailValidateStatus = () => {
-    if (emailCheckStatus === 'checking') return 'validating' as const;
-    if (emailCheckStatus === 'taken') return 'error' as const;
-    if (emailCheckStatus === 'available') return 'success' as const;
-    return undefined;
-  };
-
-  const renderStepPassword = () => (
-    <Form form={form} layout="vertical" style={{ marginTop: 16 }}>
-      <Form.Item>
-        <Text type="secondary">为了账号安全，请先验证当前密码</Text>
-      </Form.Item>
-      <Form.Item
-        name="password"
-        label="当前密码"
-        rules={[{ required: true, message: '请输入当前密码' }]}
-      >
-        <Input.Password placeholder="请输入当前密码" />
-      </Form.Item>
-    </Form>
-  );
-
-  const renderStepEmail = () => (
+  const renderForm = () => (
     <Form form={form} layout="vertical" style={{ marginTop: 16 }}>
       <Form.Item>
         <Text type="secondary">
@@ -204,10 +110,15 @@ const EmailModal: React.FC<EmailModalProps> = ({
         </Text>
       </Form.Item>
       <Form.Item
-        name="email"
+        name="cur_password"
+        label="当前密码"
+        rules={[{ required: true, message: '请输入当前密码' }]}
+      >
+        <Input.Password placeholder="请输入当前密码" />
+      </Form.Item>
+      <Form.Item
+        name="new_email"
         label="新邮箱"
-        validateStatus={emailValidateStatus()}
-        help={emailHelp()}
         rules={[
           { required: true, message: '请输入新邮箱' },
           { type: 'email', message: '请输入正确的邮箱格式' },
@@ -221,25 +132,22 @@ const EmailModal: React.FC<EmailModalProps> = ({
           },
         ]}
       >
-        <Input placeholder="请输入新邮箱" onChange={handleEmailChange} />
+        <Input placeholder="请输入新邮箱" />
       </Form.Item>
     </Form>
   );
 
-  const renderStepSuccess = () => (
+  const renderSuccess = () => (
     <Result
       status="success"
       title="验证邮件已发送"
-      subTitle={`我们向 ${form.getFieldValue(
-        'email',
-      )} 发送了一封确认邮件，请前往收件箱点击链接完成邮箱修改。`}
+      subTitle={`我们向 ${submittedEmail} 发送了一封确认邮件，请前往收件箱点击链接完成邮箱修改。`}
       extra={
         <Space>
           <Button
             type="primary"
             onClick={() => {
-              const email = form.getFieldValue('email') as string;
-              const domain = email.split('@')[1];
+              const domain = submittedEmail.split('@')[1];
               window.open(`https://mail.${domain}`, '_blank');
             }}
           >
@@ -261,25 +169,7 @@ const EmailModal: React.FC<EmailModalProps> = ({
         </Button>,
       ];
     }
-    if (step === 'password') {
-      return [
-        <Button key="cancel" onClick={handleCancel}>
-          取消
-        </Button>,
-        <Button
-          key="next"
-          type="primary"
-          loading={loading}
-          onClick={handleVerifyPassword}
-        >
-          下一步
-        </Button>,
-      ];
-    }
     return [
-      <Button key="back" onClick={() => setStep('password')}>
-        上一步
-      </Button>,
       <Button key="cancel" onClick={handleCancel}>
         取消
       </Button>,
@@ -287,7 +177,6 @@ const EmailModal: React.FC<EmailModalProps> = ({
         key="submit"
         type="primary"
         loading={loading}
-        disabled={emailCheckStatus === 'taken'}
         onClick={handleSubmit}
       >
         提交修改
@@ -297,16 +186,15 @@ const EmailModal: React.FC<EmailModalProps> = ({
 
   return (
     <Modal
-      title={getTitle()}
+      title={step === 'form' ? '修改邮箱' : '验证邮件已发送'}
       open={visible}
       onCancel={handleCancel}
       footer={getFooter()}
       destroyOnClose
       width={480}
     >
-      {step === 'password' && renderStepPassword()}
-      {step === 'email' && renderStepEmail()}
-      {step === 'success' && renderStepSuccess()}
+      {step === 'form' && renderForm()}
+      {step === 'success' && renderSuccess()}
     </Modal>
   );
 };
