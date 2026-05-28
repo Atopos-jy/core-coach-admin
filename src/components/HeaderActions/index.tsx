@@ -168,8 +168,8 @@ const HeaderActions: React.FC = () => {
             }}
           >
             <div className="flex items-center gap-2 px-3 cursor-pointer hover:bg-gray-50 rounded transition-colors">
-              <Avatar src={adminInfo?.avatar} size="small">
-                {adminInfo?.username?.[0]?.toUpperCase() || 'U'}
+              <Avatar src={adminInfo?.avatar_url} size="small">
+                {adminInfo?.user_name?.[0]?.toUpperCase() || 'U'}
               </Avatar>
               <span className="text-sm text-gray-600">
                 {adminInfo?.user_name || adminInfo?.account}
