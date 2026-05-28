@@ -39,8 +39,16 @@ export interface UpdateProfileRequest {
  * 个人中心 - 修改邮箱请求
  */
 export interface UpdateEmailRequest {
-  Captcha: string; // 验证码，6位数字
-  NewEmail: string; // 新邮箱
+  cur_password: string; // 当前密码
+  new_email: string; // 新邮箱
+}
+
+/**
+ * 个人中心 - 修改邮箱响应
+ */
+export interface UpdateEmailResponse {
+  id: string;
+  email: string;
 }
 
 /**

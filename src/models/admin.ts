@@ -1,7 +1,9 @@
 import {
+  checkEmailUnique,
   updateCenterProfile,
   updateEmail as updateEmailApi,
   uploadAvatar,
+  verifyPassword,
 } from '@/services/center';
 import { forgotPassword, getUserInfo } from '@/services/login';
 import type { AuthInfoResponse } from '@/types';
@@ -88,15 +90,33 @@ const useAdminModel = () => {
     }
   };
 
-  const updateEmail = async (Captcha: string, NewEmail: string) => {
+  const updateEmail = async (cur_password: string, new_email: string) => {
     try {
-      const res = await updateEmailApi({ Captcha, NewEmail });
+      const res = await updateEmailApi({ cur_password, new_email });
       if (res) {
         setAdminInfo((prev) => ({ ...prev, email: res.email }));
         message.success('邮箱修改成功');
       }
     } catch (error) {
       console.error('修改邮箱失败:', error);
+    }
+  };
+
+  const verifyCurrentPassword = async (password: string) => {
+    try {
+      const res = await verifyPassword(password);
+      return res?.valid ?? false;
+    } catch {
+      return false;
+    }
+  };
+
+  const checkEmailAvailable = async (email: string) => {
+    try {
+      const res = await checkEmailUnique(email);
+      return res?.available ?? false;
+    } catch {
+      return false;
     }
   };
 
@@ -121,6 +141,8 @@ const useAdminModel = () => {
     updateAvatar,
     updateEmail,
     updatePassword,
+    verifyCurrentPassword,
+    checkEmailAvailable,
   };
 };
 

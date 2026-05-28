@@ -8,6 +8,7 @@ import type {
   CenterNotificationItem,
   CenterProfile,
   UpdateEmailRequest,
+  UpdateEmailResponse,
   UpdateProfileRequest,
 } from '@/types';
 import { http } from './request';
@@ -56,16 +57,38 @@ export const clearAllNotifications = () => {
 export const uploadAvatar = (file: File) => {
   const formData = new FormData();
   formData.append('file', file);
-  return http.post<AvatarUploadResponse>('/admin/center/avatar', formData);
+  return http.upload<AvatarUploadResponse>('/admin/center/avatar', formData);
 };
 
 /**
  * 修改邮箱
  * @param {UpdateEmailRequest} data - 邮箱修改参数
- * @returns {Promise<{ id: string; email: string }>}
+ * @returns {Promise<UpdateEmailResponse>}
  */
 export const updateEmail = (data: UpdateEmailRequest) => {
-  return http.put<{ id: string; email: string }>('/admin/center/email', data);
+  return http.put<UpdateEmailResponse>('/admin/center/email', data);
+};
+
+/**
+ * 验证当前密码
+ * @param {string} password - 当前密码
+ * @returns {Promise<{ valid: boolean }>}
+ */
+export const verifyPassword = (password: string) => {
+  return http.post<{ valid: boolean }>('/admin/center/verify-password', {
+    password,
+  });
+};
+
+/**
+ * 检查邮箱是否已被占用
+ * @param {string} email - 邮箱地址
+ * @returns {Promise<{ available: boolean }>}
+ */
+export const checkEmailUnique = (email: string) => {
+  return http.get<{ available: boolean }>('/admin/center/check-email', {
+    email,
+  });
 };
 
 /**
