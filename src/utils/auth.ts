@@ -76,6 +76,12 @@ export function clearAuth(): void {
 }
 
 // 过期判断
+export function isAccessTokenExpired(): boolean {
+  const expiresAt = getAccessTokenExpiresAt();
+  if (!expiresAt) return false;
+  return expiresAt <= Date.now();
+}
+
 export function isAccessTokenExpiringSoon(): boolean {
   const expiresAt = getAccessTokenExpiresAt();
   if (!expiresAt) return true;
@@ -195,7 +201,7 @@ export const handleLogout = async (): Promise<void> => {
 };
 
 export const isLoggedIn = (): boolean => {
-  return !!getAccessToken();
+  return !!getAccessToken() && !isAccessTokenExpired();
 };
 
 export const getCurrentUser = () => {
