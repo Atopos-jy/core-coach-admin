@@ -8,6 +8,7 @@ import type {
   CenterNotificationItem,
   CenterProfile,
   UpdateEmailRequest,
+  UpdateEmailResponse,
   UpdateProfileRequest,
 } from '@/types';
 import { http } from './request';
@@ -56,24 +57,25 @@ export const clearAllNotifications = () => {
 export const uploadAvatar = (file: File) => {
   const formData = new FormData();
   formData.append('file', file);
-  return http.post<AvatarUploadResponse>('/admin/center/avatar', formData);
+  return http.upload<AvatarUploadResponse>('/admin/center/avatar', formData);
 };
 
 /**
  * 修改邮箱
  * @param {UpdateEmailRequest} data - 邮箱修改参数
- * @returns {Promise<{ id: string; email: string }>}
+ * @returns {Promise<UpdateEmailResponse>}
  */
 export const updateEmail = (data: UpdateEmailRequest) => {
-  return http.put<{ id: string; email: string }>('/admin/center/email', data);
+  return http.put<UpdateEmailResponse>('/admin/center/email', data);
 };
 
 /**
  * 获取个人消息列表
  * @returns {Promise<{ list: CenterNotificationItem[] }>} 消息列表
  */
-export const getNotifications = () => {
+export const getNotifications = (params?: { page?: number; size?: number }) => {
   return http.get<{ list: CenterNotificationItem[] }>(
     '/admin/center/notifications',
+    { page: params?.page ?? 1, size: params?.size ?? 20 },
   );
 };

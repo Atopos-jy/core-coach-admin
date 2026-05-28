@@ -84,6 +84,11 @@ export default defineConfig({
           component: './Game/List',
         },
         {
+          path: '/game/admin',
+          name: '管理员收藏',
+          component: './Game/Admin',
+        },
+        {
           path: '/game/property',
           name: '游戏类型',
           component: './Game/Property',
