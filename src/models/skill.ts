@@ -12,7 +12,7 @@ import {
 } from '@/services/flow';
 import type { FlowInfo, FlowListParams } from '@/types/flow';
 import { message } from 'antd';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 
 const useSkillModel = () => {
   /** 完整技能列表（不受 type 过滤影响，用于 skillOptions） */
@@ -20,15 +20,7 @@ const useSkillModel = () => {
   const [flowList, setFlowList] = useState<FlowInfo[]>([]);
   const [total, setTotal] = useState(0);
   const [listLoading, setListLoading] = useState(false);
-
-  /** 初始化时拉取全部技能 */
-  useEffect(() => {
-    getFlowList({ page: '1', page_size: '100' }).then((res) => {
-      setAllFlowList(res.list || []);
-      setFlowList(res.list || []);
-      setTotal(res.total || 0);
-    });
-  }, []);
+  const allFlowsLoaded = useRef(false);
 
   /** 从完整列表动态派生技能选项 */
   const skillOptions = useMemo(
@@ -39,6 +31,18 @@ const useSkillModel = () => {
       })),
     [allFlowList],
   );
+
+  /** 按需加载全部技能（供 skillOptions 使用，带缓存） */
+  const fetchAllFlows = async () => {
+    if (allFlowsLoaded.current) return;
+    try {
+      const res = await getFlowList({ page: '1', page_size: '100' });
+      setAllFlowList(res.list || []);
+      allFlowsLoaded.current = true;
+    } catch {
+      // ignore
+    }
+  };
 
   const fetchFlowList = async (params: FlowListParams) => {
     setListLoading(true);
@@ -95,6 +99,7 @@ const useSkillModel = () => {
     total,
     listLoading,
     skillOptions,
+    fetchAllFlows,
     fetchFlowList,
     fetchFlowDetail,
     addFlow,

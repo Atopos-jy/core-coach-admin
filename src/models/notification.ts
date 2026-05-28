@@ -4,6 +4,7 @@ import {
   markAllNotificationsRead,
 } from '@/services/center';
 import type { CenterNotificationItem } from '@/types';
+import { isLoggedIn } from '@/utils/auth';
 import { message } from 'antd';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -20,15 +21,19 @@ const useNotificationModel = () => {
       if (res?.list) {
         setNotifications(res.list);
       }
-    } catch (error) {
-      console.error('获取消息列表失败:', error);
+    } catch (error: any) {
+      if (error?.message !== 'AUTH_REDIRECT') {
+        console.error('获取消息列表失败:', error);
+      }
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchNotifications();
+    if (isLoggedIn()) {
+      fetchNotifications();
+    }
   }, [fetchNotifications]);
 
   const unreadCount = notifications.filter((n) => !n.is_read).length;

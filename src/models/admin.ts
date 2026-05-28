@@ -5,6 +5,7 @@ import {
 } from '@/services/center';
 import { forgotPassword, getUserInfo } from '@/services/login';
 import type { AuthInfoResponse } from '@/types';
+import { isLoggedIn } from '@/utils/auth';
 import { message } from 'antd';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -48,15 +49,19 @@ const useAdminModel = () => {
           permissions: res.permissions,
         });
       }
-    } catch (error) {
-      console.error('获取管理员信息失败:', error);
+    } catch (error: any) {
+      if (error?.message !== 'AUTH_REDIRECT') {
+        console.error('获取管理员信息失败:', error);
+      }
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchAdminInfo();
+    if (isLoggedIn()) {
+      fetchAdminInfo();
+    }
   }, [fetchAdminInfo]);
 
   const updateNickname = async (user_name: string) => {
