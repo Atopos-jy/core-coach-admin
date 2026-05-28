@@ -155,6 +155,16 @@ const GameList: React.FC = () => {
       search: false,
     },
     {
+      title: '收藏人',
+      dataIndex: 'user_nick_name',
+      width: 160,
+      search: false,
+      render: (_, record) => {
+        const name = record.user_nick_name || '-';
+        return `${name} (ID: ${record.user_id})`;
+      },
+    },
+    {
       title: '收藏状态',
       dataIndex: 'is_admin_collected',
       width: 100,

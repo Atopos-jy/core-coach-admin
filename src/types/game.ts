@@ -58,6 +58,8 @@ export interface GameListResponse {
 export interface GamePlanInfo {
   id: number;
   record_id?: number;
+  user_id: number;
+  user_nick_name: string;
   game_name: string;
   game_type: string;
   age: number;
@@ -109,6 +111,8 @@ export interface GamePlanDetail {
 export interface AdminFavoriteInfo {
   id: number;
   record_id: number;
+  user_id: number;
+  user_nick_name: string;
   game_name: string;
   game_type: string;
   age: number;
