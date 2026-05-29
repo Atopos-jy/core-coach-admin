@@ -25,7 +25,8 @@ export const PERMISSION_CATEGORY_MAP: Record<number, string> = {
   17: '菜单管理',
   18: 'API权限管理',
   19: '个人中心',
-  20: '管理员收藏',
+  20: '游戏详情',
+  22: '管理员收藏',
 };
 
 /**

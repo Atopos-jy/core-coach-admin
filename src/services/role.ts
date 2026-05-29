@@ -60,11 +60,17 @@ export const updateRoleStatus = (id: number, status: number) => {
 /**
  * 给角色分配权限
  * @param {number} id - 角色ID
- * @param {number[]} permissionIds - 权限ID数组
+ * @param {number[]} menuIds - 菜单ID数组
+ * @param {number[]} permissionIds - API权限ID数组
  * @returns {Promise<void>}
  */
-export const assignRolePermissions = (id: number, permissionIds: number[]) => {
+export const assignRolePermissions = (
+  id: number,
+  menuIds: number[],
+  permissionIds: number[],
+) => {
   return http.post<void>(`/roles/${id}/auth`, {
+    menu_ids: menuIds,
     permission_ids: permissionIds,
   });
 };
