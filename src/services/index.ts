@@ -78,15 +78,6 @@ export {
   updateUser,
 } from './user';
 
-// 等级相关 API
-export {
-  createLevel,
-  deleteLevel,
-  getLevelList,
-  updateLevel,
-  updateLevelOrder,
-} from './level';
-
 // 日志相关 API
 export { exportLogList, getLogList } from './log';
 

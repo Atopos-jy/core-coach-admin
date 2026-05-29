@@ -17,7 +17,7 @@ export default function useMenuModel() {
   const menuTreeData = useMemo((): DataNode[] => {
     const convertTree = (menus: MenuInfo[]): DataNode[] => {
       return menus
-        .filter((menu) => menu.status === 1)
+        .filter((menu) => menu.status === 1 && menu.hide_in_menu === 0)
         .sort((a, b) => a.sort - b.sort)
         .map((menu) => ({
           title: menu.name,

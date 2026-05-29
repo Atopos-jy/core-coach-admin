@@ -279,8 +279,38 @@ const ApiPermissionManagement: React.FC = () => {
                   total: res?.total || 0,
                 };
               }
-              const res = await getMenuPermissions(selectedMenuId);
-              const list = Array.isArray(res) ? res : [];
+
+              // 递归收集当前菜单及其所有子菜单的 ID
+              const collectMenuIds = (
+                menus: MenuInfo[],
+                targetId: number,
+              ): number[] => {
+                for (const menu of menus) {
+                  if (menu.id === targetId) {
+                    const ids = [menu.id];
+                    const collectChildren = (children?: MenuInfo[]) => {
+                      if (!children) return;
+                      for (const child of children) {
+                        ids.push(child.id);
+                        collectChildren(child.children);
+                      }
+                    };
+                    collectChildren(menu.children);
+                    return ids;
+                  }
+                  if (menu.children) {
+                    const found = collectMenuIds(menu.children, targetId);
+                    if (found.length > 0) return found;
+                  }
+                }
+                return [];
+              };
+
+              const menuIds = collectMenuIds(menuList, selectedMenuId);
+              const results = await Promise.all(
+                menuIds.map((id) => getMenuPermissions(id)),
+              );
+              const list = results.filter((res) => Array.isArray(res)).flat();
               return {
                 data: list,
                 success: true,
