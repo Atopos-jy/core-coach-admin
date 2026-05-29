@@ -18,12 +18,14 @@ import { getTagColor } from '@/utils/tagColor';
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
+import { useAccess } from '@umijs/max';
 import { Button, Modal, Space, Switch, Tag, message } from 'antd';
 import dayjs from 'dayjs';
 import React, { useRef, useState } from 'react';
 import EditModal from './components/EditModal';
 
 const GamePropertyPage: React.FC = () => {
+  const access = useAccess();
   const actionRef = useRef<ActionType>();
   const [editVisible, setEditVisible] = useState(false);
   const [currentRecord, setCurrentRecord] = useState<GamePropertyInfo | null>(
@@ -114,6 +116,7 @@ const GamePropertyPage: React.FC = () => {
           checked={record.status === 1}
           checkedChildren="启用"
           unCheckedChildren="禁用"
+          disabled={!access.hasPermission('admin:game-property:status')}
           onChange={(checked) => handleStatusChange(record, checked)}
         />
       ),
@@ -136,22 +139,26 @@ const GamePropertyPage: React.FC = () => {
       fixed: 'right',
       render: (_, record) => (
         <Space size="middle">
-          <a
-            onClick={() => handleEdit(record)}
-            style={{ color: '#fa8c16' }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = '#c46210')}
-            onMouseLeave={(e) => (e.currentTarget.style.color = '#fa8c16')}
-          >
-            <EditOutlined /> 编辑
-          </a>
-          <a
-            onClick={() => handleDelete(record)}
-            style={{ color: '#ff4d4f' }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = '#cf1322')}
-            onMouseLeave={(e) => (e.currentTarget.style.color = '#ff4d4f')}
-          >
-            <DeleteOutlined /> 删除
-          </a>
+          {access.hasPermission('admin:game-property:update') && (
+            <a
+              onClick={() => handleEdit(record)}
+              style={{ color: '#fa8c16' }}
+              onMouseEnter={(e) => (e.currentTarget.style.color = '#c46210')}
+              onMouseLeave={(e) => (e.currentTarget.style.color = '#fa8c16')}
+            >
+              <EditOutlined /> 编辑
+            </a>
+          )}
+          {access.hasPermission('admin:game-property:delete') && (
+            <a
+              onClick={() => handleDelete(record)}
+              style={{ color: '#ff4d4f' }}
+              onMouseEnter={(e) => (e.currentTarget.style.color = '#cf1322')}
+              onMouseLeave={(e) => (e.currentTarget.style.color = '#ff4d4f')}
+            >
+              <DeleteOutlined /> 删除
+            </a>
+          )}
         </Space>
       ),
     },
@@ -165,14 +172,16 @@ const GamePropertyPage: React.FC = () => {
         rowKey="id"
         search={{ labelWidth: 'auto' }}
         toolBarRender={() => [
-          <Button
-            key="add"
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={handleAdd}
-          >
-            新增类型
-          </Button>,
+          access.hasPermission('admin:game-property:create') && (
+            <Button
+              key="add"
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={handleAdd}
+            >
+              新增类型
+            </Button>
+          ),
         ]}
         request={async (params) => {
           const queryParams: GamePropertyListParams = {

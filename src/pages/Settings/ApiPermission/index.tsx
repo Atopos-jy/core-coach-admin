@@ -19,13 +19,14 @@ import {
 } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProCard, ProTable } from '@ant-design/pro-components';
-import { useModel } from '@umijs/max';
+import { useAccess, useModel } from '@umijs/max';
 import { Button, Input, message, Popconfirm, Switch, Tag, Tree } from 'antd';
 import type { DataNode } from 'antd/es/tree';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import EditModal from './components/EditModal';
 
 const ApiPermissionManagement: React.FC = () => {
+  const access = useAccess();
   const actionRef = useRef<ActionType>();
   const [modalVisible, setModalVisible] = useState(false);
   const [currentRecord, setCurrentRecord] = useState<ApiPermissionItem | null>(
@@ -152,24 +153,28 @@ const ApiPermissionManagement: React.FC = () => {
       width: 120,
       fixed: 'right',
       render: (_, record) => [
-        <Button
-          key="edit"
-          type="link"
-          size="small"
-          icon={<EditOutlined />}
-          onClick={() => handleEdit(record)}
-        >
-          编辑
-        </Button>,
-        <Popconfirm
-          key="delete"
-          title="确认删除该 API 权限？"
-          onConfirm={() => handleDelete(record.id)}
-        >
-          <Button type="link" danger size="small" icon={<DeleteOutlined />}>
-            删除
+        access.hasPermission('admin:permission:update') && (
+          <Button
+            key="edit"
+            type="link"
+            size="small"
+            icon={<EditOutlined />}
+            onClick={() => handleEdit(record)}
+          >
+            编辑
           </Button>
-        </Popconfirm>,
+        ),
+        access.hasPermission('admin:permission:delete') && (
+          <Popconfirm
+            key="delete"
+            title="确认删除该 API 权限？"
+            onConfirm={() => handleDelete(record.id)}
+          >
+            <Button type="link" danger size="small" icon={<DeleteOutlined />}>
+              删除
+            </Button>
+          </Popconfirm>
+        ),
       ],
     },
   ];
@@ -255,17 +260,19 @@ const ApiPermissionManagement: React.FC = () => {
             rowKey="id"
             search={false}
             toolBarRender={() => [
-              <Button
-                key="add"
-                type="primary"
-                icon={<PlusOutlined />}
-                onClick={() => {
-                  setCurrentRecord(null);
-                  setModalVisible(true);
-                }}
-              >
-                新增 API 权限
-              </Button>,
+              access.hasPermission('admin:permission:create') && (
+                <Button
+                  key="add"
+                  type="primary"
+                  icon={<PlusOutlined />}
+                  onClick={() => {
+                    setCurrentRecord(null);
+                    setModalVisible(true);
+                  }}
+                >
+                  新增 API 权限
+                </Button>
+              ),
             ]}
             request={async (params) => {
               if (selectedMenuId === null) {

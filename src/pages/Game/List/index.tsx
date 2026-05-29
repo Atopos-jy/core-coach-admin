@@ -20,12 +20,13 @@ import {
 } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
-import { useNavigate } from '@umijs/max';
+import { useAccess, useNavigate } from '@umijs/max';
 import { Button, Modal, Tag, message } from 'antd';
 import dayjs from 'dayjs';
 import React, { useRef, useState } from 'react';
 
 const GameList: React.FC = () => {
+  const access = useAccess();
   const navigate = useNavigate();
   const actionRef = useRef<ActionType>();
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
@@ -201,26 +202,29 @@ const GameList: React.FC = () => {
         >
           <EyeOutlined /> 查看
         </a>,
-        record.is_admin_collected !== 1 && (
+        access.hasPermission('admin:game-plan:favorite') &&
+          record.is_admin_collected !== 1 && (
+            <a
+              key="favorite"
+              onClick={() => handleFavorite(record)}
+              style={{ color: '#faad14' }}
+              onMouseEnter={(e) => (e.currentTarget.style.color = '#d48806')}
+              onMouseLeave={(e) => (e.currentTarget.style.color = '#faad14')}
+            >
+              <StarOutlined /> 收藏
+            </a>
+          ),
+        access.hasPermission('admin:game-plan:delete') && (
           <a
-            key="favorite"
-            onClick={() => handleFavorite(record)}
-            style={{ color: '#faad14' }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = '#d48806')}
-            onMouseLeave={(e) => (e.currentTarget.style.color = '#faad14')}
+            key="delete"
+            onClick={() => handleDelete(record)}
+            style={{ color: '#ff4d4f' }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = '#cf1322')}
+            onMouseLeave={(e) => (e.currentTarget.style.color = '#ff4d4f')}
           >
-            <StarOutlined /> 收藏
+            <DeleteOutlined /> 删除
           </a>
         ),
-        <a
-          key="delete"
-          onClick={() => handleDelete(record)}
-          style={{ color: '#ff4d4f' }}
-          onMouseEnter={(e) => (e.currentTarget.style.color = '#cf1322')}
-          onMouseLeave={(e) => (e.currentTarget.style.color = '#ff4d4f')}
-        >
-          <DeleteOutlined /> 删除
-        </a>,
       ],
     },
   ];
@@ -233,31 +237,37 @@ const GameList: React.FC = () => {
         rowKey="id"
         search={{ labelWidth: 'auto' }}
         toolBarRender={() => [
-          <Button
-            key="batch-favorite"
-            icon={<StarOutlined />}
-            disabled={selectedRowKeys.length === 0}
-            onClick={handleBatchFavorite}
-          >
-            批量收藏
-          </Button>,
-          <Button
-            key="batch-delete"
-            danger
-            icon={<DeleteOutlined />}
-            disabled={selectedRowKeys.length === 0}
-            onClick={handleBatchDelete}
-          >
-            批量删除
-          </Button>,
-          <Button
-            key="export"
-            icon={<DownloadOutlined />}
-            disabled={selectedRowKeys.length === 0}
-            onClick={handleExport}
-          >
-            批量导出
-          </Button>,
+          access.hasPermission('admin:game-plan:batch-favorite') && (
+            <Button
+              key="batch-favorite"
+              icon={<StarOutlined />}
+              disabled={selectedRowKeys.length === 0}
+              onClick={handleBatchFavorite}
+            >
+              批量收藏
+            </Button>
+          ),
+          access.hasPermission('admin:game-plan:batch-delete') && (
+            <Button
+              key="batch-delete"
+              danger
+              icon={<DeleteOutlined />}
+              disabled={selectedRowKeys.length === 0}
+              onClick={handleBatchDelete}
+            >
+              批量删除
+            </Button>
+          ),
+          access.hasPermission('admin:game-plan:export') && (
+            <Button
+              key="export"
+              icon={<DownloadOutlined />}
+              disabled={selectedRowKeys.length === 0}
+              onClick={handleExport}
+            >
+              批量导出
+            </Button>
+          ),
         ]}
         request={async (params) => {
           const queryParams: GamePlanListParams = {

@@ -4,11 +4,13 @@ import { exportToExcel } from '@/utils';
 import { DownloadOutlined } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
+import { useAccess } from '@umijs/max';
 import { Button, Space, Tag, message } from 'antd';
 import dayjs from 'dayjs';
 import React, { useRef, useState } from 'react';
 
 const LogList: React.FC = () => {
+  const access = useAccess();
   const actionRef = useRef<ActionType>();
   const tableDataRef = useRef<LogInfo[]>([]);
   const [selectedRows, setSelectedRows] = useState<LogInfo[]>([]);
@@ -130,13 +132,15 @@ const LogList: React.FC = () => {
           ) : null
         }
         toolBarRender={() => [
-          <Button
-            key="export"
-            icon={<DownloadOutlined />}
-            onClick={() => handleExport()}
-          >
-            导出Excel
-          </Button>,
+          access.hasPermission('admin:log:export') && (
+            <Button
+              key="export"
+              icon={<DownloadOutlined />}
+              onClick={() => handleExport()}
+            >
+              导出Excel
+            </Button>
+          ),
         ]}
         request={fetchData}
         columns={columns}

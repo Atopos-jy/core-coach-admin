@@ -7,7 +7,7 @@ import {
 } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
-import { history, useModel } from '@umijs/max';
+import { history, useAccess, useModel } from '@umijs/max';
 import { Badge, Button, Space, Switch, Tag } from 'antd';
 import dayjs from 'dayjs';
 import React, { useRef, useState } from 'react';
@@ -15,6 +15,7 @@ import DeleteModal from './components/DeleteModal';
 import EditModal from './components/EditModal';
 
 const TagPage: React.FC = () => {
+  const access = useAccess();
   const actionRef = useRef<ActionType>();
   const tagModel = useModel('tag');
 
@@ -139,6 +140,7 @@ const TagPage: React.FC = () => {
           checked={record.status === 1}
           checkedChildren="启用"
           unCheckedChildren="禁用"
+          disabled={!access.hasPermission('admin:tag:status')}
           onChange={async (checked) => {
             await changeTagStatus(record.code, checked ? 1 : 0);
             actionRef.current?.reload();
@@ -192,23 +194,27 @@ const TagPage: React.FC = () => {
       fixed: 'right',
       render: (_, record) => (
         <Space size="small">
-          <Button
-            type="link"
-            size="small"
-            icon={<EditOutlined />}
-            onClick={() => openEditModal(record)}
-          >
-            编辑
-          </Button>
-          <Button
-            type="link"
-            danger
-            size="small"
-            icon={<DeleteOutlined />}
-            onClick={() => handleDelete(record)}
-          >
-            删除
-          </Button>
+          {access.hasPermission('admin:tag:update') && (
+            <Button
+              type="link"
+              size="small"
+              icon={<EditOutlined />}
+              onClick={() => openEditModal(record)}
+            >
+              编辑
+            </Button>
+          )}
+          {access.hasPermission('admin:tag:delete') && (
+            <Button
+              type="link"
+              danger
+              size="small"
+              icon={<DeleteOutlined />}
+              onClick={() => handleDelete(record)}
+            >
+              删除
+            </Button>
+          )}
         </Space>
       ),
     },
@@ -227,14 +233,16 @@ const TagPage: React.FC = () => {
         rowKey="id"
         search={{ labelWidth: 'auto' }}
         toolBarRender={() => [
-          <Button
-            key="add"
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={openAddModal}
-          >
-            新建标签
-          </Button>,
+          access.hasPermission('admin:tag:create') && (
+            <Button
+              key="add"
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={openAddModal}
+            >
+              新建标签
+            </Button>
+          ),
         ]}
         request={async (params) => {
           const result = await fetchTagList({

@@ -8,13 +8,14 @@ import {
 } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
-import { useModel } from '@umijs/max';
+import { useAccess, useModel } from '@umijs/max';
 import { Button, message, Modal, Popconfirm, Switch, Tag } from 'antd';
 import dayjs from 'dayjs';
 import React, { useEffect, useRef, useState } from 'react';
 import EditModal from './components/EditModal';
 
 const AdminManagement: React.FC = () => {
+  const access = useAccess();
   const actionRef = useRef<ActionType>();
   const { roleList, fetchRoleList } = useModel('role');
   const [modalVisible, setModalVisible] = useState(false);
@@ -139,6 +140,7 @@ const AdminManagement: React.FC = () => {
       render: (_, record) => (
         <Switch
           checked={record.status === 1}
+          disabled={!access.hasPermission('admin:admin:status')}
           onChange={(checked) => handleStatusChange(record, checked)}
         />
       ),
@@ -167,34 +169,40 @@ const AdminManagement: React.FC = () => {
       width: 150,
       fixed: 'right',
       render: (_, record) => [
-        <Button
-          key="edit"
-          type="link"
-          size="small"
-          icon={<EditOutlined />}
-          onClick={() => handleEdit(record)}
-        >
-          编辑
-        </Button>,
-        <Button
-          key="reset"
-          type="link"
-          size="small"
-          icon={<KeyOutlined />}
-          onClick={() => handleResetPassword(record)}
-          style={{ color: '#faad14' }}
-        >
-          重置密码
-        </Button>,
-        <Popconfirm
-          key="delete"
-          title="确认删除该管理员？"
-          onConfirm={() => handleDelete(record.id)}
-        >
-          <Button type="link" danger size="small" icon={<DeleteOutlined />}>
-            删除
+        access.hasPermission('admin:admin:update') && (
+          <Button
+            key="edit"
+            type="link"
+            size="small"
+            icon={<EditOutlined />}
+            onClick={() => handleEdit(record)}
+          >
+            编辑
           </Button>
-        </Popconfirm>,
+        ),
+        access.hasPermission('admin:admin:reset-password') && (
+          <Button
+            key="reset"
+            type="link"
+            size="small"
+            icon={<KeyOutlined />}
+            onClick={() => handleResetPassword(record)}
+            style={{ color: '#faad14' }}
+          >
+            重置密码
+          </Button>
+        ),
+        access.hasPermission('admin:admin:delete') && (
+          <Popconfirm
+            key="delete"
+            title="确认删除该管理员？"
+            onConfirm={() => handleDelete(record.id)}
+          >
+            <Button type="link" danger size="small" icon={<DeleteOutlined />}>
+              删除
+            </Button>
+          </Popconfirm>
+        ),
       ],
     },
   ];
@@ -207,17 +215,19 @@ const AdminManagement: React.FC = () => {
         rowKey="id"
         search={{ labelWidth: 'auto' }}
         toolBarRender={() => [
-          <Button
-            key="add"
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={() => {
-              setCurrentRecord(null);
-              setModalVisible(true);
-            }}
-          >
-            新增管理员
-          </Button>,
+          access.hasPermission('admin:admin:create') && (
+            <Button
+              key="add"
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => {
+                setCurrentRecord(null);
+                setModalVisible(true);
+              }}
+            >
+              新增管理员
+            </Button>
+          ),
         ]}
         request={async (params) => {
           const queryParams = {

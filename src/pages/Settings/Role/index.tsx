@@ -8,13 +8,14 @@ import {
 } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
-import { useModel } from '@umijs/max';
+import { useAccess, useModel } from '@umijs/max';
 import { Button, message, Popconfirm, Switch } from 'antd';
 import React, { useRef, useState } from 'react';
 import EditModal from './components/EditModal';
 import PermissionModal from './components/PermissionModal';
 
 const RoleManagement: React.FC = () => {
+  const access = useAccess();
   const actionRef = useRef<ActionType>();
   const { refreshRoleList } = useModel('role');
   const [modalVisible, setModalVisible] = useState(false);
@@ -90,6 +91,7 @@ const RoleManagement: React.FC = () => {
       render: (_, record) => (
         <Switch
           checked={record.status === 1}
+          disabled={!access.hasPermission('admin:role:status')}
           onChange={(checked) => handleStatusChange(record, checked)}
         />
       ),
@@ -113,33 +115,39 @@ const RoleManagement: React.FC = () => {
       width: 220,
       fixed: 'right',
       render: (_, record) => [
-        <Button
-          key="edit"
-          type="link"
-          size="small"
-          icon={<EditOutlined />}
-          onClick={() => handleEdit(record)}
-        >
-          编辑
-        </Button>,
-        <Button
-          key="permission"
-          type="link"
-          size="small"
-          icon={<SafetyOutlined />}
-          onClick={() => handlePermission(record)}
-        >
-          分配权限
-        </Button>,
-        <Popconfirm
-          key="delete"
-          title="确认删除该角色？"
-          onConfirm={() => handleDelete(record.id)}
-        >
-          <Button type="link" danger size="small" icon={<DeleteOutlined />}>
-            删除
+        access.hasPermission('admin:role:update') && (
+          <Button
+            key="edit"
+            type="link"
+            size="small"
+            icon={<EditOutlined />}
+            onClick={() => handleEdit(record)}
+          >
+            编辑
           </Button>
-        </Popconfirm>,
+        ),
+        access.hasPermission('admin:role:auth') && (
+          <Button
+            key="permission"
+            type="link"
+            size="small"
+            icon={<SafetyOutlined />}
+            onClick={() => handlePermission(record)}
+          >
+            分配权限
+          </Button>
+        ),
+        access.hasPermission('admin:role:delete') && (
+          <Popconfirm
+            key="delete"
+            title="确认删除该角色？"
+            onConfirm={() => handleDelete(record.id)}
+          >
+            <Button type="link" danger size="small" icon={<DeleteOutlined />}>
+              删除
+            </Button>
+          </Popconfirm>
+        ),
       ],
     },
   ];
@@ -152,17 +160,19 @@ const RoleManagement: React.FC = () => {
         rowKey="id"
         search={{ labelWidth: 'auto' }}
         toolBarRender={() => [
-          <Button
-            key="add"
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={() => {
-              setCurrentRecord(null);
-              setModalVisible(true);
-            }}
-          >
-            新增角色
-          </Button>,
+          access.hasPermission('admin:role:create') && (
+            <Button
+              key="add"
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => {
+                setCurrentRecord(null);
+                setModalVisible(true);
+              }}
+            >
+              新增角色
+            </Button>
+          ),
         ]}
         request={async (params) => {
           const queryParams = {

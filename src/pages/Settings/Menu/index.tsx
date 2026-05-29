@@ -18,12 +18,13 @@ import {
 } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
-import { useModel } from '@umijs/max';
+import { useAccess, useModel } from '@umijs/max';
 import { Button, InputNumber, message, Popconfirm, Switch, Tag } from 'antd';
 import React, { useRef, useState } from 'react';
 import EditModal from './components/EditModal';
 
 const MenuList: React.FC = () => {
+  const access = useAccess();
   const actionRef = useRef<ActionType>();
   const { refreshMenuTree } = useModel('menu');
   const [modalVisible, setModalVisible] = useState(false);
@@ -154,6 +155,7 @@ const MenuList: React.FC = () => {
       render: (_, record) => (
         <Switch
           checked={record.status === 1}
+          disabled={!access.hasPermission('admin:menu:update')}
           onChange={(checked) => handleStatusChange(record, checked)}
         />
       ),
@@ -163,24 +165,28 @@ const MenuList: React.FC = () => {
       valueType: 'option',
       width: 150,
       render: (_, record) => [
-        <Button
-          key="edit"
-          type="link"
-          size="small"
-          icon={<EditOutlined />}
-          onClick={() => handleEdit(record)}
-        >
-          编辑
-        </Button>,
-        <Popconfirm
-          key="delete"
-          title="确认删除该菜单？"
-          onConfirm={() => handleDelete(record.id)}
-        >
-          <Button type="link" danger size="small" icon={<DeleteOutlined />}>
-            删除
+        access.hasPermission('admin:menu:update') && (
+          <Button
+            key="edit"
+            type="link"
+            size="small"
+            icon={<EditOutlined />}
+            onClick={() => handleEdit(record)}
+          >
+            编辑
           </Button>
-        </Popconfirm>,
+        ),
+        access.hasPermission('admin:menu:delete') && (
+          <Popconfirm
+            key="delete"
+            title="确认删除该菜单？"
+            onConfirm={() => handleDelete(record.id)}
+          >
+            <Button type="link" danger size="small" icon={<DeleteOutlined />}>
+              删除
+            </Button>
+          </Popconfirm>
+        ),
       ],
     },
   ];
@@ -193,14 +199,16 @@ const MenuList: React.FC = () => {
         rowKey="id"
         search={{ labelWidth: 'auto' }}
         toolBarRender={() => [
-          <Button
-            key="add"
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={handleAdd}
-          >
-            新建菜单
-          </Button>,
+          access.hasPermission('admin:menu:create') && (
+            <Button
+              key="add"
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={handleAdd}
+            >
+              新建菜单
+            </Button>
+          ),
           <Button
             key="expand"
             icon={expandedKeys.length > 0 ? <UpOutlined /> : <DownOutlined />}
