@@ -140,7 +140,7 @@ const AdminManagement: React.FC = () => {
       render: (_, record) => (
         <Switch
           checked={record.status === 1}
-          disabled={!access.hasPermission('admin:admin:status')}
+          disabled={!access.hasPermission('admin:admin:update')}
           onChange={(checked) => handleStatusChange(record, checked)}
         />
       ),
@@ -180,7 +180,7 @@ const AdminManagement: React.FC = () => {
             编辑
           </Button>
         ),
-        access.hasPermission('admin:admin:reset-password') && (
+        access.hasPermission('admin:admin:update') && (
           <Button
             key="reset"
             type="link"

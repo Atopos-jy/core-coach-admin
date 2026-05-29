@@ -202,7 +202,7 @@ const GameList: React.FC = () => {
         >
           <EyeOutlined /> 查看
         </a>,
-        access.hasPermission('admin:game-plan:favorite') &&
+        access.hasPermission('admin:game:favorite') &&
           record.is_admin_collected !== 1 && (
             <a
               key="favorite"
@@ -214,7 +214,7 @@ const GameList: React.FC = () => {
               <StarOutlined /> 收藏
             </a>
           ),
-        access.hasPermission('admin:game-plan:delete') && (
+        access.hasPermission('admin:game:delete') && (
           <a
             key="delete"
             onClick={() => handleDelete(record)}
@@ -237,7 +237,7 @@ const GameList: React.FC = () => {
         rowKey="id"
         search={{ labelWidth: 'auto' }}
         toolBarRender={() => [
-          access.hasPermission('admin:game-plan:batch-favorite') && (
+          access.hasPermission('admin:game:batch-favorite') && (
             <Button
               key="batch-favorite"
               icon={<StarOutlined />}
@@ -247,7 +247,7 @@ const GameList: React.FC = () => {
               批量收藏
             </Button>
           ),
-          access.hasPermission('admin:game-plan:batch-delete') && (
+          access.hasPermission('admin:game:batch-delete') && (
             <Button
               key="batch-delete"
               danger
@@ -258,7 +258,7 @@ const GameList: React.FC = () => {
               批量删除
             </Button>
           ),
-          access.hasPermission('admin:game-plan:export') && (
+          access.hasPermission('admin:game:export') && (
             <Button
               key="export"
               icon={<DownloadOutlined />}

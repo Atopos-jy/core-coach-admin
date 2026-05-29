@@ -126,7 +126,7 @@ const RoleManagement: React.FC = () => {
             编辑
           </Button>
         ),
-        access.hasPermission('admin:role:auth') && (
+        access.hasPermission('admin:role:assign') && (
           <Button
             key="permission"
             type="link"
