@@ -39,8 +39,16 @@ export interface UpdateProfileRequest {
  * 个人中心 - 修改邮箱请求
  */
 export interface UpdateEmailRequest {
-  Captcha: string; // 验证码，6位数字
-  NewEmail: string; // 新邮箱
+  cur_password: string; // 当前密码
+  new_email: string; // 新邮箱
+}
+
+/**
+ * 个人中心 - 修改邮箱响应
+ */
+export interface UpdateEmailResponse {
+  id: string;
+  email: string;
 }
 
 /**
@@ -56,7 +64,7 @@ export interface AvatarUploadResponse {
  */
 export interface CenterNotificationItem {
   id: number;
-  type: string; // 类型：安全提醒，登录异常提醒
+  type: number; // 类型：1安全提醒，2登录异常提醒
   content: string; // 内容
   is_read: boolean; // 是否已读
   created_at: string; // 消息创建时间

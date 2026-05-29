@@ -19,7 +19,7 @@ import { http } from './request';
  * @returns {Promise<MusicListResponse>} 音乐列表数据
  */
 export const getMusicList = (params: MusicListParams) => {
-  return http.get<MusicListResponse>('/musics/list', params);
+  return http.get<MusicListResponse>('/admin/musics/list', params);
 };
 
 /**
@@ -28,7 +28,7 @@ export const getMusicList = (params: MusicListParams) => {
  * @returns {Promise<UploadMusicResponse>} 上传结果
  */
 export const uploadMusic = (formData: FormData) => {
-  return http.upload<UploadMusicResponse>('/musics/upload', formData);
+  return http.upload<UploadMusicResponse>('/admin/musics/upload', formData);
 };
 
 /**
@@ -37,7 +37,7 @@ export const uploadMusic = (formData: FormData) => {
  * @returns {Promise<CreateMusicResponse>} 创建结果（含 id）
  */
 export const createMusic = (data: CreateMusicParams) => {
-  return http.post<CreateMusicResponse>('/musics/music', data);
+  return http.post<CreateMusicResponse>('/admin/musics/music', data);
 };
 
 /**
@@ -46,7 +46,7 @@ export const createMusic = (data: CreateMusicParams) => {
  * @returns {Promise<void>}
  */
 export const updateMusic = (data: Partial<MusicItem> & { id: number }) => {
-  return http.put<void>('/music/update', data);
+  return http.put<void>('/admin/music/update', data);
 };
 
 /**
@@ -56,7 +56,7 @@ export const updateMusic = (data: Partial<MusicItem> & { id: number }) => {
  * @returns {Promise<void>}
  */
 export const updateMusicStatus = (id: number, status: 0 | 1) => {
-  return http.post<void>('/music/updateStatus', { id, status });
+  return http.post<void>('/admin/music/updateStatus', { id, status });
 };
 
 /**

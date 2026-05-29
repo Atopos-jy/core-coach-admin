@@ -12,7 +12,7 @@ import { http } from './request';
  * @returns {Promise<DashboardStats>} 看板统计数据
  */
 export const getDashboardStats = () => {
-  return http.get<DashboardStats>('/dashboard/status');
+  return http.get<DashboardStats>('/admin/dashboard/status');
 };
 
 /**
@@ -21,5 +21,5 @@ export const getDashboardStats = () => {
  * @returns {Promise<TimelineItem[]>} 时间线事件列表
  */
 export const getDashboardTimeline = () => {
-  return http.get<TimelineItem[]>('/dashboard/timeline');
+  return http.get<TimelineItem[]>('/admin/dashboard/timeline');
 };

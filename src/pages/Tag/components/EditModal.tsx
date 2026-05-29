@@ -24,12 +24,13 @@ const EditModal: React.FC<EditModalProps> = ({ onSuccess }) => {
     colorOptions = [],
   } = tagModel ?? {};
 
-  const { skillOptions = [] } = skillModel ?? {};
+  const { skillOptions = [], fetchAllFlows } = skillModel ?? {};
 
   const isEdit = selectedTag !== null;
 
   useEffect(() => {
     if (!editModalVisible) return;
+    fetchAllFlows?.();
 
     if (isEdit && selectedTag) {
       form.setFieldsValue({

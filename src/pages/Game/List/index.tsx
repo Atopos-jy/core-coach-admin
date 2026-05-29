@@ -1,14 +1,13 @@
 /**
- * 文件名: src/pages/Game/List/index.tsx
- * 功能: 游戏方案列表页面
- * 所属模块: 游戏管理
- * 核心作用: 展示游戏方案列表、搜索筛选
+ * 游戏列表页面
  */
 
 import {
   batchDeleteGamePlans,
+  batchFavoriteGamePlans,
   deleteGamePlan,
   exportGamePlans,
+  favoriteGamePlan,
   getGamePlans,
 } from '@/services/game';
 import type { GamePlanInfo, GamePlanListParams } from '@/types/game';
@@ -17,6 +16,7 @@ import {
   DeleteOutlined,
   DownloadOutlined,
   EyeOutlined,
+  StarOutlined,
 } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
@@ -25,7 +25,7 @@ import { Button, Modal, Tag, message } from 'antd';
 import dayjs from 'dayjs';
 import React, { useRef, useState } from 'react';
 
-const GamePlans: React.FC = () => {
+const GameList: React.FC = () => {
   const navigate = useNavigate();
   const actionRef = useRef<ActionType>();
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
@@ -53,6 +53,22 @@ const GamePlans: React.FC = () => {
         }
       },
     });
+  };
+
+  const handleBatchFavorite = async () => {
+    if (selectedRowKeys.length === 0) {
+      message.warning('请先选择要收藏的游戏方案');
+      return;
+    }
+
+    try {
+      const res = await batchFavoriteGamePlans(selectedRowKeys as number[]);
+      message.success(`成功收藏 ${res.success_count} 个游戏方案`);
+      setSelectedRowKeys([]);
+      actionRef.current?.reload();
+    } catch (error) {
+      // 拦截器统一处理错误提示
+    }
   };
 
   const handleExport = async () => {
@@ -95,6 +111,16 @@ const GamePlans: React.FC = () => {
     });
   };
 
+  const handleFavorite = async (record: GamePlanInfo) => {
+    try {
+      await favoriteGamePlan(record.id);
+      message.success('收藏成功');
+      actionRef.current?.reload();
+    } catch (error) {
+      // 拦截器统一处理错误提示
+    }
+  };
+
   const columns: ProColumns<GamePlanInfo>[] = [
     {
       title: 'ID',
@@ -116,6 +142,7 @@ const GamePlans: React.FC = () => {
       valueEnum: {
         循环式: { text: '循环式' },
         折返式: { text: '折返式' },
+        散点式: { text: '散点式' },
       },
       render: (_, record) => (
         <Tag color={getTagColor(record.game_type)}>{record.game_type}</Tag>
@@ -128,19 +155,41 @@ const GamePlans: React.FC = () => {
       search: false,
     },
     {
-      title: '收藏时间',
-      dataIndex: 'collection_time',
+      title: '收藏人',
+      dataIndex: 'user_nick_name',
+      width: 160,
+      search: false,
+      render: (_, record) => {
+        const name = record.user_nick_name || '-';
+        return `${name} (ID: ${record.user_id})`;
+      },
+    },
+    {
+      title: '收藏状态',
+      dataIndex: 'is_admin_collected',
+      width: 100,
+      search: false,
+      render: (_, record) =>
+        record.is_admin_collected === 1 ? (
+          <Tag color="gold">已收藏</Tag>
+        ) : (
+          <Tag>未收藏</Tag>
+        ),
+    },
+    {
+      title: '创建时间',
+      dataIndex: 'created_at',
       width: 180,
       search: false,
       render: (_, record) =>
-        record.collection_time
-          ? dayjs(record.collection_time).format('YYYY-MM-DD HH:mm:ss')
+        record.created_at
+          ? dayjs(record.created_at).format('YYYY-MM-DD HH:mm:ss')
           : '-',
     },
     {
       title: '操作',
       valueType: 'option',
-      width: 150,
+      width: 200,
       fixed: 'right',
       render: (_, record) => [
         <a
@@ -152,6 +201,17 @@ const GamePlans: React.FC = () => {
         >
           <EyeOutlined /> 查看
         </a>,
+        record.is_admin_collected !== 1 && (
+          <a
+            key="favorite"
+            onClick={() => handleFavorite(record)}
+            style={{ color: '#faad14' }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = '#d48806')}
+            onMouseLeave={(e) => (e.currentTarget.style.color = '#faad14')}
+          >
+            <StarOutlined /> 收藏
+          </a>
+        ),
         <a
           key="delete"
           onClick={() => handleDelete(record)}
@@ -173,6 +233,14 @@ const GamePlans: React.FC = () => {
         rowKey="id"
         search={{ labelWidth: 'auto' }}
         toolBarRender={() => [
+          <Button
+            key="batch-favorite"
+            icon={<StarOutlined />}
+            disabled={selectedRowKeys.length === 0}
+            onClick={handleBatchFavorite}
+          >
+            批量收藏
+          </Button>,
           <Button
             key="batch-delete"
             danger
@@ -210,10 +278,10 @@ const GamePlans: React.FC = () => {
           selectedRowKeys,
           onChange: (keys) => setSelectedRowKeys(keys),
         }}
-        scroll={{ x: 1000 }}
+        scroll={{ x: 1200 }}
       />
     </PageContainer>
   );
 };
 
-export default GamePlans;
+export default GameList;

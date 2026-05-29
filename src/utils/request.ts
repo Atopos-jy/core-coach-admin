@@ -156,6 +156,12 @@ service.interceptors.response.use(
       return handleTokenRefresh(error.config);
     }
 
+    // HTTP 401 且无 refresh token，静默跳转登录
+    if (error.response?.status === 401) {
+      redirectToLogin();
+      return Promise.reject(new Error('AUTH_REDIRECT'));
+    }
+
     // 提取后端返回的 message
     const backendMessage = error.response?.data?.message;
     if (backendMessage) {

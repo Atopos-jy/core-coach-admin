@@ -5,6 +5,7 @@ import {
 } from '@/services/center';
 import { forgotPassword, getUserInfo } from '@/services/login';
 import type { AuthInfoResponse } from '@/types';
+import { isLoggedIn } from '@/utils/auth';
 import { message } from 'antd';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -48,15 +49,19 @@ const useAdminModel = () => {
           permissions: res.permissions,
         });
       }
-    } catch (error) {
-      console.error('获取管理员信息失败:', error);
+    } catch (error: any) {
+      if (error?.message !== 'AUTH_REDIRECT') {
+        console.error('获取管理员信息失败:', error);
+      }
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchAdminInfo();
+    if (isLoggedIn()) {
+      fetchAdminInfo();
+    }
   }, [fetchAdminInfo]);
 
   const updateNickname = async (user_name: string) => {
@@ -83,9 +88,9 @@ const useAdminModel = () => {
     }
   };
 
-  const updateEmail = async (Captcha: string, NewEmail: string) => {
+  const updateEmail = async (cur_password: string, new_email: string) => {
     try {
-      const res = await updateEmailApi({ Captcha, NewEmail });
+      const res = await updateEmailApi({ cur_password, new_email });
       if (res) {
         setAdminInfo((prev) => ({ ...prev, email: res.email }));
         message.success('邮箱修改成功');

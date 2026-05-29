@@ -22,7 +22,7 @@ import { http } from './request';
  * @returns {Promise<TagResponse>} 标签列表数据
  */
 export const getTagList = (params: TagParams) => {
-  return http.get<TagResponse>('/tags/list', params);
+  return http.get<TagResponse>('/admin/tags/list', params);
 };
 
 /**
@@ -31,7 +31,7 @@ export const getTagList = (params: TagParams) => {
  * @returns {Promise<CreateTagResponse>} 创建结果
  */
 export const createTag = (data: CreateTagParams) => {
-  return http.post<CreateTagResponse>('/tags/tag', data);
+  return http.post<CreateTagResponse>('/admin/tags/tag', data);
 };
 
 /**
@@ -41,7 +41,7 @@ export const createTag = (data: CreateTagParams) => {
  * @returns {Promise<EditTagResponse>} 编辑结果
  */
 export const editTag = (code: string, data: EditTagParams) => {
-  return http.put<EditTagResponse>(`/tags/${code}`, data);
+  return http.put<EditTagResponse>(`/admin/tags/${code}`, data);
 };
 
 /**
@@ -51,7 +51,7 @@ export const editTag = (code: string, data: EditTagParams) => {
  * @returns {Promise<UpdateTagResponse>} 更新结果
  */
 export const updateTagStatus = (code: string, data: { status: number }) => {
-  return http.patch<UpdateTagResponse>(`/tags/${code}/status`, data);
+  return http.patch<UpdateTagResponse>(`/admin/tags/${code}/status`, data);
 };
 
 /**
@@ -60,7 +60,7 @@ export const updateTagStatus = (code: string, data: { status: number }) => {
  * @returns {Promise<void>}
  */
 export const deleteTag = (code: string) => {
-  return http.delete<void>(`/tags/${code}`);
+  return http.delete<void>(`/admin/tags/${code}`);
 };
 
 /**
@@ -69,5 +69,5 @@ export const deleteTag = (code: string) => {
  * @returns {Promise<TransferTagResponse>} 转移结果
  */
 export const transferTag = (data: TransferTagParams) => {
-  return http.put<TransferTagResponse>('/tags/transfer', data);
+  return http.put<TransferTagResponse>('/admin/tags/transfer', data);
 };
