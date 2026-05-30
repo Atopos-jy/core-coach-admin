@@ -156,6 +156,21 @@ export default defineConfig({
       hideInMenu: true,
       component: './Access',
     },
+    {
+      path: '/403',
+      component: './Exception/403',
+      layout: false,
+    },
+    {
+      path: '/500',
+      component: './Exception/500',
+      layout: false,
+    },
+    {
+      path: '*',
+      component: './Exception/404',
+      layout: false,
+    },
   ],
   proxy: {
     '/api': {
