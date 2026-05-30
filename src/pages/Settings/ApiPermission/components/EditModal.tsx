@@ -16,6 +16,7 @@ import {
   ModalForm,
   ProFormDigit,
   ProFormSelect,
+  ProFormSwitch,
   ProFormText,
 } from '@ant-design/pro-components';
 import { Form, message } from 'antd';
@@ -54,7 +55,7 @@ const EditModal: React.FC<EditModalProps> = ({
         http_function: currentRecord.http_function,
         http_path: currentRecord.http_path,
         sort: currentRecord.sort,
-        status: currentRecord.status,
+        status: currentRecord.status === 1,
       });
     } else if (visible) {
       form.resetFields();
@@ -116,7 +117,7 @@ const EditModal: React.FC<EditModalProps> = ({
         label="权限标识"
         placeholder="例如: admin:user:list"
         rules={[{ required: true, message: '请输入权限标识' }]}
-        disabled={false}
+        disabled={isEdit}
       />
       <ProFormSelect
         name="category"
@@ -143,14 +144,15 @@ const EditModal: React.FC<EditModalProps> = ({
         fieldProps={{ precision: 0 }}
         initialValue={0}
       />
-      <ProFormSelect
+      <ProFormSwitch
         name="status"
         label="状态"
-        options={[
-          { label: '启用', value: 1 },
-          { label: '禁用', value: 0 },
-        ]}
-        initialValue={1}
+        checkedChildren="启用"
+        unCheckedChildren="禁用"
+        initialValue={true}
+        valuePropName="checked"
+        convertValue={(value) => value === 1}
+        transform={(value) => (value ? 1 : 0)}
       />
     </ModalForm>
   );
