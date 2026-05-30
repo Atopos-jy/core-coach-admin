@@ -6,7 +6,6 @@
 import type {
   CreateMusicParams,
   CreateMusicResponse,
-  MusicItem,
   MusicListParams,
   MusicListResponse,
   UploadMusicResponse,
@@ -41,12 +40,13 @@ export const createMusic = (data: CreateMusicParams) => {
 };
 
 /**
- * 更新音乐信息
- * @param {Partial<MusicItem> & { id: number }} data - 音乐数据（必须包含 id）
+ * 更新音乐信息（只能更新 music_name）
+ * @param {number} id - 音乐ID
+ * @param {string} music_name - 音乐名称
  * @returns {Promise<void>}
  */
-export const updateMusic = (data: Partial<MusicItem> & { id: number }) => {
-  return http.put<void>('/admin/music/update', data);
+export const updateMusic = (id: number, music_name: string) => {
+  return http.put<void>(`/admin/musics/${id}`, { music_name });
 };
 
 /**
@@ -56,7 +56,7 @@ export const updateMusic = (data: Partial<MusicItem> & { id: number }) => {
  * @returns {Promise<void>}
  */
 export const updateMusicStatus = (id: number, status: 0 | 1) => {
-  return http.post<void>('/admin/music/updateStatus', { id, status });
+  return http.post<void>('/admin/musics/updateStatus', { id, status });
 };
 
 /**
@@ -66,13 +66,4 @@ export const updateMusicStatus = (id: number, status: 0 | 1) => {
  */
 export const deleteMusic = (id: number) => {
   return http.delete<void>(`/musics/${id}`);
-};
-
-/**
- * 批量删除音乐
- * @param {number[]} ids - 音乐ID数组
- * @returns {Promise<void>}
- */
-export const batchDeleteMusic = (ids: number[]) => {
-  return http.post<void>('/music/batchDelete', { ids });
 };

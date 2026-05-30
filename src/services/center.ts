@@ -34,19 +34,21 @@ export const updateCenterProfile = (data: UpdateProfileRequest) => {
 };
 
 /**
- * 一键已读所有消息
+ * 一键已读消息
+ * @param {number[]} ids - 消息id列表
  * @returns {Promise<void>}
  */
-export const markAllNotificationsRead = () => {
-  return http.post<void>('/admin/center/profile');
+export const markAllNotificationsRead = (ids: number[]) => {
+  return http.post<void>('/admin/center/notifications/read', { ids });
 };
 
 /**
- * 一键清除所有消息
+ * 一键清除消息
+ * @param {number[]} ids - 消息id列表
  * @returns {Promise<void>}
  */
-export const clearAllNotifications = () => {
-  return http.delete<void>('/admin/center/profile');
+export const clearAllNotifications = (ids: number[]) => {
+  return http.post<void>('/admin/center/notifications/clear', { ids });
 };
 
 /**

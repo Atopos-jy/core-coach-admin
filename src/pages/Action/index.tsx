@@ -2,7 +2,7 @@ import type { ActionInfo } from '@/models/action';
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
-import { useModel } from '@umijs/max';
+import { useAccess, useModel } from '@umijs/max';
 import { Button, Image, Popconfirm, Space, Switch, message } from 'antd';
 import React, { useRef } from 'react';
 import ActionEditModal from './components/ActionEditModal';
@@ -15,6 +15,7 @@ import ActionEditModal from './components/ActionEditModal';
  * - 支持新增、编辑、删除操作
  */
 const ActionListPage: React.FC = () => {
+  const access = useAccess();
   const actionModel = useModel('action');
   const actionRef = useRef<ActionType>();
 
@@ -98,6 +99,7 @@ const ActionListPage: React.FC = () => {
           checked={record.status === 1}
           checkedChildren="启用"
           unCheckedChildren="禁用"
+          disabled={!access.hasPermission('admin:action:update')}
           onChange={async (checked) => {
             await editAction({
               id: record.id,
@@ -125,26 +127,30 @@ const ActionListPage: React.FC = () => {
       fixed: 'right',
       render: (_, record) => (
         <Space size="small">
-          <Button
-            type="link"
-            size="small"
-            icon={<EditOutlined />}
-            onClick={() => openEditModal(record)}
-          >
-            编辑
-          </Button>
-          <Popconfirm
-            title="确认删除该动作？"
-            onConfirm={async () => {
-              await removeAction(record.id);
-              message.success('删除成功');
-              actionRef.current?.reload();
-            }}
-          >
-            <Button type="link" danger size="small" icon={<DeleteOutlined />}>
-              删除
+          {access.hasPermission('admin:action:update') && (
+            <Button
+              type="link"
+              size="small"
+              icon={<EditOutlined />}
+              onClick={() => openEditModal(record)}
+            >
+              编辑
             </Button>
-          </Popconfirm>
+          )}
+          {access.hasPermission('admin:action:delete') && (
+            <Popconfirm
+              title="确认删除该动作？"
+              onConfirm={async () => {
+                await removeAction(record.id);
+                message.success('删除成功');
+                actionRef.current?.reload();
+              }}
+            >
+              <Button type="link" danger size="small" icon={<DeleteOutlined />}>
+                删除
+              </Button>
+            </Popconfirm>
+          )}
         </Space>
       ),
     },
@@ -179,14 +185,16 @@ const ActionListPage: React.FC = () => {
           collapseRender: false,
         }}
         toolBarRender={() => [
-          <Button
-            key="add"
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={openAddModal}
-          >
-            新增动作
-          </Button>,
+          access.hasPermission('admin:action:create') && (
+            <Button
+              key="add"
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={openAddModal}
+            >
+              新增动作
+            </Button>
+          ),
         ]}
         request={fetchList}
         columns={columns}

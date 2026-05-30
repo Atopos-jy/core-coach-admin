@@ -58,24 +58,43 @@ const useTagModel = () => {
   /** 创建标签 */
   const addTag = async (data: CreateTagParams) => {
     await createTag(data);
+    await fetchTagList({ current: 1, pageSize: 100 });
     message.success('创建成功');
   };
 
   /** 编辑标签 */
   const modifyTag = async (code: string, data: EditTagParams) => {
     await editTag(code, data);
+    setTagList((prev) =>
+      prev.map((tag) => {
+        if (tag.code !== code) return tag;
+        const updated = { ...tag };
+        if (data.tag_name !== null && data.tag_name !== undefined)
+          updated.tag_name = data.tag_name;
+        if (data.status !== null && data.status !== undefined)
+          updated.status = data.status;
+        if (data.perms !== null && data.perms !== undefined)
+          updated.perms = data.perms;
+        return updated;
+      }),
+    );
     message.success('更新成功');
   };
 
   /** 更新标签状态 */
   const changeTagStatus = async (code: string, status: number) => {
     await updateTagStatus(code, { status });
+    setTagList((prev) =>
+      prev.map((tag) => (tag.code === code ? { ...tag, status } : tag)),
+    );
     message.success('状态更新成功');
   };
 
   /** 删除标签 */
   const removeTag = async (code: string) => {
     await deleteTag(code);
+    setTagList((prev) => prev.filter((tag) => tag.code !== code));
+    setTotal((prev) => Math.max(0, prev - 1));
     message.success('删除成功');
   };
 

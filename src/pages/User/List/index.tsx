@@ -10,12 +10,13 @@ import type {
   ProFormInstance,
 } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
-import { useModel, useNavigate, useSearchParams } from '@umijs/max';
+import { useAccess, useModel, useNavigate, useSearchParams } from '@umijs/max';
 import { Avatar, Button, Modal, Switch, Tag, message } from 'antd';
 import React, { useEffect, useRef, useState } from 'react';
 import EditModal from '../components/EditModal';
 
 const UserList: React.FC = () => {
+  const access = useAccess();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { tagList, fetchTagList } = useModel('tag');
@@ -186,6 +187,7 @@ const UserList: React.FC = () => {
           checked={record.status === 1}
           checkedChildren="启用"
           unCheckedChildren="禁用"
+          disabled={!access.hasPermission('admin:user:status')}
           onChange={async (checked) => {
             await handleStatusChange(record, checked ? 1 : 0);
           }}
@@ -214,20 +216,24 @@ const UserList: React.FC = () => {
         >
           <EyeOutlined /> 查看
         </a>,
-        <a
-          key="edit"
-          onClick={() => handleEdit(record)}
-          style={{ color: '#fa8c16' }}
-        >
-          <EditOutlined /> 编辑
-        </a>,
-        <a
-          key="delete"
-          onClick={() => handleDelete(record)}
-          style={{ color: '#ff4d4f' }}
-        >
-          <DeleteOutlined /> 删除
-        </a>,
+        access.hasPermission('admin:user:update') && (
+          <a
+            key="edit"
+            onClick={() => handleEdit(record)}
+            style={{ color: '#fa8c16' }}
+          >
+            <EditOutlined /> 编辑
+          </a>
+        ),
+        access.hasPermission('admin:user:delete') && (
+          <a
+            key="delete"
+            onClick={() => handleDelete(record)}
+            style={{ color: '#ff4d4f' }}
+          >
+            <DeleteOutlined /> 删除
+          </a>
+        ),
       ],
     },
   ];
@@ -276,14 +282,16 @@ const UserList: React.FC = () => {
         rowKey="id"
         search={{ labelWidth: 'auto' }}
         toolBarRender={() => [
-          <Button
-            key="batch"
-            type="primary"
-            disabled={selectedRowKeys.length === 0}
-            onClick={() => setBatchModalVisible(true)}
-          >
-            批量修改权限状态
-          </Button>,
+          access.hasPermission('admin:user:status') && (
+            <Button
+              key="batch"
+              type="primary"
+              disabled={selectedRowKeys.length === 0}
+              onClick={() => setBatchModalVisible(true)}
+            >
+              批量修改权限状态
+            </Button>
+          ),
         ]}
         request={async (params) => {
           const queryParams: UserListParams = {

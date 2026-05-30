@@ -17,12 +17,13 @@ import {
 } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
-import { useNavigate } from '@umijs/max';
+import { useAccess, useNavigate } from '@umijs/max';
 import { Button, Modal, Tag, message } from 'antd';
 import dayjs from 'dayjs';
 import React, { useRef, useState } from 'react';
 
 const AdminFavoriteGames: React.FC = () => {
+  const access = useAccess();
   const navigate = useNavigate();
   const actionRef = useRef<ActionType>();
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
@@ -175,15 +176,17 @@ const AdminFavoriteGames: React.FC = () => {
         >
           <EyeOutlined /> 查看
         </a>,
-        <a
-          key="delete"
-          onClick={() => handleDelete(record)}
-          style={{ color: '#ff4d4f' }}
-          onMouseEnter={(e) => (e.currentTarget.style.color = '#cf1322')}
-          onMouseLeave={(e) => (e.currentTarget.style.color = '#ff4d4f')}
-        >
-          <DeleteOutlined /> 删除
-        </a>,
+        access.hasPermission('admin:game-favorite:delete') && (
+          <a
+            key="delete"
+            onClick={() => handleDelete(record)}
+            style={{ color: '#ff4d4f' }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = '#cf1322')}
+            onMouseLeave={(e) => (e.currentTarget.style.color = '#ff4d4f')}
+          >
+            <DeleteOutlined /> 删除
+          </a>
+        ),
       ],
     },
   ];
@@ -196,23 +199,27 @@ const AdminFavoriteGames: React.FC = () => {
         rowKey="id"
         search={{ labelWidth: 'auto' }}
         toolBarRender={() => [
-          <Button
-            key="batch-delete"
-            danger
-            icon={<DeleteOutlined />}
-            disabled={selectedRowKeys.length === 0}
-            onClick={handleBatchDelete}
-          >
-            批量删除
-          </Button>,
-          <Button
-            key="export"
-            icon={<DownloadOutlined />}
-            disabled={selectedRowKeys.length === 0}
-            onClick={handleExport}
-          >
-            批量导出
-          </Button>,
+          access.hasPermission('admin:game-favorite:batch-delete') && (
+            <Button
+              key="batch-delete"
+              danger
+              icon={<DeleteOutlined />}
+              disabled={selectedRowKeys.length === 0}
+              onClick={handleBatchDelete}
+            >
+              批量删除
+            </Button>
+          ),
+          access.hasPermission('admin:game-favorite:export') && (
+            <Button
+              key="export"
+              icon={<DownloadOutlined />}
+              disabled={selectedRowKeys.length === 0}
+              onClick={handleExport}
+            >
+              批量导出
+            </Button>
+          ),
         ]}
         request={async (params) => {
           const queryParams: AdminFavoriteListParams = {

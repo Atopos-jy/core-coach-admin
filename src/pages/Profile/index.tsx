@@ -46,6 +46,12 @@ const notificationIconMap: Record<
   },
 };
 
+// 消息类型文字映射
+const notificationTypeMap: Record<number, string> = {
+  1: '安全提醒',
+  2: '登录异常提醒',
+};
+
 const ProfilePage: React.FC = () => {
   const {
     adminInfo,
@@ -284,7 +290,9 @@ const ProfilePage: React.FC = () => {
                       }
                       title={
                         <Space>
-                          <Text strong>{item.type}</Text>
+                          <Text strong>
+                            {notificationTypeMap[item.type] || '未知通知'}
+                          </Text>
                           {!item.is_read && (
                             <Badge status="error" style={{ marginLeft: 8 }} />
                           )}

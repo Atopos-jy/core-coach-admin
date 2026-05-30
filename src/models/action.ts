@@ -51,7 +51,9 @@ const useActionModel = () => {
 
   /** 新增动作 */
   const addAction = async (data: CreateActionParams) => {
-    await createAction(data);
+    const res = await createAction(data);
+    setActionList((prev) => [res as ActionInfo, ...prev]);
+    setTotal((prev) => prev + 1);
   };
 
   /** 更新动作 */
@@ -66,6 +68,8 @@ const useActionModel = () => {
   /** 删除动作 */
   const removeAction = async (id: number) => {
     await deleteAction(id);
+    setActionList((prev) => prev.filter((a) => a.id !== id));
+    setTotal((prev) => Math.max(0, prev - 1));
   };
 
   /** 打开新建弹窗 */

@@ -86,11 +86,11 @@ class Http {
    */
   delete<T = any>(
     url: string,
-    params?: Record<string, any>,
+    data?: Record<string, any>,
     config?: AxiosRequestConfig,
   ): Promise<T> {
     return request
-      .delete<ApiResponse<T>>(url, { params, ...config })
+      .delete<ApiResponse<T>>(url, { data, ...config })
       .then((res) => res.data.data);
   }
 
