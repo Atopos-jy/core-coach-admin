@@ -49,6 +49,8 @@ export interface UploadMusicResponse {
   url: string;
   /** 音乐时长 (例如: 4:56) */
   duration: string;
+  /** 文件名（不含扩展名） */
+  file_name: string;
 }
 
 /**
