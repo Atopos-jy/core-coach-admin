@@ -42,15 +42,71 @@ const UserDetail: React.FC = () => {
     fetchDetail();
   }, [id]);
 
+  const fieldLabelMap: Record<string, string> = {
+    max_login_count: '最大登录设备数',
+    tag_id: '标签',
+    nick_name: '昵称',
+    user_id: '用户ID',
+    status: '状态',
+  };
+
+  const formatFieldValue = (key: string, val: any) => {
+    if (key === 'max_login_count') {
+      return !val || val === 0 ? '不限制' : `${val}台`;
+    }
+    if (key === 'tag_id') {
+      const tag = tagList.find((t) => t.id === val);
+      return tag ? tag.tag_name : String(val);
+    }
+    return String(val);
+  };
+
+  const formatValue = (val: string | null) => {
+    if (!val) return '-';
+    try {
+      const obj = JSON.parse(val);
+      if (typeof obj === 'object' && obj !== null) {
+        return Object.entries(obj)
+          .map(
+            ([k, v]) => `${fieldLabelMap[k] || k}: ${formatFieldValue(k, v)}`,
+          )
+          .join('，');
+      }
+    } catch {
+      // 非 JSON，直接返回
+    }
+    return val;
+  };
+
+  const actionMap: Record<string, { label: string; color: string }> = {
+    CREATE: { label: '新增', color: 'green' },
+    UPDATE: { label: '修改', color: 'blue' },
+    DELETE: { label: '删除', color: 'red' },
+  };
+
   const operationLogColumns = [
     { title: '操作时间', dataIndex: 'date', width: 180 },
     { title: '操作人', dataIndex: 'operator_name', width: 120 },
     {
+      title: '操作类型',
+      dataIndex: 'action',
+      width: 100,
+      render: (action: string) => {
+        if (!action) return '-';
+        const info = actionMap[action];
+        return info ? (
+          <Tag color={info.color}>{info.label}</Tag>
+        ) : (
+          <Tag>{action}</Tag>
+        );
+      },
+    },
+    {
       title: '变更详情',
       render: (_: any, record: any) => (
         <span>
-          {record.old_value || '-'} <Tag color="blue">→</Tag>{' '}
-          {record.new_value || '-'}
+          {formatValue(record.old_value)} <Tag color="blue">→</Tag>{' '}
+          {formatValue(record.new_value)}
         </span>
       ),
     },

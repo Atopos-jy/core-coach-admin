@@ -48,7 +48,7 @@ export const markAllNotificationsRead = (ids: number[]) => {
  * @returns {Promise<void>}
  */
 export const clearAllNotifications = (ids: number[]) => {
-  return http.delete<void>('/admin/center/notifications/clear', { ids });
+  return http.post<void>('/admin/center/notifications/clear', { ids });
 };
 
 /**

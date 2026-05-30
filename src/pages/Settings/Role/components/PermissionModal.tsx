@@ -319,7 +319,10 @@ const PermissionModal: React.FC<PermissionModalProps> = ({
                 defaultExpandAll
                 checkedKeys={checkedPermissionKeys}
                 onCheck={(checked) => {
-                  setCheckedPermissionKeys(checked as number[]);
+                  const keys = (checked as React.Key[]).filter(
+                    (k) => typeof k === 'number',
+                  ) as number[];
+                  setCheckedPermissionKeys(keys);
                 }}
                 treeData={filteredPermissionTreeData}
               />
