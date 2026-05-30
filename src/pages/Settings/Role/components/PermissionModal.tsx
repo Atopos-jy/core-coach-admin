@@ -216,6 +216,7 @@ const PermissionModal: React.FC<PermissionModalProps> = ({
       open={visible}
       onCancel={onCancel}
       width={900}
+      styles={{ body: { maxHeight: '75vh', overflow: 'auto' } }}
       footer={
         <Space>
           <Button onClick={onCancel}>取消</Button>
@@ -224,7 +225,7 @@ const PermissionModal: React.FC<PermissionModalProps> = ({
           </Button>
         </Space>
       }
-      destroyOnClose
+      destroyOnHidden
     >
       <Spin spinning={loading}>
         {/* 操作栏 */}
@@ -270,7 +271,7 @@ const PermissionModal: React.FC<PermissionModalProps> = ({
               border: '1px solid #f0f0f0',
               borderRadius: 4,
               padding: 16,
-              maxHeight: 400,
+              maxHeight: 'calc(75vh - 160px)',
               overflow: 'auto',
             }}
           >
@@ -301,7 +302,7 @@ const PermissionModal: React.FC<PermissionModalProps> = ({
               border: '1px solid #f0f0f0',
               borderRadius: 4,
               padding: 16,
-              maxHeight: 400,
+              maxHeight: 'calc(75vh - 160px)',
               overflow: 'auto',
             }}
           >

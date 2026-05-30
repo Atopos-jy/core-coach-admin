@@ -1,9 +1,9 @@
 /**
  * 数据看板 API 服务
- * 提供首页统计数据、动态时间线查询能力
+ * 提供首页统计数据查询能力
  */
 
-import type { DashboardStats, TimelineItem } from '@/types';
+import type { DashboardStats } from '@/types';
 import { http } from './request';
 
 /**
@@ -13,13 +13,4 @@ import { http } from './request';
  */
 export const getDashboardStats = () => {
   return http.get<DashboardStats>('/admin/dashboard/status');
-};
-
-/**
- * 获取动态时间线
- * @description 返回最近操作事件列表，用于首页时间线展示
- * @returns {Promise<TimelineItem[]>} 时间线事件列表
- */
-export const getDashboardTimeline = () => {
-  return http.get<TimelineItem[]>('/admin/dashboard/timeline');
 };

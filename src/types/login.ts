@@ -1,3 +1,4 @@
+/** 登录参数 */
 export interface LoginParams {
   account?: string;
   password?: string;
@@ -8,6 +9,7 @@ export interface LoginParams {
   remember_me?: boolean;
 }
 
+/** 登录响应 */
 export interface LoginResponse {
   sessionId: string;
   accessToken: string;
@@ -20,22 +22,26 @@ export interface LoginResponse {
   status: number;
 }
 
+/** 邮箱登录参数 */
 export interface emailLoginParams {
   email: string;
   captcha: string;
 }
 
+/** 验证码响应 */
 export interface CaptchaResponse {
   base64: string;
   captcha_id: string;
 }
 
+/** 忘记密码参数 */
 export interface ForgotPasswordParams {
   email: string;
   captcha: string;
   new_password: string;
 }
 
+/** 刷新令牌响应 */
 export interface RefreshResponse {
   accessExpire: number;
   accessToken: string;
@@ -43,14 +49,13 @@ export interface RefreshResponse {
   refreshToken: string;
 }
 
+/** 登录表单值 */
 export interface LoginFormValues extends Partial<LoginParams> {
   email?: string;
   loginType: 'account' | 'email';
 }
 
-/**
- * 登录后获取的用户信息（/admin/auth/info 响应）
- */
+/** 认证信息响应 */
 export interface AuthInfoResponse {
   user_id: number;
   account: string;
@@ -63,6 +68,7 @@ export interface AuthInfoResponse {
   menus: AuthMenuItem[];
 }
 
+/** 认证菜单项 */
 export interface AuthMenuItem {
   id: number;
   parent_id: number;

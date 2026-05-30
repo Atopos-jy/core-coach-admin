@@ -18,7 +18,6 @@ export {
 // 个人中心相关 API
 export {
   clearAllNotifications,
-  getCenterProfile,
   getNotifications,
   markAllNotificationsRead,
   updateCenterProfile,
@@ -36,20 +35,13 @@ export {
 } from './login';
 
 // 管理员相关 API
-export {
-  createAdmin,
-  deleteAdmin,
-  getAdminDetail,
-  getAdminList,
-  updateAdmin,
-} from './admin';
+export { createAdmin, deleteAdmin, getAdminList, updateAdmin } from './admin';
 
 // API 权限相关 API
 export {
   createApiPermission,
   deleteApiPermission,
   getApiPermissionAuthList,
-  getApiPermissionDetail,
   getApiPermissionList,
   updateApiPermission,
 } from './apiPermission';
@@ -79,7 +71,7 @@ export {
 } from './user';
 
 // 日志相关 API
-export { exportLogList, getLogList } from './log';
+export { getLogList } from './log';
 
 // 音乐相关 API
 export {
@@ -109,5 +101,4 @@ export {
   getRoleDetail,
   getRoleList,
   updateRole,
-  updateRoleStatus,
 } from './role';

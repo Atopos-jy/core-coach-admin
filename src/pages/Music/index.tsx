@@ -1,50 +1,22 @@
-import {
-  createMusic,
-  deleteMusic,
-  getMusicList,
-  updateMusic,
-  updateMusicStatus,
-  uploadMusic,
-} from '@/services/music';
-import type {
-  MusicItem,
-  MusicListParams,
-  UploadMusicResponse,
-} from '@/types/music';
+import { deleteMusic, getMusicList, updateMusicStatus } from '@/services/music';
+import type { MusicItem, MusicListParams } from '@/types/music';
 import {
   PauseCircleOutlined,
   PlayCircleOutlined,
   PlusOutlined,
-  UploadOutlined,
 } from '@ant-design/icons';
-import type {
-  ActionType,
-  ProColumns,
-  ProFormInstance,
-} from '@ant-design/pro-components';
-import {
-  ModalForm,
-  PageContainer,
-  ProFormSelect,
-  ProFormText,
-  ProTable,
-} from '@ant-design/pro-components';
+import type { ActionType, ProColumns } from '@ant-design/pro-components';
+import { PageContainer, ProTable } from '@ant-design/pro-components';
 import { useAccess } from '@umijs/max';
-import type { UploadFile } from 'antd';
-import { Button, Popconfirm, Switch, Upload, message } from 'antd';
+import { Button, Popconfirm, Switch, message } from 'antd';
 import React, { useEffect, useRef, useState } from 'react';
+import EditModal from './components/EditModal';
 
 const MusicPage: React.FC = () => {
   const access = useAccess();
   const actionRef = useRef<ActionType>();
-  const formRef = useRef<ProFormInstance>();
   const [modalVisible, setModalVisible] = useState(false);
   const [currentRecord, setCurrentRecord] = useState<MusicItem | null>(null);
-  const [fileList, setFileList] = useState<UploadFile[]>([]);
-  const [uploadResult, setUploadResult] = useState<UploadMusicResponse | null>(
-    null,
-  );
-  const [uploading, setUploading] = useState(false);
   const [playingId, setPlayingId] = useState<number | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
@@ -93,23 +65,6 @@ const MusicPage: React.FC = () => {
       actionRef.current?.reload();
     } catch (error) {
       // 拦截器统一处理错误提示
-    }
-  };
-
-  const handleUpload = async (file: File) => {
-    setUploading(true);
-    try {
-      const formData = new FormData();
-      formData.append('file', file);
-      const res = await uploadMusic(formData);
-      setUploadResult(res);
-      // 自动回填时长
-      formRef.current?.setFieldsValue({ duration: res.duration });
-      message.success('文件上传成功');
-    } catch (error) {
-      // 拦截器统一处理错误提示
-    } finally {
-      setUploading(false);
     }
   };
 
@@ -218,8 +173,6 @@ const MusicPage: React.FC = () => {
               icon={<PlusOutlined />}
               onClick={() => {
                 setCurrentRecord(null);
-                setFileList([]);
-                setUploadResult(null);
                 setModalVisible(true);
               }}
             >
@@ -243,91 +196,19 @@ const MusicPage: React.FC = () => {
         columns={columns}
       />
 
-      <ModalForm
-        title={currentRecord ? '编辑音乐' : '新增音乐'}
-        formRef={formRef}
+      <EditModal
         open={modalVisible}
-        onOpenChange={(open) => {
-          setModalVisible(open);
-          if (!open) {
-            setCurrentRecord(null);
-            setFileList([]);
-            setUploadResult(null);
-          }
-        }}
-        initialValues={currentRecord ?? { status: 1 }}
-        onFinish={async (formValues) => {
-          if (!currentRecord) {
-            if (!uploadResult) {
-              message.error('请先上传音乐文件');
-              return false;
-            }
-            await createMusic({
-              music_name: formValues.music_name,
-              music_url: uploadResult.url,
-              duration: uploadResult.duration,
-              status: formValues.status ?? 1,
-            });
-            message.success('新增成功');
-          } else {
-            await updateMusic(currentRecord.id, formValues.music_name);
-            message.success('修改成功');
-          }
+        record={currentRecord}
+        onCancel={() => {
           setModalVisible(false);
-          setFileList([]);
-          setUploadResult(null);
-          actionRef.current?.reload();
-          return true;
+          setCurrentRecord(null);
         }}
-      >
-        <ProFormText
-          name="music_name"
-          label="音乐名称"
-          rules={[{ required: true }]}
-        />
-        <ProFormText
-          name="duration"
-          label="时长"
-          placeholder="上传后自动填充"
-          disabled
-        />
-        {!currentRecord && (
-          <ProFormSelect
-            name="status"
-            label="状态"
-            options={[
-              { label: '启用', value: 1 },
-              { label: '禁用', value: 0 },
-            ]}
-            rules={[{ required: true }]}
-          />
-        )}
-        {!currentRecord && (
-          <Upload
-            accept=".mp3"
-            maxCount={1}
-            fileList={fileList}
-            beforeUpload={(file) => {
-              if (file.size > 30 * 1024 * 1024) {
-                message.error('文件大小不能超过30MB');
-                return false;
-              }
-              setFileList([file]);
-              handleUpload(file);
-              return false;
-            }}
-            onRemove={() => {
-              setFileList([]);
-              setUploadResult(null);
-              formRef.current?.setFieldsValue({ duration: undefined });
-            }}
-          >
-            <Button icon={<UploadOutlined />} loading={uploading}>
-              {uploadResult ? '重新上传' : '选择音乐文件 (MP3, 最大30MB)'}
-            </Button>
-          </Upload>
-        )}
-      </ModalForm>
+        onSuccess={() => {
+          setModalVisible(false);
+          setCurrentRecord(null);
+          actionRef.current?.reload();
+        }}
+      />
     </PageContainer>
   );
 };

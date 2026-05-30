@@ -167,15 +167,17 @@ const AdminFavoriteGames: React.FC = () => {
       width: 150,
       fixed: 'right',
       render: (_, record) => [
-        <a
-          key="view"
-          onClick={() => navigate(`/game/detail/${record.id}`)}
-          style={{ color: '#1677ff' }}
-          onMouseEnter={(e) => (e.currentTarget.style.color = '#0d47a1')}
-          onMouseLeave={(e) => (e.currentTarget.style.color = '#1677ff')}
-        >
-          <EyeOutlined /> 查看
-        </a>,
+        access.hasPermission('admin:game-favorite:detail') && (
+          <a
+            key="view"
+            onClick={() => navigate(`/game/detail/${record.id}`)}
+            style={{ color: '#1677ff' }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = '#0d47a1')}
+            onMouseLeave={(e) => (e.currentTarget.style.color = '#1677ff')}
+          >
+            <EyeOutlined /> 查看
+          </a>
+        ),
         access.hasPermission('admin:game-favorite:delete') && (
           <a
             key="delete"

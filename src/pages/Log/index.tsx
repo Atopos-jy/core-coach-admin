@@ -120,15 +120,17 @@ const LogList: React.FC = () => {
         tableAlertOptionRender={({ selectedRowKeys, onCleanSelected }) =>
           selectedRowKeys.length > 0 ? (
             <Space>
-              <Button
-                size="small"
-                onClick={() => {
-                  handleExport(selectedRows);
-                  onCleanSelected();
-                }}
-              >
-                导出选中
-              </Button>
+              {access.hasPermission('admin:log:export') && (
+                <Button
+                  size="small"
+                  onClick={() => {
+                    handleExport(selectedRows);
+                    onCleanSelected();
+                  }}
+                >
+                  导出选中
+                </Button>
+              )}
               <Button size="small" onClick={onCleanSelected}>
                 取消选择
               </Button>

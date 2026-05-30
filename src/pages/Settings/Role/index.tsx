@@ -73,7 +73,7 @@ const RoleManagement: React.FC = () => {
     },
     {
       title: '角色标识',
-      dataIndex: 'code',
+      dataIndex: 'role_key',
       width: 150,
       search: false,
     },
@@ -137,17 +137,29 @@ const RoleManagement: React.FC = () => {
             分配权限
           </Button>
         ),
-        access.hasPermission('admin:role:delete') && (
-          <Popconfirm
-            key="delete"
-            title="确认删除该角色？"
-            onConfirm={() => handleDelete(record.id)}
-          >
-            <Button type="link" danger size="small" icon={<DeleteOutlined />}>
+        access.hasPermission('admin:role:delete') &&
+          (record.role_key === 'super_admin' ? (
+            <Button
+              key="delete"
+              type="link"
+              size="small"
+              icon={<DeleteOutlined />}
+              disabled
+              title="超级管理员角色不可删除"
+            >
               删除
             </Button>
-          </Popconfirm>
-        ),
+          ) : (
+            <Popconfirm
+              key="delete"
+              title="确认删除该角色？"
+              onConfirm={() => handleDelete(record.id)}
+            >
+              <Button type="link" danger size="small" icon={<DeleteOutlined />}>
+                删除
+              </Button>
+            </Popconfirm>
+          )),
       ],
     },
   ];

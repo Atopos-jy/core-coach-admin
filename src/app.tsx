@@ -43,7 +43,9 @@ export async function getInitialState(): Promise<{
   const isLogin = isLoggedIn();
   const userInfo = getCurrentUser();
 
-  if (!isLogin && history.location.pathname !== '/login') {
+  // 白名单路由，不需要登录
+  const whiteList = ['/login', '/forgot-password', '/403', '/404', '/500'];
+  if (!isLogin && !whiteList.includes(history.location.pathname)) {
     history.push('/login');
     return { currentUser: null, menus: [] };
   }
@@ -78,7 +80,10 @@ export const onRouteChange = ({
   const isLogin = isLoggedIn();
   const { pathname } = location;
 
-  if (!isLogin && pathname !== '/login' && pathname !== '/forgot-password') {
+  // 白名单路由，不需要登录
+  const whiteList = ['/login', '/forgot-password', '/403', '/404', '/500'];
+
+  if (!isLogin && !whiteList.includes(pathname)) {
     history.push('/login');
   } else if (isLogin && pathname === '/login') {
     history.push('/dashboard');
