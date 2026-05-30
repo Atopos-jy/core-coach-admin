@@ -2,6 +2,7 @@
  * 角色权限配置弹窗
  */
 
+import { fillPermissionDepsByIds } from '@/constants/permissionDeps';
 import { assignRolePermissions, getRoleDetail } from '@/services/role';
 import type { RolePermissionItem } from '@/types';
 import { useModel } from '@umijs/max';
@@ -29,7 +30,8 @@ const PermissionModal: React.FC<PermissionModalProps> = ({
   const [searchKeyword, setSearchKeyword] = useState('');
 
   const { menuTreeData, fetchMenuTree } = useModel('menu');
-  const { permissionTreeData, fetchAllPermissions } = useModel('apiPermission');
+  const { permissionList, permissionTreeData, fetchAllPermissions } =
+    useModel('apiPermission');
 
   // 菜单权限相关
   const [checkedMenuKeys, setCheckedMenuKeys] = useState<number[]>([]);
@@ -196,11 +198,13 @@ const PermissionModal: React.FC<PermissionModalProps> = ({
 
     setSaving(true);
     try {
-      await assignRolePermissions(
-        roleId,
-        checkedMenuKeys,
+      // 自动补充依赖的列表权限
+      const finalPermissions = fillPermissionDepsByIds(
         checkedPermissionKeys,
+        permissionList,
       );
+
+      await assignRolePermissions(roleId, checkedMenuKeys, finalPermissions);
       message.success('权限配置保存成功');
       onSuccess();
     } catch (error) {
