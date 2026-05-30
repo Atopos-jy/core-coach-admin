@@ -122,6 +122,7 @@ const MenuList: React.FC = () => {
           size="small"
           value={record.sort}
           min={0}
+          disabled={!access.hasPermission('admin:menu:update')}
           onChange={(value) => handleSortChange(record, value || 0)}
           style={{ width: 80 }}
         />

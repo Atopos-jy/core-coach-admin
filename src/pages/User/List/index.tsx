@@ -209,13 +209,15 @@ const UserList: React.FC = () => {
       width: 200,
       fixed: 'right',
       render: (_, record) => [
-        <a
-          key="view"
-          onClick={() => navigate(`/user/detail/${record.id}`)}
-          style={{ color: '#1677ff' }}
-        >
-          <EyeOutlined /> 查看
-        </a>,
+        access.hasPermission('admin:user:view') && (
+          <a
+            key="view"
+            onClick={() => navigate(`/user/detail/${record.id}`)}
+            style={{ color: '#1677ff' }}
+          >
+            <EyeOutlined /> 查看
+          </a>
+        ),
         access.hasPermission('admin:user:update') && (
           <a
             key="edit"
