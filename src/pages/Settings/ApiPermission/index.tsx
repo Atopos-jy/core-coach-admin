@@ -3,17 +3,20 @@
  * 左侧：菜单树  右侧：当前菜单关联的 API 权限列表
  */
 
+import { HttpMethodColorMap } from '@/constants';
 import {
   deleteApiPermission,
   getApiPermissionList,
+  updateApiPermission,
 } from '@/services/apiPermission';
 import { getMenuPermissions } from '@/services/menu';
-import type { ApiPermissionItem, MenuInfo } from '@/types';
+import type { ApiPermissionItem } from '@/types';
 import {
   DeleteOutlined,
   DownOutlined,
   EditOutlined,
   PlusOutlined,
+  ReloadOutlined,
   SearchOutlined,
   UpOutlined,
 } from '@ant-design/icons';
@@ -33,7 +36,15 @@ const ApiPermissionManagement: React.FC = () => {
     null,
   );
 
-  const { menuList, menuTreeData, fetchMenuTree } = useModel('menu');
+  const {
+    menuList,
+    menuTreeData,
+    fetchMenuTree,
+    refreshMenuTree,
+    getAllMenuKeys,
+    collectMenuIds,
+    filterTreeData,
+  } = useModel('menu');
 
   // 菜单树相关状态
   const [selectedMenuId, setSelectedMenuId] = useState<number | null>(null);
@@ -51,27 +62,8 @@ const ApiPermissionManagement: React.FC = () => {
   // 搜索过滤菜单树
   const filteredMenuTreeData = useMemo((): DataNode[] => {
     if (!searchMenu) return menuTreeData;
-
-    const keyword = searchMenu.toLowerCase();
-    const filterTree = (nodes: DataNode[]): DataNode[] => {
-      return nodes
-        .map((node) => {
-          const title = node.title as string;
-          const children = (node.children as DataNode[]) || [];
-          const filteredChildren = filterTree(children);
-          const selfMatch = title.toLowerCase().includes(keyword);
-          if (selfMatch || filteredChildren.length > 0) {
-            return {
-              ...node,
-              children: selfMatch ? children : filteredChildren,
-            };
-          }
-          return null;
-        })
-        .filter(Boolean) as DataNode[];
-    };
-    return filterTree(menuTreeData);
-  }, [menuTreeData, searchMenu]);
+    return filterTreeData(menuTreeData, searchMenu);
+  }, [menuTreeData, searchMenu, filterTreeData]);
 
   const handleEdit = (record: ApiPermissionItem) => {
     setCurrentRecord(record);
@@ -86,14 +78,6 @@ const ApiPermissionManagement: React.FC = () => {
     } catch (error) {
       // 拦截器统一处理错误提示
     }
-  };
-
-  const HttpMethodColorMap: Record<string, string> = {
-    GET: 'green',
-    POST: 'blue',
-    PUT: 'orange',
-    DELETE: 'red',
-    PATCH: 'purple',
   };
 
   const columns: ProColumns<ApiPermissionItem>[] = [
@@ -144,6 +128,11 @@ const ApiPermissionManagement: React.FC = () => {
           disabled={!access.hasPermission('admin:permission:update')}
           checkedChildren="启用"
           unCheckedChildren="禁用"
+          onChange={async (checked) => {
+            await updateApiPermission(record.id, { status: checked ? 1 : 0 });
+            message.success(`已${checked ? '启用' : '禁用'}`);
+            actionRef.current?.reload();
+          }}
         />
       ),
     },
@@ -197,16 +186,7 @@ const ApiPermissionManagement: React.FC = () => {
                 if (expandedKeys.length > 0) {
                   setExpandedKeys([]);
                 } else {
-                  const getAllKeys = (menus: MenuInfo[]): number[] => {
-                    return menus.reduce((keys: number[], menu) => {
-                      keys.push(menu.id);
-                      if (menu.children) {
-                        keys.push(...getAllKeys(menu.children));
-                      }
-                      return keys;
-                    }, []);
-                  };
-                  setExpandedKeys(getAllKeys(menuList));
+                  setExpandedKeys(getAllMenuKeys(menuList));
                 }
               }}
             />
@@ -260,6 +240,18 @@ const ApiPermissionManagement: React.FC = () => {
             rowKey="id"
             search={false}
             toolBarRender={() => [
+              <Button
+                key="refresh"
+                icon={<ReloadOutlined />}
+                onClick={() => {
+                  actionRef.current?.reload();
+                  refreshMenuTree();
+                  setSelectedMenuId(null);
+                  setSearchMenu('');
+                }}
+              >
+                刷新
+              </Button>,
               access.hasPermission('admin:permission:create') && (
                 <Button
                   key="add"
@@ -286,32 +278,6 @@ const ApiPermissionManagement: React.FC = () => {
                   total: res?.total || 0,
                 };
               }
-
-              // 递归收集当前菜单及其所有子菜单的 ID
-              const collectMenuIds = (
-                menus: MenuInfo[],
-                targetId: number,
-              ): number[] => {
-                for (const menu of menus) {
-                  if (menu.id === targetId) {
-                    const ids = [menu.id];
-                    const collectChildren = (children?: MenuInfo[]) => {
-                      if (!children) return;
-                      for (const child of children) {
-                        ids.push(child.id);
-                        collectChildren(child.children);
-                      }
-                    };
-                    collectChildren(menu.children);
-                    return ids;
-                  }
-                  if (menu.children) {
-                    const found = collectMenuIds(menu.children, targetId);
-                    if (found.length > 0) return found;
-                  }
-                }
-                return [];
-              };
 
               const menuIds = collectMenuIds(menuList, selectedMenuId);
               const results = await Promise.all(

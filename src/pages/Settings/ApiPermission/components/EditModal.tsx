@@ -16,10 +16,9 @@ import {
   ModalForm,
   ProFormDigit,
   ProFormSelect,
-  ProFormSwitch,
   ProFormText,
 } from '@ant-design/pro-components';
-import { Form, message } from 'antd';
+import { Form, Switch, message } from 'antd';
 import React, { useEffect } from 'react';
 
 interface EditModalProps {
@@ -72,7 +71,7 @@ const EditModal: React.FC<EditModalProps> = ({
           http_function: values.http_function,
           http_path: values.http_path,
           sort: values.sort,
-          status: values.status,
+          status: values.status ? 1 : 0,
         };
         await updateApiPermission(currentRecord.id, updateData);
         message.success('更新成功');
@@ -84,7 +83,7 @@ const EditModal: React.FC<EditModalProps> = ({
           http_function: values.http_function,
           http_path: values.http_path,
           sort: values.sort ?? 0,
-          status: values.status ?? 1,
+          status: values.status === false ? 0 : 1,
         };
         await createApiPermission(createData);
         message.success('创建成功');
@@ -144,16 +143,14 @@ const EditModal: React.FC<EditModalProps> = ({
         fieldProps={{ precision: 0 }}
         initialValue={0}
       />
-      <ProFormSwitch
+      <Form.Item
         name="status"
         label="状态"
-        checkedChildren="启用"
-        unCheckedChildren="禁用"
-        initialValue={true}
         valuePropName="checked"
-        convertValue={(value) => value === 1}
-        transform={(value) => (value ? 1 : 0)}
-      />
+        initialValue={true}
+      >
+        <Switch checkedChildren="启用" unCheckedChildren="禁用" />
+      </Form.Item>
     </ModalForm>
   );
 };
