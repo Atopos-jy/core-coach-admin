@@ -192,17 +192,29 @@ const AdminManagement: React.FC = () => {
             重置密码
           </Button>
         ),
-        access.hasPermission('admin:admin:delete') && (
-          <Popconfirm
-            key="delete"
-            title="确认删除该管理员？"
-            onConfirm={() => handleDelete(record.id)}
-          >
-            <Button type="link" danger size="small" icon={<DeleteOutlined />}>
+        access.hasPermission('admin:admin:delete') &&
+          (record.role_name === '超级管理员' ? (
+            <Button
+              key="delete"
+              type="link"
+              size="small"
+              icon={<DeleteOutlined />}
+              disabled
+              title="超级管理员不可删除"
+            >
               删除
             </Button>
-          </Popconfirm>
-        ),
+          ) : (
+            <Popconfirm
+              key="delete"
+              title="确认删除该管理员？"
+              onConfirm={() => handleDelete(record.id)}
+            >
+              <Button type="link" danger size="small" icon={<DeleteOutlined />}>
+                删除
+              </Button>
+            </Popconfirm>
+          )),
       ],
     },
   ];
