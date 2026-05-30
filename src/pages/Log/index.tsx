@@ -1,29 +1,22 @@
+import { formatRequestData } from '@/constants/logFieldMap';
 import { getLogList } from '@/services/log';
 import type { LogInfo } from '@/types';
 import { exportToExcel } from '@/utils';
 import { DownloadOutlined } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
+import { useAccess } from '@umijs/max';
 import { Button, Space, Tag, message } from 'antd';
 import dayjs from 'dayjs';
 import React, { useRef, useState } from 'react';
 
 const LogList: React.FC = () => {
+  const access = useAccess();
   const actionRef = useRef<ActionType>();
   const tableDataRef = useRef<LogInfo[]>([]);
   const [selectedRows, setSelectedRows] = useState<LogInfo[]>([]);
 
   const columns: ProColumns<LogInfo>[] = [
-    {
-      title: '操作时间',
-      dataIndex: 'created_at',
-      key: 'date',
-      width: 180,
-      valueType: 'date',
-      fieldProps: { placeholder: '选择日期' },
-      render: (_, record) =>
-        dayjs(record.created_at).format('YYYY-MM-DD HH:mm:ss'),
-    },
     {
       title: '操作者',
       dataIndex: 'operator_name',
@@ -33,6 +26,15 @@ const LogList: React.FC = () => {
       title: '操作动作',
       dataIndex: 'action',
       width: 150,
+    },
+    {
+      title: '变更详情',
+      dataIndex: 'request_data',
+      width: 250,
+      search: false,
+      ellipsis: true,
+      render: (_, record) =>
+        formatRequestData(record.request_data, record.resource_type) || '-',
     },
     {
       title: '状态',
@@ -57,10 +59,14 @@ const LogList: React.FC = () => {
       search: false,
     },
     {
-      title: 'IP地址',
-      dataIndex: 'ip',
-      width: 130,
-      search: false,
+      title: '操作时间',
+      dataIndex: 'created_at',
+      key: 'date',
+      width: 180,
+      valueType: 'date',
+      fieldProps: { placeholder: '选择日期' },
+      render: (_, record) =>
+        dayjs(record.created_at).format('YYYY-MM-DD HH:mm:ss'),
     },
   ];
 
@@ -130,13 +136,15 @@ const LogList: React.FC = () => {
           ) : null
         }
         toolBarRender={() => [
-          <Button
-            key="export"
-            icon={<DownloadOutlined />}
-            onClick={() => handleExport()}
-          >
-            导出Excel
-          </Button>,
+          access.hasPermission('admin:log:export') && (
+            <Button
+              key="export"
+              icon={<DownloadOutlined />}
+              onClick={() => handleExport()}
+            >
+              导出Excel
+            </Button>
+          ),
         ]}
         request={fetchData}
         columns={columns}

@@ -2,7 +2,7 @@ import type { FlowInfo } from '@/types/flow';
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
-import { useModel } from '@umijs/max';
+import { useAccess, useModel } from '@umijs/max';
 import { Button, Popconfirm, Space, Switch, Tabs, Tag } from 'antd';
 import dayjs from 'dayjs';
 import React, { useRef, useState } from 'react';
@@ -12,6 +12,7 @@ import QnAEditModal from './components/QnAEditModal';
 const PINNED_FLOW_ID = '7639722909792419886';
 
 const SkillPage: React.FC = () => {
+  const access = useAccess();
   const { fetchFlowList, removeFlow, toggleFlowStatus } =
     useModel('skill') ?? {};
 
@@ -58,6 +59,7 @@ const SkillPage: React.FC = () => {
           checked={record.status === 1}
           checkedChildren="启用"
           unCheckedChildren="禁用"
+          disabled={!access.hasPermission('admin:flow:status')}
           onChange={async (checked) => {
             await toggleFlowStatus?.(record.id, checked ? 1 : 0);
             (activeTab === 'qna'
@@ -83,31 +85,35 @@ const SkillPage: React.FC = () => {
       fixed: 'right',
       render: (_, record) => (
         <Space size="small">
-          <Button
-            type="link"
-            size="small"
-            icon={<EditOutlined />}
-            onClick={() => {
-              setEditFlowId(record.id);
-              setEditOpen(true);
-            }}
-          >
-            编辑
-          </Button>
-          <Popconfirm
-            title="确认删除该技能？"
-            onConfirm={async () => {
-              await removeFlow?.(record.id);
-              (activeTab === 'qna'
-                ? qnaActionRef
-                : creationActionRef
-              ).current?.reload();
-            }}
-          >
-            <Button type="link" danger size="small" icon={<DeleteOutlined />}>
-              删除
+          {access.hasPermission('admin:flow:update') && (
+            <Button
+              type="link"
+              size="small"
+              icon={<EditOutlined />}
+              onClick={() => {
+                setEditFlowId(record.id);
+                setEditOpen(true);
+              }}
+            >
+              编辑
             </Button>
-          </Popconfirm>
+          )}
+          {access.hasPermission('admin:flow:delete') && (
+            <Popconfirm
+              title="确认删除该技能？"
+              onConfirm={async () => {
+                await removeFlow?.(record.id);
+                (activeTab === 'qna'
+                  ? qnaActionRef
+                  : creationActionRef
+                ).current?.reload();
+              }}
+            >
+              <Button type="link" danger size="small" icon={<DeleteOutlined />}>
+                删除
+              </Button>
+            </Popconfirm>
+          )}
         </Space>
       ),
     },
@@ -175,17 +181,19 @@ const SkillPage: React.FC = () => {
                   rowKey="id"
                   search={{ labelWidth: 'auto' }}
                   toolBarRender={() => [
-                    <Button
-                      key="add"
-                      type="primary"
-                      icon={<PlusOutlined />}
-                      onClick={() => {
-                        setEditFlowId(null);
-                        setEditOpen(true);
-                      }}
-                    >
-                      新建技能
-                    </Button>,
+                    access.hasPermission('admin:flow:create') && (
+                      <Button
+                        key="add"
+                        type="primary"
+                        icon={<PlusOutlined />}
+                        onClick={() => {
+                          setEditFlowId(null);
+                          setEditOpen(true);
+                        }}
+                      >
+                        新建技能
+                      </Button>
+                    ),
                   ]}
                   request={fetchQnAList}
                   columns={qnaColumns}
@@ -210,14 +218,16 @@ const SkillPage: React.FC = () => {
                   rowKey="id"
                   search={{ labelWidth: 'auto' }}
                   toolBarRender={() => [
-                    <Button
-                      key="add"
-                      type="primary"
-                      icon={<PlusOutlined />}
-                      onClick={() => setAddOpen(true)}
-                    >
-                      新建技能
-                    </Button>,
+                    access.hasPermission('admin:flow:create') && (
+                      <Button
+                        key="add"
+                        type="primary"
+                        icon={<PlusOutlined />}
+                        onClick={() => setAddOpen(true)}
+                      >
+                        新建技能
+                      </Button>
+                    ),
                   ]}
                   request={fetchCreationList}
                   columns={creationColumns}

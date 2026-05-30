@@ -116,7 +116,7 @@ const EditModal: React.FC<EditModalProps> = ({
         label="权限标识"
         placeholder="例如: admin:user:list"
         rules={[{ required: true, message: '请输入权限标识' }]}
-        disabled={isEdit}
+        disabled={false}
       />
       <ProFormSelect
         name="category"

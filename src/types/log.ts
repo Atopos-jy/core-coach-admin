@@ -2,6 +2,7 @@ export interface LogInfo {
   id: number;
   operator_name: string;
   operator_id: number;
+  operator_avatar?: string;
   action: string;
   method: string;
   path: string;
@@ -10,6 +11,7 @@ export interface LogInfo {
   resource_id: string;
   status: string;
   created_at: string;
+  request_data?: string;
 }
 
 export interface LogListParams {

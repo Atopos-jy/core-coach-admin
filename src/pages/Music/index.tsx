@@ -2,6 +2,7 @@ import {
   createMusic,
   deleteMusic,
   getMusicList,
+  updateMusic,
   updateMusicStatus,
   uploadMusic,
 } from '@/services/music';
@@ -28,11 +29,13 @@ import {
   ProFormText,
   ProTable,
 } from '@ant-design/pro-components';
+import { useAccess } from '@umijs/max';
 import type { UploadFile } from 'antd';
 import { Button, Popconfirm, Switch, Upload, message } from 'antd';
 import React, { useEffect, useRef, useState } from 'react';
 
 const MusicPage: React.FC = () => {
+  const access = useAccess();
   const actionRef = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>();
   const [modalVisible, setModalVisible] = useState(false);
@@ -132,10 +135,15 @@ const MusicPage: React.FC = () => {
       title: '状态',
       dataIndex: 'status',
       width: 100,
-      search: false,
+      valueType: 'select',
+      valueEnum: {
+        0: { text: '禁用', status: 'default' },
+        1: { text: '启用', status: 'success' },
+      },
       render: (_, record) => (
         <Switch
           checked={record.status === 1}
+          disabled={!access.hasPermission('admin:music:status')}
           onChange={(checked) => handleStatusChange(record, checked)}
         />
       ),
@@ -171,22 +179,26 @@ const MusicPage: React.FC = () => {
       width: 160,
       fixed: 'right',
       render: (_, record) => [
-        <a
-          key="edit"
-          onClick={() => {
-            setCurrentRecord(record);
-            setModalVisible(true);
-          }}
-        >
-          修改
-        </a>,
-        <Popconfirm
-          key="delete"
-          title="确认删除该音乐？"
-          onConfirm={() => handleDelete(record.id)}
-        >
-          <a style={{ color: '#ff4d4f' }}>删除</a>
-        </Popconfirm>,
+        access.hasPermission('admin:music:update') && (
+          <a
+            key="edit"
+            onClick={() => {
+              setCurrentRecord(record);
+              setModalVisible(true);
+            }}
+          >
+            修改
+          </a>
+        ),
+        access.hasPermission('admin:music:delete') && (
+          <Popconfirm
+            key="delete"
+            title="确认删除该音乐？"
+            onConfirm={() => handleDelete(record.id)}
+          >
+            <a style={{ color: '#ff4d4f' }}>删除</a>
+          </Popconfirm>
+        ),
       ],
     },
   ];
@@ -199,25 +211,28 @@ const MusicPage: React.FC = () => {
         rowKey="id"
         search={{ labelWidth: 'auto' }}
         toolBarRender={() => [
-          <Button
-            key="add"
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={() => {
-              setCurrentRecord(null);
-              setFileList([]);
-              setUploadResult(null);
-              setModalVisible(true);
-            }}
-          >
-            新增
-          </Button>,
+          access.hasPermission('admin:music:create') && (
+            <Button
+              key="add"
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => {
+                setCurrentRecord(null);
+                setFileList([]);
+                setUploadResult(null);
+                setModalVisible(true);
+              }}
+            >
+              新增
+            </Button>
+          ),
         ]}
         request={async (params) => {
           const res = await getMusicList({
             page: params.current,
             size: params.pageSize,
             music_name: params.music_name,
+            status: params.status,
           } as MusicListParams);
           return {
             data: res?.list || [],
@@ -255,7 +270,7 @@ const MusicPage: React.FC = () => {
             });
             message.success('新增成功');
           } else {
-            console.log('编辑:', formValues);
+            await updateMusic(currentRecord.id, formValues.music_name);
             message.success('修改成功');
           }
           setModalVisible(false);
@@ -276,15 +291,17 @@ const MusicPage: React.FC = () => {
           placeholder="上传后自动填充"
           disabled
         />
-        <ProFormSelect
-          name="status"
-          label="状态"
-          options={[
-            { label: '启用', value: 1 },
-            { label: '禁用', value: 0 },
-          ]}
-          rules={[{ required: true }]}
-        />
+        {!currentRecord && (
+          <ProFormSelect
+            name="status"
+            label="状态"
+            options={[
+              { label: '启用', value: 1 },
+              { label: '禁用', value: 0 },
+            ]}
+            rules={[{ required: true }]}
+          />
+        )}
         {!currentRecord && (
           <Upload
             accept=".mp3"

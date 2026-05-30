@@ -3,7 +3,7 @@
  * 提供角色 CRUD、状态管理、权限配置能力
  */
 
-import type { RoleInfo, RoleListParams } from '@/types';
+import type { RoleDetailResponse, RoleInfo, RoleListParams } from '@/types';
 import { http } from './request';
 
 /**
@@ -16,7 +16,7 @@ export const getRoleList = (params?: RoleListParams) => {
 };
 
 export const getRoleDetail = (id: number) => {
-  return http.get<void>(`/roles/${id}`);
+  return http.get<RoleDetailResponse>(`/roles/${id}`);
 };
 
 /**
@@ -60,11 +60,17 @@ export const updateRoleStatus = (id: number, status: number) => {
 /**
  * 给角色分配权限
  * @param {number} id - 角色ID
- * @param {number[]} permissionIds - 权限ID数组
+ * @param {number[]} menuIds - 菜单ID数组
+ * @param {number[]} permissionIds - API权限ID数组
  * @returns {Promise<void>}
  */
-export const assignRolePermissions = (id: number, permissionIds: number[]) => {
+export const assignRolePermissions = (
+  id: number,
+  menuIds: number[],
+  permissionIds: number[],
+) => {
   return http.post<void>(`/roles/${id}/auth`, {
+    menu_ids: menuIds,
     permission_ids: permissionIds,
   });
 };

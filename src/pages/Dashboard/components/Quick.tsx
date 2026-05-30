@@ -72,16 +72,7 @@ const Quick: React.FC = () => {
                 title={item.title}
                 value={item.value}
                 prefix={item.icon}
-                styles={{
-                  title: {
-                    color: '#000000',
-                    fontSize: '10px',
-                  },
-                  content: {
-                    color: '1#88887b',
-                    fontSize: '10px',
-                  },
-                }}
+                valueStyle={{ color: '#88887b', fontSize: 10 }}
               />
             </ProCard>
           </Col>

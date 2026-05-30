@@ -40,7 +40,9 @@ const useNotificationModel = () => {
 
   const markAllRead = async () => {
     try {
-      await markAllNotificationsRead();
+      const ids = notifications.filter((n) => !n.is_read).map((n) => n.id);
+      if (ids.length === 0) return;
+      await markAllNotificationsRead(ids);
       setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
       message.success('已标记全部为已读');
     } catch (error) {
@@ -50,7 +52,9 @@ const useNotificationModel = () => {
 
   const clearAll = async () => {
     try {
-      await clearAllNotifications();
+      const ids = notifications.map((n) => n.id);
+      if (ids.length === 0) return;
+      await clearAllNotifications(ids);
       setNotifications([]);
       message.success('已清空所有消息');
     } catch (error) {

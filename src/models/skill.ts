@@ -12,7 +12,7 @@ import {
 } from '@/services/flow';
 import type { FlowInfo, FlowListParams } from '@/types/flow';
 import { message } from 'antd';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 const useSkillModel = () => {
   /** 完整技能列表（不受 type 过滤影响，用于 skillOptions） */
@@ -20,7 +20,6 @@ const useSkillModel = () => {
   const [flowList, setFlowList] = useState<FlowInfo[]>([]);
   const [total, setTotal] = useState(0);
   const [listLoading, setListLoading] = useState(false);
-  const allFlowsLoaded = useRef(false);
 
   /** 从完整列表动态派生技能选项 */
   const skillOptions = useMemo(
@@ -32,9 +31,8 @@ const useSkillModel = () => {
     [allFlowList],
   );
 
-  /** 按需加载全部技能（供 skillOptions 使用，带缓存） */
+  /** 加载全部技能（供 skillOptions 使用，始终请求最新数据） */
   const fetchAllFlows = async () => {
-    if (allFlowsLoaded.current) return;
     try {
       const res = await getFlowList({
         page: '1',
@@ -42,7 +40,6 @@ const useSkillModel = () => {
         status: '1',
       });
       setAllFlowList(res.list || []);
-      allFlowsLoaded.current = true;
     } catch {
       // ignore
     }
@@ -70,6 +67,7 @@ const useSkillModel = () => {
     data: Omit<FlowInfo, 'id' | 'created_at' | 'updated_at'>,
   ) => {
     await createFlow(data);
+    await fetchAllFlows();
     message.success('新建成功');
   };
 
@@ -78,6 +76,10 @@ const useSkillModel = () => {
     data: Omit<FlowInfo, 'id' | 'created_at' | 'updated_at'>,
   ) => {
     await updateFlow(id, data);
+    const updater = (prev: FlowInfo[]) =>
+      prev.map((item) => (item.id === id ? { ...item, ...data } : item));
+    setFlowList(updater);
+    setAllFlowList(updater);
     message.success('编辑成功');
   };
 
@@ -85,7 +87,7 @@ const useSkillModel = () => {
     await deleteFlow(id);
     setFlowList((prev) => prev.filter((item) => item.id !== id));
     setAllFlowList((prev) => prev.filter((item) => item.id !== id));
-    setTotal((prev) => prev - 1);
+    setTotal((prev) => Math.max(0, prev - 1));
     message.success('删除成功');
   };
 

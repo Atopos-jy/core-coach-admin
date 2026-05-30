@@ -46,12 +46,9 @@ export default function useApiPermissionModel() {
   };
 
   /**
-   * 获取全部 API 权限列表（用于权限分配弹窗）
+   * 获取全部 API 权限列表（用于权限分配弹窗，始终请求最新数据）
    */
   const fetchAllPermissions = async () => {
-    if (permissionList.length > 0) {
-      return permissionList;
-    }
     setLoading(true);
     try {
       const res = await getApiPermissionList({ page: 1, page_size: 99 });
@@ -136,6 +133,7 @@ export default function useApiPermissionModel() {
    */
   const addPermission = async (data: CreateApiPermissionParams) => {
     await createApiPermission(data);
+    await fetchPermissionList();
     message.success('API 权限创建成功');
   };
 
@@ -147,6 +145,9 @@ export default function useApiPermissionModel() {
     data: UpdateApiPermissionParams,
   ) => {
     await updateApiPermission(id, data);
+    setPermissionList((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, ...data } : item)),
+    );
     message.success('API 权限更新成功');
   };
 
@@ -156,7 +157,7 @@ export default function useApiPermissionModel() {
   const removePermission = async (id: number) => {
     await deleteApiPermission(id);
     setPermissionList((prev) => prev.filter((item) => item.id !== id));
-    setTotal((prev) => prev - 1);
+    setTotal((prev) => Math.max(0, prev - 1));
     message.success('API 权限删除成功');
   };
 

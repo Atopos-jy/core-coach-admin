@@ -64,6 +64,17 @@ const useAdminModel = () => {
     }
   }, [fetchAdminInfo]);
 
+  // 监听登录事件（同一标签页内切换账号时触发重新获取用户信息）
+  useEffect(() => {
+    const handleLogin = () => {
+      if (isLoggedIn()) {
+        fetchAdminInfo();
+      }
+    };
+    window.addEventListener('auth:login', handleLogin);
+    return () => window.removeEventListener('auth:login', handleLogin);
+  }, [fetchAdminInfo]);
+
   const updateNickname = async (user_name: string) => {
     try {
       const res = await updateCenterProfile({ user_name });

@@ -54,7 +54,7 @@ export {
   updateApiPermission,
 } from './apiPermission';
 
-export { getDashboardStats, getDashboardTimeline } from './dashboard';
+export { getDashboardStats } from './dashboard';
 
 // 游戏方案相关 API
 export { getGamePlanDetail, getGamePlans } from './game';
@@ -78,21 +78,11 @@ export {
   updateUser,
 } from './user';
 
-// 等级相关 API
-export {
-  createLevel,
-  deleteLevel,
-  getLevelList,
-  updateLevel,
-  updateLevelOrder,
-} from './level';
-
 // 日志相关 API
 export { exportLogList, getLogList } from './log';
 
 // 音乐相关 API
 export {
-  batchDeleteMusic,
   createMusic,
   deleteMusic,
   getMusicList,

@@ -95,6 +95,9 @@ export const useLogin = () => {
       // 启动主动刷新定时器
       startTokenRefresher();
 
+      // 通知其他 model 用户已切换，重新获取用户信息
+      window.dispatchEvent(new Event('auth:login'));
+
       // 处理”记住我”
       if (values.remember_me) {
         localStorage.setItem(
