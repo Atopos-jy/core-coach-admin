@@ -78,7 +78,7 @@ const useUserModel = () => {
   const removeUser = async (userId: number) => {
     await deleteUser(userId);
     setUserList((prevList) => prevList.filter((user) => user.id !== userId));
-    setTotal((prev) => prev - 1);
+    setTotal((prev) => Math.max(0, prev - 1));
     message.success('用户删除成功');
   };
 

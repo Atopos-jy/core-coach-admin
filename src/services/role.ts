@@ -3,7 +3,7 @@
  * 提供角色 CRUD、状态管理、权限配置能力
  */
 
-import type { RoleInfo, RoleListParams } from '@/types';
+import type { RoleDetailResponse, RoleInfo, RoleListParams } from '@/types';
 import { http } from './request';
 
 /**
@@ -16,7 +16,7 @@ export const getRoleList = (params?: RoleListParams) => {
 };
 
 export const getRoleDetail = (id: number) => {
-  return http.get<void>(`/roles/${id}`);
+  return http.get<RoleDetailResponse>(`/roles/${id}`);
 };
 
 /**

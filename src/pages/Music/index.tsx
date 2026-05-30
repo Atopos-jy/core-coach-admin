@@ -2,6 +2,7 @@ import {
   createMusic,
   deleteMusic,
   getMusicList,
+  updateMusic,
   updateMusicStatus,
   uploadMusic,
 } from '@/services/music';
@@ -269,7 +270,7 @@ const MusicPage: React.FC = () => {
             });
             message.success('新增成功');
           } else {
-            console.log('编辑:', formValues);
+            await updateMusic(currentRecord.id, formValues.music_name);
             message.success('修改成功');
           }
           setModalVisible(false);
@@ -290,15 +291,17 @@ const MusicPage: React.FC = () => {
           placeholder="上传后自动填充"
           disabled
         />
-        <ProFormSelect
-          name="status"
-          label="状态"
-          options={[
-            { label: '启用', value: 1 },
-            { label: '禁用', value: 0 },
-          ]}
-          rules={[{ required: true }]}
-        />
+        {!currentRecord && (
+          <ProFormSelect
+            name="status"
+            label="状态"
+            options={[
+              { label: '启用', value: 1 },
+              { label: '禁用', value: 0 },
+            ]}
+            rules={[{ required: true }]}
+          />
+        )}
         {!currentRecord && (
           <Upload
             accept=".mp3"
