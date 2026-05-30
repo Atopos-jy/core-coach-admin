@@ -54,7 +54,7 @@ export {
   updateApiPermission,
 } from './apiPermission';
 
-export { getDashboardStats, getDashboardTimeline } from './dashboard';
+export { getDashboardStats } from './dashboard';
 
 // 游戏方案相关 API
 export { getGamePlanDetail, getGamePlans } from './game';

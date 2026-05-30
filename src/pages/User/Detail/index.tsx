@@ -1,3 +1,4 @@
+import { LOG_FIELD_LABEL_MAP } from '@/constants/logFieldMap';
 import { getUserDetail } from '@/services/user';
 import type { UserDetailResponse } from '@/types';
 import {
@@ -42,13 +43,7 @@ const UserDetail: React.FC = () => {
     fetchDetail();
   }, [id]);
 
-  const fieldLabelMap: Record<string, string> = {
-    max_login_count: '最大登录设备数',
-    tag_id: '标签',
-    nick_name: '昵称',
-    user_id: '用户ID',
-    status: '状态',
-  };
+  const fieldLabelMap = LOG_FIELD_LABEL_MAP['用户'] || {};
 
   const formatFieldValue = (key: string, val: any) => {
     if (key === 'max_login_count') {

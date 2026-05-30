@@ -1,5 +1,7 @@
-import { getDashboardStats, getDashboardTimeline } from '@/services/dashboard';
-import type { DashboardStats, TimelineItem } from '@/types';
+import { formatRequestData } from '@/constants/logFieldMap';
+import { getDashboardStats } from '@/services/dashboard';
+import { getLogList } from '@/services/log';
+import type { DashboardStats, LogInfo } from '@/types';
 import {
   CrownOutlined,
   ThunderboltOutlined,
@@ -8,9 +10,15 @@ import {
 } from '@ant-design/icons';
 import { PageContainer, ProCard } from '@ant-design/pro-components';
 import { useModel, useNavigate } from '@umijs/max';
-import { Button, Col, Row, Statistic, Timeline } from 'antd';
+import { Avatar, Button, Col, Row, Statistic, Tag, Timeline } from 'antd';
+import dayjs from 'dayjs';
+import 'dayjs/locale/zh-cn';
+import relativeTime from 'dayjs/plugin/relativeTime';
 import React, { useEffect, useState } from 'react';
 import Quick from './components/Quick';
+
+dayjs.extend(relativeTime);
+dayjs.locale('zh-cn');
 //导入图表
 import bgIcon1 from './icons/icon-1.svg';
 import bgIcon2 from './icons/icon-2.svg';
@@ -41,19 +49,19 @@ const Dashboard: React.FC = () => {
     fetchDashboardStats();
   }, []);
 
-  // ✅ 获取时间线数据
-  const [safeTimeline, setSafeTimeline] = useState<TimelineItem[]>([]);
-  const fetchDashboardTimeline = async () => {
+  // ✅ 获取最新动态（操作日志）
+  const [logList, setLogList] = useState<LogInfo[]>([]);
+  const fetchLatestLogs = async () => {
     try {
-      const res = await getDashboardTimeline();
-      setSafeTimeline(res);
+      const res = await getLogList({ page: 1, page_size: 10 });
+      setLogList(res.list || []);
     } catch (error) {
-      console.log('获取数据失败', error);
+      console.log('获取日志失败', error);
     }
   };
 
   useEffect(() => {
-    fetchDashboardTimeline();
+    fetchLatestLogs();
   }, []);
   const navigate = useNavigate();
   // 获取现在的时间
@@ -106,15 +114,7 @@ const Dashboard: React.FC = () => {
                 title="教练总数"
                 value={safeStats.coach_count}
                 prefix={<UserOutlined />}
-                styles={{
-                  title: {
-                    color: 'var(--text-primary)', // 使用全局 CSS 变量
-                    fontSize: '14px',
-                  },
-                  content: {
-                    color: '#5fbaeb',
-                  },
-                }}
+                valueStyle={{ color: '#5fbaeb' }}
               />
             </ProCard>
           </Col>
@@ -135,15 +135,7 @@ const Dashboard: React.FC = () => {
                 title="今日活跃教练"
                 value={safeStats.today_active}
                 prefix={<ThunderboltOutlined />}
-                styles={{
-                  title: {
-                    color: 'var(--text-primary)', // 使用全局 CSS 变量
-                    fontSize: '14px',
-                  },
-                  content: {
-                    color: '#66f16f',
-                  },
-                }}
+                valueStyle={{ color: '#66f16f' }}
               />
             </ProCard>
           </Col>
@@ -164,15 +156,7 @@ const Dashboard: React.FC = () => {
                 title="享有会员总数"
                 value={safeStats.paid_member_count}
                 prefix={<CrownOutlined />}
-                styles={{
-                  title: {
-                    color: 'var(--text-primary)', // 使用全局 CSS 变量
-                    fontSize: '14px',
-                  },
-                  content: {
-                    color: '#d37a70',
-                  },
-                }}
+                valueStyle={{ color: '#d37a70' }}
               />
             </ProCard>
           </Col>
@@ -193,15 +177,7 @@ const Dashboard: React.FC = () => {
                 title="新增用户"
                 value={safeStats.new_users_today}
                 prefix={<UserAddOutlined />}
-                styles={{
-                  title: {
-                    color: 'var(--text-primary)', // 使用全局 CSS 变量
-                    fontSize: '14px',
-                  },
-                  content: {
-                    color: '#e9be69',
-                  },
-                }}
+                valueStyle={{ color: '#e9be69' }}
               />
             </ProCard>
           </Col>
@@ -228,23 +204,43 @@ const Dashboard: React.FC = () => {
               }
             >
               <Timeline
-                items={safeTimeline.map((item) => ({
+                items={logList.map((item) => ({
                   children: (
-                    <div>
-                      <div>
-                        <img src="" alt={item.avatar} title="头像" />
-                      </div>
-                      <div>
-                        <div className="flex justify-between w-full mb-1">
-                          <span>{item.username}</span>
-                          <span>{item.event}</span>
-                          <span>{item.time}</span>
-                          <span>{item.state}</span>
+                    <div className="flex items-start gap-3">
+                      <Avatar
+                        size={32}
+                        src={item.operator_avatar}
+                        icon={<UserOutlined />}
+                      />
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="text-gray-800 font-medium">
+                            {item.operator_name}
+                          </span>
+                          <Tag
+                            color={
+                              item.action === '新增'
+                                ? 'green'
+                                : item.action === '修改'
+                                ? 'blue'
+                                : 'red'
+                            }
+                          >
+                            {item.action}
+                          </Tag>
+                          <span className="text-gray-400 text-xs">
+                            {dayjs(item.created_at).fromNow()}
+                          </span>
+                        </div>
+                        <div className="text-gray-500 text-xs truncate">
+                          {formatRequestData(
+                            item.request_data,
+                            item.resource_type,
+                          )}
                         </div>
                       </div>
                     </div>
                   ),
-                  color: 'red',
                 }))}
               />
             </ProCard>

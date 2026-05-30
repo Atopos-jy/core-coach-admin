@@ -1,3 +1,4 @@
+import { formatRequestData } from '@/constants/logFieldMap';
 import { getLogList } from '@/services/log';
 import type { LogInfo } from '@/types';
 import { exportToExcel } from '@/utils';
@@ -17,16 +18,6 @@ const LogList: React.FC = () => {
 
   const columns: ProColumns<LogInfo>[] = [
     {
-      title: '操作时间',
-      dataIndex: 'created_at',
-      key: 'date',
-      width: 180,
-      valueType: 'date',
-      fieldProps: { placeholder: '选择日期' },
-      render: (_, record) =>
-        dayjs(record.created_at).format('YYYY-MM-DD HH:mm:ss'),
-    },
-    {
       title: '操作者',
       dataIndex: 'operator_name',
       width: 120,
@@ -35,6 +26,15 @@ const LogList: React.FC = () => {
       title: '操作动作',
       dataIndex: 'action',
       width: 150,
+    },
+    {
+      title: '变更详情',
+      dataIndex: 'request_data',
+      width: 250,
+      search: false,
+      ellipsis: true,
+      render: (_, record) =>
+        formatRequestData(record.request_data, record.resource_type) || '-',
     },
     {
       title: '状态',
@@ -59,10 +59,14 @@ const LogList: React.FC = () => {
       search: false,
     },
     {
-      title: 'IP地址',
-      dataIndex: 'ip',
-      width: 130,
-      search: false,
+      title: '操作时间',
+      dataIndex: 'created_at',
+      key: 'date',
+      width: 180,
+      valueType: 'date',
+      fieldProps: { placeholder: '选择日期' },
+      render: (_, record) =>
+        dayjs(record.created_at).format('YYYY-MM-DD HH:mm:ss'),
     },
   ];
 
