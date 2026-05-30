@@ -1,7 +1,6 @@
 /**
  * 用户管理列表页面
  */
-
 import type { UserItem, UserListParams } from '@/types';
 import { DeleteOutlined, EditOutlined, EyeOutlined } from '@ant-design/icons';
 import type {
@@ -12,6 +11,7 @@ import type {
 import { PageContainer, ProTable } from '@ant-design/pro-components';
 import { useAccess, useModel, useNavigate, useSearchParams } from '@umijs/max';
 import { Avatar, Button, Modal, Switch, Tag, message } from 'antd';
+import dayjs from 'dayjs';
 import React, { useEffect, useRef, useState } from 'react';
 import EditModal from '../components/EditModal';
 
@@ -193,6 +193,22 @@ const UserList: React.FC = () => {
           }}
         />
       ),
+    },
+    {
+      title: '最大设备数',
+      dataIndex: 'max_login_count',
+      width: 100,
+      search: false,
+    },
+    {
+      title: '最后登录时间',
+      dataIndex: 'last_login_time',
+      width: 170,
+      search: false,
+      render: (_, record) =>
+        record.last_login_time
+          ? dayjs(record.last_login_time).format('YYYY-MM-DD HH:mm:ss')
+          : '-',
     },
     {
       title: '创建时间',
