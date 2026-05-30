@@ -193,7 +193,7 @@ const GameList: React.FC = () => {
       width: 200,
       fixed: 'right',
       render: (_, record) => [
-        access.hasPermission('admin:game:view') && (
+        access.hasPermission('admin:game:detail') && (
           <a
             key="view"
             onClick={() => navigate(`/game/detail/${record.id}`)}

@@ -172,7 +172,7 @@ const TagPage: React.FC = () => {
                 backgroundColor: count > 0 ? record.color : '#d9d9d9',
               }}
             />
-            {count > 0 && access.hasPermission('admin:user:view') && (
+            {count > 0 && access.hasPermission('admin:user:detail') && (
               <Button
                 type="link"
                 size="small"

@@ -209,7 +209,7 @@ const UserList: React.FC = () => {
       width: 200,
       fixed: 'right',
       render: (_, record) => [
-        access.hasPermission('admin:user:view') && (
+        access.hasPermission('admin:user:detail') && (
           <a
             key="view"
             onClick={() => navigate(`/user/detail/${record.id}`)}

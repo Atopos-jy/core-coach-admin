@@ -167,7 +167,7 @@ const AdminFavoriteGames: React.FC = () => {
       width: 150,
       fixed: 'right',
       render: (_, record) => [
-        access.hasPermission('admin:game-favorite:view') && (
+        access.hasPermission('admin:game-favorite:detail') && (
           <a
             key="view"
             onClick={() => navigate(`/game/detail/${record.id}`)}
