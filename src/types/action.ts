@@ -1,7 +1,3 @@
-/**
- * 动作相关类型定义
- */
-
 /** 动作信息 */
 export interface ActionInfo {
   id: number;
@@ -12,7 +8,7 @@ export interface ActionInfo {
   created_at: string;
 }
 
-/** 新增动作请求参数 */
+/** 创建动作参数 */
 export interface CreateActionParams {
   action_name: string;
   image_url: string;

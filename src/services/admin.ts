@@ -1,10 +1,9 @@
 /**
  * 管理员管理 API 服务
- * 提供管理员 CRUD、详情查询能力
+ * 提供管理员 CRUD 能力
  */
 
 import type {
-  AdminInfo,
   AdminListParams,
   AdminListResponse,
   CreateAdminParams,
@@ -19,15 +18,6 @@ import { http } from './request';
  */
 export const getAdminList = (params?: AdminListParams) => {
   return http.get<AdminListResponse>('/admin/admins/list', params);
-};
-
-/**
- * 获取管理员详情（回显）
- * @param {number} id - 管理员ID
- * @returns {Promise<AdminInfo>} 管理员详情
- */
-export const getAdminDetail = (id: number) => {
-  return http.get<AdminInfo>(`/admin/admins/${id}`);
 };
 
 /**

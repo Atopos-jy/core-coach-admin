@@ -1,89 +1,67 @@
-/**
- * 管理员相关类型
- */
-
-/**
- * 管理员信息（列表/详情）
- */
+/** 管理员信息 */
 export interface AdminInfo {
   id: number;
-  account: string; // 登录账号
-  username: string; // 真实姓名
-  email: string; // 邮箱
-  role_id: number; // 角色ID
-  role_name?: string; // 角色名称
-  status: number; // 状态：1启用 0禁用
-  last_login_time?: string; // 最近登录时间
-  created_at?: string; // 创建时间
+  account: string;
+  username: string;
+  email: string;
+  role_id: number;
+  role_name?: string;
+  status: number;
+  last_login_time?: string;
+  created_at?: string;
 }
 
-/**
- * 个人中心 - 管理员信息
- */
+/** 个人中心资料 */
 export interface CenterProfile {
   id: number;
-  user_name: string; // 昵称
-  email: string; // 邮箱
-  avatar_url: string; // 头像URL
-  role_name: string; // 角色名
+  user_name: string;
+  email: string;
+  avatar_url: string;
+  role_name: string;
 }
 
-/**
- * 个人中心 - 修改昵称请求
- */
+/** 更新资料请求 */
 export interface UpdateProfileRequest {
-  user_name: string; // 新昵称
+  user_name: string;
 }
 
-/**
- * 个人中心 - 修改邮箱请求
- */
+/** 更新邮箱请求 */
 export interface UpdateEmailRequest {
-  cur_password: string; // 当前密码
-  new_email: string; // 新邮箱
+  cur_password: string;
+  new_email: string;
 }
 
-/**
- * 个人中心 - 修改邮箱响应
- */
+/** 更新邮箱响应 */
 export interface UpdateEmailResponse {
   id: string;
   email: string;
 }
 
-/**
- * 个人中心 - 头像上传响应
- */
+/** 头像上传响应 */
 export interface AvatarUploadResponse {
   id: number;
-  avatar_url: string; // 头像路径
+  avatar_url: string;
 }
 
-/**
- * 个人中心 - 消息通知项
- */
+/** 通知消息项 */
 export interface CenterNotificationItem {
   id: number;
-  type: number; // 类型：1安全提醒，2登录异常提醒
-  content: string; // 内容
-  is_read: boolean; // 是否已读
-  created_at: string; // 消息创建时间
+  type: number;
+  content: string;
+  is_read: boolean;
+  created_at: string;
 }
 
-/**
- * 管理员列表查询参数
- */
+/** 管理员列表查询参数 */
 export interface AdminListParams {
   page?: number;
   page_size?: number;
-  account?: string; // 搜索：登录账号
-  role_id?: number; // 筛选：角色ID
-  status?: number; // 筛选：状态
+  account?: string;
+  role_id?: number;
+  status?: number;
 }
 
-/**
- * 管理员列表响应
- */
+/** 管理员列表响应 */
 export interface AdminListResponse {
   list: AdminInfo[];
   total: number;
@@ -91,26 +69,22 @@ export interface AdminListResponse {
   page_size: number;
 }
 
-/**
- * 创建管理员参数
- */
+/** 创建管理员参数 */
 export interface CreateAdminParams {
-  account: string; // 登录账号，必填，唯一
-  username: string; // 真实姓名，必填
-  email: string; // 邮箱，必填
-  role_id: number; // 分配角色ID，必填
-  password: string; // 登录密码，必填
-  status?: number; // 账号状态，可选，默认1
+  account: string;
+  username: string;
+  email: string;
+  role_id: number;
+  password: string;
+  status?: number;
 }
 
-/**
- * 更新管理员参数
- */
+/** 更新管理员参数 */
 export interface UpdateAdminParams {
-  account: string; // 管理员账号，必填
-  username: string; // 真实姓名，必填
-  email: string; // 邮箱，必填
-  role_id: number; // 分配角色ID，必填
-  status: number; // 账号状态，必填
-  password?: string; // 登录密码，可选（不填表示不修改）
+  account: string;
+  username: string;
+  email: string;
+  role_id: number;
+  status: number;
+  password?: string;
 }

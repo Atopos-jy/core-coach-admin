@@ -1,12 +1,4 @@
-/**
- * 文件名: src/types/gameProperty.ts
- * 功能: 游戏类型相关类型定义
- * 所属模块: 游戏管理
- */
-
-/**
- * 游戏类型信息
- */
+/** 游戏属性信息 */
 export interface GamePropertyInfo {
   id: number;
   name: string;
@@ -17,9 +9,7 @@ export interface GamePropertyInfo {
   updated_at: string;
 }
 
-/**
- * 游戏类型列表查询参数
- */
+/** 游戏属性列表查询参数 */
 export interface GamePropertyListParams {
   page?: number;
   page_size?: number;
@@ -27,9 +17,7 @@ export interface GamePropertyListParams {
   status?: 0 | 1;
 }
 
-/**
- * 游戏类型列表响应
- */
+/** 游戏属性列表响应 */
 export interface GamePropertyListResponse {
   list: GamePropertyInfo[];
   total: number;

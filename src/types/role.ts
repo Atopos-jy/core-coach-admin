@@ -1,17 +1,15 @@
-/**
- * 角色管理相关类型
- */
-
+/** 角色信息 */
 export interface RoleInfo {
   id: number;
-  name: string; // 角色名称
-  role_key: string; // 角色标识
-  status: number; // 角色状态 0-禁用 1-启用
-  permissions: string[]; // 角色拥有的权限列表
-  createTime: string; // 创建时间
-  description?: string; // 角色备注描述
+  name: string;
+  role_key: string;
+  status: number;
+  permissions: string[];
+  createTime: string;
+  description?: string;
 }
 
+/** 角色列表查询参数 */
 export interface RoleListParams {
   current?: number;
   pageSize?: number;
@@ -20,9 +18,7 @@ export interface RoleListParams {
   status?: number;
 }
 
-/**
- * 角色详情中的权限项
- */
+/** 角色权限项 */
 export interface RolePermissionItem {
   id: number;
   permission_name: string;
@@ -36,9 +32,7 @@ export interface RolePermissionItem {
   children?: RolePermissionItem[];
 }
 
-/**
- * 角色详情中的菜单项
- */
+/** 角色菜单项 */
 export interface RoleMenuItem {
   id: number;
   name: string;
@@ -52,9 +46,7 @@ export interface RoleMenuItem {
   children?: RoleMenuItem[];
 }
 
-/**
- * 角色详情响应
- */
+/** 角色详情响应 */
 export interface RoleDetailResponse {
   id: number;
   name: string;

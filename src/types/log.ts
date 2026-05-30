@@ -1,3 +1,4 @@
+/** 操作日志信息 */
 export interface LogInfo {
   id: number;
   operator_name: string;
@@ -14,6 +15,7 @@ export interface LogInfo {
   request_data?: string;
 }
 
+/** 日志列表查询参数 */
 export interface LogListParams {
   action?: string;
   date?: string;
@@ -21,5 +23,4 @@ export interface LogListParams {
   page?: number;
   page_size?: number;
   resource_type?: string;
-  [property: string]: any;
 }

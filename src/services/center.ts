@@ -6,20 +6,11 @@
 import type {
   AvatarUploadResponse,
   CenterNotificationItem,
-  CenterProfile,
   UpdateEmailRequest,
   UpdateEmailResponse,
   UpdateProfileRequest,
 } from '@/types';
 import { http } from './request';
-
-/**
- * 获取当前管理员信息
- * @returns {Promise<CenterProfile>} 管理员信息
- */
-export const getCenterProfile = () => {
-  return http.get<CenterProfile>('/admin/center/profile');
-};
 
 /**
  * 修改管理员信息（昵称）
