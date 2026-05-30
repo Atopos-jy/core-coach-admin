@@ -11,7 +11,7 @@ import { http } from './request';
  * @returns {Promise<FlowListData>} 流程列表数据
  */
 export const getFlowList = (params: FlowListParams) => {
-  return http.get<FlowListData>('/flowIDManage/flows', params);
+  return http.get<FlowListData>('/admin/flowIDManage/flows', params);
 };
 
 /**
@@ -20,7 +20,7 @@ export const getFlowList = (params: FlowListParams) => {
  * @returns {Promise<FlowInfo>} 流程详情
  */
 export const getFlowDetail = (id: number) => {
-  return http.get<FlowInfo>(`/flowIDManage/flows/${id}`);
+  return http.get<FlowInfo>(`/admin/flowIDManage/flows/${id}`);
 };
 
 /**
@@ -31,7 +31,7 @@ export const getFlowDetail = (id: number) => {
 export const createFlow = (
   data: Omit<FlowInfo, 'id' | 'created_at' | 'updated_at'>,
 ) => {
-  return http.post<{ id: number }>('/flowIDManage/flows', data);
+  return http.post<{ id: number }>('/admin/flowIDManage/flows', data);
 };
 
 /**
@@ -44,7 +44,7 @@ export const updateFlow = (
   id: number,
   data: Omit<FlowInfo, 'id' | 'created_at' | 'updated_at'>,
 ) => {
-  return http.put(`/flowIDManage/flows/${id}`, data);
+  return http.put(`/admin/flowIDManage/flows/${id}`, data);
 };
 
 /**
@@ -55,7 +55,7 @@ export const updateFlow = (
  */
 export const updateFlowStatus = (id: number, status: number) => {
   return http.put<{ id: number; status: number }>(
-    `/flowIDManage/flows/${id}/status`,
+    `/admin/flowIDManage/flows/${id}/status`,
     { status },
   );
 };
@@ -66,5 +66,5 @@ export const updateFlowStatus = (id: number, status: number) => {
  * @returns {Promise<void>}
  */
 export const deleteFlow = (id: number) => {
-  return http.delete(`/flowIDManage/flows/${id}`);
+  return http.delete(`/admin/flowIDManage/flows/${id}`);
 };

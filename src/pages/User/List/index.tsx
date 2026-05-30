@@ -224,6 +224,10 @@ const UserList: React.FC = () => {
       fieldProps: {
         format: 'YYYY-MM-DD',
       },
+      render: (_, record) =>
+        record.created_at
+          ? dayjs(record.created_at).format('YYYY-MM-DD HH:mm:ss')
+          : '-',
     },
     {
       title: '操作',
