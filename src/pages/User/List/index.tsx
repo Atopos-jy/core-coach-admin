@@ -214,9 +214,15 @@ const UserList: React.FC = () => {
       title: '创建时间',
       dataIndex: 'created_at',
       width: 180,
-      valueType: 'dateTime',
+      valueType: 'dateRange',
       search: {
-        transform: (value) => ({ start_date: value[0], end_date: value[1] }),
+        transform: (value) => ({
+          start_date: value[0],
+          end_date: value[1],
+        }),
+      },
+      fieldProps: {
+        format: 'YYYY-MM-DD',
       },
     },
     {
