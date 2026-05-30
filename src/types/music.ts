@@ -30,6 +30,8 @@ export interface MusicListParams {
   size: number;
   /** 名称，用于模糊搜索 */
   music_name?: string;
+  /** 状态筛选，1启用 0禁用 */
+  status?: number;
 }
 
 /**

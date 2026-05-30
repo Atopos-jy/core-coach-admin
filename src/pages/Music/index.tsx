@@ -134,7 +134,11 @@ const MusicPage: React.FC = () => {
       title: '状态',
       dataIndex: 'status',
       width: 100,
-      search: false,
+      valueType: 'select',
+      valueEnum: {
+        0: { text: '禁用', status: 'default' },
+        1: { text: '启用', status: 'success' },
+      },
       render: (_, record) => (
         <Switch
           checked={record.status === 1}
@@ -227,6 +231,7 @@ const MusicPage: React.FC = () => {
             page: params.current,
             size: params.pageSize,
             music_name: params.music_name,
+            status: params.status,
           } as MusicListParams);
           return {
             data: res?.list || [],
