@@ -55,7 +55,7 @@ const AccountLoginForm: React.FC<AccountLoginFormProps> = ({
             height: 40,
             width: 120,
             cursor: 'pointer',
-            background: token.colorBgContainer,
+            background: '#f5f5f5',
             borderRadius: token.borderRadius,
             overflow: 'hidden',
             display: 'flex',
