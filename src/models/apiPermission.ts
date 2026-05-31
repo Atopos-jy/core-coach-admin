@@ -83,7 +83,7 @@ export default function useApiPermissionModel() {
         children: perms
           .sort((a, b) => a.sort - b.sort)
           .map((perm) => ({
-            title: perm.permission_name,
+            title: `${perm.permission_name}（${perm.permission_key}）`,
             key: perm.id,
           })),
       }));

@@ -1,7 +1,4 @@
-/**
- * 用户、管理员相关类型
- */
-
+/** 用户列表查询参数 */
 export interface UserListParams {
   page?: number;
   page_size?: number;
@@ -12,6 +9,7 @@ export interface UserListParams {
   end_date?: string;
 }
 
+/** 用户信息 */
 export interface UserItem {
   id: number;
   account: number;
@@ -25,6 +23,7 @@ export interface UserItem {
   created_at: string;
 }
 
+/** 用户列表响应 */
 export interface UserListResponse {
   list: UserItem[];
   total: number;
@@ -32,6 +31,7 @@ export interface UserListResponse {
   page_size: number;
 }
 
+/** 操作日志 */
 export interface OperationLog {
   date: string;
   operator_id: number;
@@ -40,41 +40,26 @@ export interface OperationLog {
   new_value: string | null;
 }
 
+/** 用户详情响应 */
 export interface UserDetailResponse extends UserItem {
   operation_logs: OperationLog[];
 }
 
+/** 更新用户参数 */
 export interface UpdateUserParams {
   tag_id: number;
   max_login_count: number;
 }
 
+/** 批量更新状态参数 */
 export interface BatchUpdateStatusParams {
   ids: number[];
   status: number;
 }
 
+/** 批量更新状态响应 */
 export interface BatchUpdateStatusResponse {
   success_count: number;
   fail_count: number;
   fail_details: string[];
-}
-
-export interface UserInfo {
-  id: number;
-  username: string;
-  avatar?: string;
-  nickname: string;
-  phone: string;
-  storeId?: number;
-  storeName?: string;
-  levelId: number;
-  levelName: string;
-  tagId?: number; // 会员标签ID（单个）
-  maxDevices?: number; // 最大登录设备数
-  registerTime: string;
-  lastLoginTime: string;
-  createdAt?: string; // 创建时间
-  status: number; // 状态：0-禁用，1-启用
-  tagStatus?: number; // 关联标签的状态（冗余字段，用于快速判断）
 }

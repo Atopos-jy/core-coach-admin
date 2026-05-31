@@ -8,12 +8,10 @@ import type {
 } from '@/types';
 import { setSessionId, setTokens, startTokenRefresher } from '@/utils/auth';
 import { setUserInfo } from '@/utils/storage';
-import { useNavigate } from '@umijs/max';
 import { message } from 'antd';
 import { useState } from 'react';
 
 export const useLogin = () => {
-  const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [captchaData, setCaptchaData] = useState<CaptchaResponse | null>(null);
 
@@ -109,7 +107,8 @@ export const useLogin = () => {
       }
 
       message.success('登录成功');
-      navigate('/dashboard');
+      // 刷新页面以更新 initialState 中的用户信息
+      window.location.href = '/dashboard';
     } catch (error) {
       if (values.loginType === 'account') {
         fetchCaptcha();

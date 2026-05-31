@@ -50,6 +50,9 @@ const useTagModel = () => {
       setTagList(list);
       setTotal(list.length);
       return { data: list, total: list.length };
+    } catch {
+      // 403 等错误已在 request.ts 中提示，这里静默处理
+      return { data: [], total: 0 };
     } finally {
       setListLoading(false);
     }

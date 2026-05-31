@@ -2,6 +2,7 @@
  * 角色权限配置弹窗
  */
 
+import { fillPermissionDepsByIds } from '@/constants/permissionDeps';
 import { assignRolePermissions, getRoleDetail } from '@/services/role';
 import type { RolePermissionItem } from '@/types';
 import { useModel } from '@umijs/max';
@@ -29,7 +30,8 @@ const PermissionModal: React.FC<PermissionModalProps> = ({
   const [searchKeyword, setSearchKeyword] = useState('');
 
   const { menuTreeData, fetchMenuTree } = useModel('menu');
-  const { permissionTreeData, fetchAllPermissions } = useModel('apiPermission');
+  const { permissionList, permissionTreeData, fetchAllPermissions } =
+    useModel('apiPermission');
 
   // 菜单权限相关
   const [checkedMenuKeys, setCheckedMenuKeys] = useState<number[]>([]);
@@ -196,11 +198,13 @@ const PermissionModal: React.FC<PermissionModalProps> = ({
 
     setSaving(true);
     try {
-      await assignRolePermissions(
-        roleId,
-        checkedMenuKeys,
+      // 自动补充依赖的列表权限
+      const finalPermissions = fillPermissionDepsByIds(
         checkedPermissionKeys,
+        permissionList,
       );
+
+      await assignRolePermissions(roleId, checkedMenuKeys, finalPermissions);
       message.success('权限配置保存成功');
       onSuccess();
     } catch (error) {
@@ -216,6 +220,7 @@ const PermissionModal: React.FC<PermissionModalProps> = ({
       open={visible}
       onCancel={onCancel}
       width={900}
+      styles={{ body: { maxHeight: '75vh', overflow: 'auto' } }}
       footer={
         <Space>
           <Button onClick={onCancel}>取消</Button>
@@ -224,7 +229,7 @@ const PermissionModal: React.FC<PermissionModalProps> = ({
           </Button>
         </Space>
       }
-      destroyOnClose
+      destroyOnHidden
     >
       <Spin spinning={loading}>
         {/* 操作栏 */}
@@ -270,7 +275,7 @@ const PermissionModal: React.FC<PermissionModalProps> = ({
               border: '1px solid #f0f0f0',
               borderRadius: 4,
               padding: 16,
-              maxHeight: 400,
+              maxHeight: 'calc(75vh - 160px)',
               overflow: 'auto',
             }}
           >
@@ -301,7 +306,7 @@ const PermissionModal: React.FC<PermissionModalProps> = ({
               border: '1px solid #f0f0f0',
               borderRadius: 4,
               padding: 16,
-              maxHeight: 400,
+              maxHeight: 'calc(75vh - 160px)',
               overflow: 'auto',
             }}
           >

@@ -15,6 +15,11 @@ export const getRoleList = (params?: RoleListParams) => {
   return http.get<{ list: RoleInfo[]; total: number }>('/roles/list', params);
 };
 
+/**
+ * 获取角色详情
+ * @param {number} id - 角色ID
+ * @returns {Promise<RoleDetailResponse>} 角色详情数据
+ */
 export const getRoleDetail = (id: number) => {
   return http.get<RoleDetailResponse>(`/roles/${id}`);
 };
@@ -45,16 +50,6 @@ export const updateRole = (id: number, data: Partial<RoleInfo>) => {
  */
 export const deleteRole = (id: number) => {
   return http.delete<void>(`/roles/${id}`);
-};
-
-/**
- * 更新角色启用/禁用状态
- * @param {number} id - 角色ID
- * @param {number} status - 状态值（0=禁用 1=启用）
- * @returns {Promise<void>}
- */
-export const updateRoleStatus = (id: number, status: number) => {
-  return http.patch<void>(`/roles/${id}/status`, { status });
 };
 
 /**

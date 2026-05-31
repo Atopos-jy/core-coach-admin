@@ -75,6 +75,69 @@ export default function useMenuModel() {
     setMenuList([]);
   };
 
+  /**
+   * 递归获取所有菜单节点的 key
+   */
+  const getAllMenuKeys = (menus: MenuInfo[]): number[] => {
+    return menus.reduce((keys: number[], menu) => {
+      keys.push(menu.id);
+      if (menu.children) {
+        keys.push(...getAllMenuKeys(menu.children));
+      }
+      return keys;
+    }, []);
+  };
+
+  /**
+   * 递归收集目标菜单及其所有子菜单的 ID
+   */
+  const collectMenuIds = (menus: MenuInfo[], targetId: number): number[] => {
+    for (const menu of menus) {
+      if (menu.id === targetId) {
+        const ids = [menu.id];
+        const collectChildren = (children?: MenuInfo[]) => {
+          if (!children) return;
+          for (const child of children) {
+            ids.push(child.id);
+            collectChildren(child.children);
+          }
+        };
+        collectChildren(menu.children);
+        return ids;
+      }
+      if (menu.children) {
+        const found = collectMenuIds(menu.children, targetId);
+        if (found.length > 0) return found;
+      }
+    }
+    return [];
+  };
+
+  /**
+   * 按关键词过滤树节点，保留匹配的节点及其父链路
+   */
+  const filterTreeData = (nodes: DataNode[], keyword: string): DataNode[] => {
+    const lowerKeyword = keyword.toLowerCase();
+    const filter = (items: DataNode[]): DataNode[] => {
+      return items
+        .map((node) => {
+          const title = node.title as string;
+          const children = (node.children as DataNode[]) || [];
+          const filteredChildren = filter(children);
+          const selfMatch = title.toLowerCase().includes(lowerKeyword);
+          if (selfMatch || filteredChildren.length > 0) {
+            return {
+              ...node,
+              children: selfMatch ? children : filteredChildren,
+            };
+          }
+          return null;
+        })
+        .filter(Boolean) as DataNode[];
+    };
+    return filter(nodes);
+  };
+
   return {
     menuList,
     menuTreeData,
@@ -82,5 +145,8 @@ export default function useMenuModel() {
     fetchMenuTree,
     refreshMenuTree,
     clearMenuList,
+    getAllMenuKeys,
+    collectMenuIds,
+    filterTreeData,
   };
 }

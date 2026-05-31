@@ -5,7 +5,6 @@
 
 import type {
   ApiPermissionAuthItem,
-  ApiPermissionItem,
   ApiPermissionListParams,
   ApiPermissionListResponse,
   CreateApiPermissionParams,
@@ -20,15 +19,6 @@ import { http } from './request';
  */
 export const getApiPermissionList = (params?: ApiPermissionListParams) => {
   return http.get<ApiPermissionListResponse>('/permissions', params);
-};
-
-/**
- * 获取 API 权限详情
- * @param {number} id - 权限ID
- * @returns {Promise<ApiPermissionItem>} 权限详情
- */
-export const getApiPermissionDetail = (id: number) => {
-  return http.get<ApiPermissionItem>(`/permissions/${id}`);
 };
 
 /**

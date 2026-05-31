@@ -77,8 +77,8 @@ export const forgotPassword = (data: ForgotPasswordParams) => {
  * @param {string} refreshToken - 刷新令牌
  * @returns {Promise<RefreshResponse>} 新的 Token 信息
  */
-export const refreshToken = (refreshToken: string) => {
-  return http.post<RefreshResponse>('/refresh', { refreshToken });
+export const refreshToken = (refresh_token: string) => {
+  return http.post<RefreshResponse>('/admin/auth/refresh', { refresh_token });
 };
 
 /**

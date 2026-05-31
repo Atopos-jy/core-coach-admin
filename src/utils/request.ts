@@ -15,6 +15,7 @@ import {
   TOKEN_CONFIG,
 } from '@/utils/auth';
 import { handleError } from '@/utils/error';
+import { history } from '@umijs/max';
 import { message } from 'antd';
 import type {
   AxiosInstance,
@@ -147,6 +148,20 @@ service.interceptors.response.use(
       return handleTokenRefresh(config);
     }
 
+    // 403 无权限
+    if (code === 403) {
+      message.error('无权限访问该资源');
+      history.push('/403');
+      return Promise.reject(new Error('无权限访问'));
+    }
+
+    // 500 服务器错误
+    if (code === 500) {
+      message.error('服务器错误');
+      history.push('/500');
+      return Promise.reject(new Error('服务器错误'));
+    }
+
     // 其他错误统一处理
     return Promise.reject(new Error(data.message || '请求失败'));
   },
@@ -160,6 +175,20 @@ service.interceptors.response.use(
     if (error.response?.status === 401) {
       redirectToLogin();
       return Promise.reject(new Error('AUTH_REDIRECT'));
+    }
+
+    // HTTP 403 无权限
+    if (error.response?.status === 403) {
+      message.error('无权限访问该资源');
+      history.push('/403');
+      return Promise.reject(new Error('无权限访问'));
+    }
+
+    // HTTP 500 服务器错误
+    if (error.response?.status === 500) {
+      message.error('服务器错误');
+      history.push('/500');
+      return Promise.reject(new Error('服务器错误'));
     }
 
     // 提取后端返回的 message

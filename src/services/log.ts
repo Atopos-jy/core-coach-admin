@@ -14,14 +14,9 @@ interface LogListData {
 
 /**
  * 获取操作日志列表（分页）
+ * @param {LogListParams} params - 查询参数
+ * @returns {Promise<LogListData>} 日志列表数据
  */
 export const getLogList = (params: LogListParams) => {
   return http.get<LogListData>('/admin/log/list', params);
-};
-
-/**
- * 导出操作日志
- */
-export const exportLogList = (params: LogListParams, filename?: string) => {
-  return http.download('/admin/log/operations/export', params, filename);
 };
