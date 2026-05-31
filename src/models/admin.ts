@@ -7,7 +7,7 @@ import { forgotPassword, getUserInfo } from '@/services/login';
 import type { AuthInfoResponse } from '@/types';
 import { isLoggedIn } from '@/utils/auth';
 import { message } from 'antd';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 export interface AdminInfo {
   id: number;
@@ -32,6 +32,8 @@ const useAdminModel = () => {
     permissions: [],
   });
   const [loading, setLoading] = useState(false);
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null);
+  const sseRef = useRef<EventSource | null>(null);
 
   const fetchAdminInfo = useCallback(async () => {
     setLoading(true);
@@ -103,12 +105,51 @@ const useAdminModel = () => {
     try {
       const res = await updateEmailApi({ cur_password, new_email });
       if (res) {
-        setAdminInfo((prev) => ({ ...prev, email: res.email }));
-        message.success('邮箱修改成功');
+        setPendingEmail(new_email);
+        message.success(res.message || '已发送确认邮件到新邮箱，请到邮箱确认');
+
+        // 关闭旧连接
+        sseRef.current?.close();
+
+        // 建立 SSE 连接等待邮箱确认
+        const apiPrefix = process.env.API_PREFIX || '/api/v1';
+        const sse = new EventSource(
+          `${apiPrefix}/ack/center/email/sse?operation_id=${res.operation_id}`,
+        );
+        sseRef.current = sse;
+
+        sse.onmessage = (event) => {
+          try {
+            const data = JSON.parse(event.data);
+            if (data.status === 'success' && data.done) {
+              setAdminInfo((prev) => ({
+                ...prev,
+                email: data.email || new_email,
+              }));
+              setPendingEmail(null);
+              message.success('邮箱修改成功');
+              sse.close();
+            } else if (data.status === 'error') {
+              setPendingEmail(null);
+              message.error(data.message || '邮箱修改失败');
+              sse.close();
+            }
+          } catch {
+            // 心跳或其他非 JSON 数据，忽略
+          }
+        };
+
+        sse.onerror = () => {
+          setPendingEmail(null);
+          sse.close();
+        };
+
+        return res.operation_id;
       }
     } catch (error) {
       console.error('修改邮箱失败:', error);
     }
+    return null;
   };
 
   const updatePassword = async (
@@ -124,9 +165,17 @@ const useAdminModel = () => {
     }
   };
 
+  // 组件卸载时清理 SSE 连接
+  useEffect(() => {
+    return () => {
+      sseRef.current?.close();
+    };
+  }, []);
+
   return {
     adminInfo,
     loading,
+    pendingEmail,
     fetchAdminInfo,
     updateNickname,
     updateAvatar,

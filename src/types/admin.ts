@@ -33,8 +33,8 @@ export interface UpdateEmailRequest {
 
 /** 更新邮箱响应 */
 export interface UpdateEmailResponse {
-  id: string;
-  email: string;
+  message: string;
+  operation_id: string;
 }
 
 /** 头像上传响应 */

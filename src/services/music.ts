@@ -56,7 +56,7 @@ export const updateMusic = (id: number, music_name: string) => {
  * @returns {Promise<void>}
  */
 export const updateMusicStatus = (id: number, status: 0 | 1) => {
-  return http.post<void>('/admin/musics/updateStatus', { id, status });
+  return http.patch<void>(`/admin/musics/${id}/status`, { status });
 };
 
 /**
@@ -65,5 +65,5 @@ export const updateMusicStatus = (id: number, status: 0 | 1) => {
  * @returns {Promise<void>}
  */
 export const deleteMusic = (id: number) => {
-  return http.delete<void>(`/musics/${id}`);
+  return http.delete<void>(`/admin/musics/${id}`);
 };
