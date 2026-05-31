@@ -1,6 +1,8 @@
 import { deleteMusic, getMusicList, updateMusicStatus } from '@/services/music';
 import type { MusicItem, MusicListParams } from '@/types/music';
 import {
+  DeleteOutlined,
+  EditOutlined,
   PauseCircleOutlined,
   PlayCircleOutlined,
   PlusOutlined,
@@ -41,7 +43,10 @@ const MusicPage: React.FC = () => {
     } else {
       if (playingId !== null) audio.pause();
       audio.src = record.music_url;
-      audio.play().catch(() => setPlayingId(null));
+      audio.play().catch((err) => {
+        setPlayingId(null);
+        message.error(`播放失败: ${err.message}`);
+      });
       setPlayingId(record.id);
     }
   };
@@ -119,9 +124,9 @@ const MusicPage: React.FC = () => {
           type="text"
           icon={
             playingId === record.id ? (
-              <PauseCircleOutlined />
+              <PauseCircleOutlined style={{ fontSize: 20 }} />
             ) : (
-              <PlayCircleOutlined />
+              <PlayCircleOutlined style={{ fontSize: 20 }} />
             )
           }
           onClick={() => handlePlayToggle(record)}
@@ -142,7 +147,7 @@ const MusicPage: React.FC = () => {
               setModalVisible(true);
             }}
           >
-            修改
+            <EditOutlined /> 修改
           </a>
         ),
         access.hasPermission('admin:music:delete') && (
@@ -151,7 +156,9 @@ const MusicPage: React.FC = () => {
             title="确认删除该音乐？"
             onConfirm={() => handleDelete(record.id)}
           >
-            <a style={{ color: '#ff4d4f' }}>删除</a>
+            <a style={{ color: '#ff4d4f' }}>
+              <DeleteOutlined /> 删除
+            </a>
           </Popconfirm>
         ),
       ],
