@@ -26,7 +26,7 @@ const useSkillModel = () => {
     () =>
       allFlowList.map((item) => ({
         label: item.description,
-        value: item.flow_id,
+        value: item.description,
       })),
     [allFlowList],
   );
