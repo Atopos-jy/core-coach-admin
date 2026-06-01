@@ -107,7 +107,7 @@ const EditModal: React.FC<EditModalProps> = ({ onSuccess }) => {
             { required: true, message: '请输入标签代码' },
             {
               pattern: /^[A-Z_]+$/,
-              message: '标签代码只能包含小写字母和下划线',
+              message: '标签代码只能包含大写字母和下划线',
             },
           ]}
         >
