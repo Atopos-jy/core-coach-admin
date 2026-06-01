@@ -18,6 +18,7 @@ const TagPage: React.FC = () => {
   const access = useAccess();
   const actionRef = useRef<ActionType>();
   const tagModel = useModel('tag');
+  const { skillMap } = useModel('skill');
 
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
   const [deleteTagItem, setDeleteTagItem] = useState<{
@@ -121,7 +122,7 @@ const TagPage: React.FC = () => {
                   color: record.color,
                 }}
               >
-                {perm}
+                {(perm && skillMap?.get(perm)) || perm}
               </Tag>
             ))
           ) : (

@@ -26,8 +26,14 @@ const useSkillModel = () => {
     () =>
       allFlowList.map((item) => ({
         label: item.description,
-        value: item.description,
+        value: item.flow_id,
       })),
+    [allFlowList],
+  );
+
+  /** flow_id → description 映射 */
+  const skillMap = useMemo(
+    () => new Map(allFlowList.map((item) => [item.flow_id, item.description])),
     [allFlowList],
   );
 
@@ -105,6 +111,7 @@ const useSkillModel = () => {
     total,
     listLoading,
     skillOptions,
+    skillMap,
     fetchAllFlows,
     fetchFlowList,
     fetchFlowDetail,
