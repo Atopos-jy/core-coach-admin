@@ -42,7 +42,7 @@ const EditModal: React.FC<EditModalProps> = ({ onSuccess }) => {
           tag_name: selectedTag.tag_name,
           code: selectedTag.code,
           color: selectedTag.color,
-          perms: selectedTag.perms || [],
+          perms: (selectedTag.perms || []).filter(Boolean),
           status: selectedTag.status === 1,
         });
       } else {

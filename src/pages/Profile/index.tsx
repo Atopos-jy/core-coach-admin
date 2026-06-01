@@ -338,8 +338,8 @@ const ProfilePage: React.FC = () => {
         visible={emailModalVisible}
         currentEmail={adminInfo.email}
         onCancel={() => setEmailModalVisible(false)}
-        onSuccess={(password, newEmail, oldCaptcha, newCaptcha) =>
-          updateEmail(password, newEmail, oldCaptcha, newCaptcha)
+        onSuccess={(password, newEmail, captcha) =>
+          updateEmail(password, newEmail, captcha)
         }
       />
 

@@ -102,15 +102,13 @@ const useAdminModel = () => {
   const updateEmail = async (
     cur_password: string,
     new_email: string,
-    old_captcha: string,
-    new_captcha: string,
+    captcha: string,
   ) => {
     try {
       await updateEmailApi({
+        captcha,
         cur_password,
         new_email,
-        old_captcha,
-        new_captcha,
       });
       setAdminInfo((prev) => ({ ...prev, email: new_email }));
       message.success('邮箱修改成功');

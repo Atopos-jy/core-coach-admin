@@ -1,14 +1,5 @@
 import { sendEmailCode } from '@/services/login';
-import {
-  Button,
-  Form,
-  Input,
-  message,
-  Modal,
-  Space,
-  Steps,
-  Typography,
-} from 'antd';
+import { Button, Form, Input, message, Modal, Space, Typography } from 'antd';
 import React, { useEffect, useRef, useState } from 'react';
 
 const { Text } = Typography;
@@ -20,8 +11,7 @@ interface EmailModalProps {
   onSuccess: (
     cur_password: string,
     new_email: string,
-    old_captcha: string,
-    new_captcha: string,
+    captcha: string,
   ) => Promise<void>;
 }
 
@@ -33,34 +23,25 @@ const EmailModal: React.FC<EmailModalProps> = ({
 }) => {
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
-  const [currentStep, setCurrentStep] = useState(0);
-  const [oldCountdown, setOldCountdown] = useState(0);
-  const [newCountdown, setNewCountdown] = useState(0);
-  const oldTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const newTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const [countdown, setCountdown] = useState(0);
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     if (visible) {
       form.resetFields();
-      setCurrentStep(0);
-      setOldCountdown(0);
-      setNewCountdown(0);
+      setCountdown(0);
     }
     return () => {
-      if (oldTimerRef.current) clearInterval(oldTimerRef.current);
-      if (newTimerRef.current) clearInterval(newTimerRef.current);
+      if (timerRef.current) clearInterval(timerRef.current);
     };
   }, [visible, form]);
 
-  const startCountdown = (
-    setter: React.Dispatch<React.SetStateAction<number>>,
-    ref: React.MutableRefObject<NodeJS.Timeout | null>,
-  ) => {
-    setter(60);
-    ref.current = setInterval(() => {
-      setter((prev) => {
+  const startCountdown = () => {
+    setCountdown(60);
+    timerRef.current = setInterval(() => {
+      setCountdown((prev) => {
         if (prev <= 1) {
-          if (ref.current) clearInterval(ref.current);
+          if (timerRef.current) clearInterval(timerRef.current);
           return 0;
         }
         return prev - 1;
@@ -68,54 +49,25 @@ const EmailModal: React.FC<EmailModalProps> = ({
     }, 1000);
   };
 
-  const handleSendOldCode = async () => {
+  const handleSendCode = async () => {
     try {
       await sendEmailCode(currentEmail, 'reset_email');
       message.success(`验证码已发送至 ${currentEmail}`);
-      startCountdown(setOldCountdown, oldTimerRef);
+      startCountdown();
     } catch (error) {
       console.error('发送验证码失败:', error);
-    }
-  };
-
-  const handleSendNewCode = async () => {
-    try {
-      const newEmail = form.getFieldValue('new_email')?.trim();
-      if (!newEmail) {
-        message.warning('请先输入新邮箱');
-        return;
-      }
-      if (newEmail === currentEmail) {
-        message.warning('新邮箱不能与当前邮箱相同');
-        return;
-      }
-      await sendEmailCode(newEmail, 'reset_email');
-      message.success(`验证码已发送至 ${newEmail}`);
-      startCountdown(setNewCountdown, newTimerRef);
-    } catch (error) {
-      console.error('发送验证码失败:', error);
-    }
-  };
-
-  const handleNext = async () => {
-    try {
-      await form.validateFields(['old_captcha', 'cur_password']);
-      setCurrentStep(1);
-    } catch {
-      // validation failed
     }
   };
 
   const handleSubmit = async () => {
     try {
-      await form.validateFields(['new_email', 'new_captcha']);
+      await form.validateFields();
       const values = form.getFieldsValue();
       setLoading(true);
       await onSuccess(
         values.cur_password,
         values.new_email.trim(),
-        values.old_captcha,
-        values.new_captcha,
+        values.captcha,
       );
       form.resetFields();
       onCancel();
@@ -127,10 +79,8 @@ const EmailModal: React.FC<EmailModalProps> = ({
   };
 
   const handleCancel = () => {
-    if (oldTimerRef.current) clearInterval(oldTimerRef.current);
-    if (newTimerRef.current) clearInterval(newTimerRef.current);
+    if (timerRef.current) clearInterval(timerRef.current);
     form.resetFields();
-    setCurrentStep(0);
     onCancel();
   };
 
@@ -139,92 +89,64 @@ const EmailModal: React.FC<EmailModalProps> = ({
       title="修改邮箱"
       open={visible}
       onCancel={handleCancel}
-      onOk={currentStep === 0 ? handleNext : handleSubmit}
+      onOk={handleSubmit}
       confirmLoading={loading}
-      okText={currentStep === 0 ? '下一步' : '确定'}
+      okText="确定"
       cancelText="取消"
       destroyOnClose
       width={480}
     >
-      <Steps
-        current={currentStep}
-        size="small"
-        style={{ marginBottom: 24 }}
-        items={[{ title: '验证旧邮箱' }, { title: '确认新邮箱' }]}
-      />
       <Form form={form} layout="vertical" style={{ marginTop: 16 }}>
-        {currentStep === 0 && (
-          <>
-            <Form.Item>
-              <Text type="secondary">
-                当前邮箱：<Text strong>{currentEmail}</Text>
-              </Text>
-            </Form.Item>
-            <Form.Item
-              name="old_captcha"
-              label="旧邮箱验证码"
-              rules={[{ required: true, message: '请输入旧邮箱验证码' }]}
+        <Form.Item>
+          <Text type="secondary">
+            当前邮箱：<Text strong>{currentEmail}</Text>
+          </Text>
+        </Form.Item>
+        <Form.Item
+          name="captcha"
+          label="邮箱验证码"
+          rules={[{ required: true, message: '请输入邮箱验证码' }]}
+        >
+          <Space.Compact style={{ width: '100%' }}>
+            <Input placeholder="请输入验证码" maxLength={6} />
+            <Button
+              type="primary"
+              disabled={countdown > 0}
+              onClick={handleSendCode}
             >
-              <Space.Compact style={{ width: '100%' }}>
-                <Input placeholder="请输入验证码" maxLength={6} />
-                <Button
-                  type="primary"
-                  disabled={oldCountdown > 0}
-                  onClick={handleSendOldCode}
-                >
-                  {oldCountdown > 0 ? `${oldCountdown}s` : '发送验证码'}
-                </Button>
-              </Space.Compact>
-            </Form.Item>
-            <Form.Item
-              name="cur_password"
-              label="当前密码"
-              rules={[{ required: true, message: '请输入当前密码' }]}
-            >
-              <Input.Password placeholder="请输入当前密码" />
-            </Form.Item>
-          </>
-        )}
-
-        {currentStep === 1 && (
-          <>
-            <Form.Item
-              name="new_email"
-              label="新邮箱"
-              rules={[
-                { required: true, message: '请输入新邮箱' },
-                { type: 'email', message: '请输入正确的邮箱格式' },
-                {
-                  validator: (_, value) => {
-                    if (value && value.trim() === currentEmail) {
-                      return Promise.reject('新邮箱不能与当前邮箱相同');
-                    }
-                    return Promise.resolve();
-                  },
-                },
-              ]}
-            >
-              <Input placeholder="请输入新邮箱" />
-            </Form.Item>
-            <Form.Item
-              name="new_captcha"
-              label="新邮箱验证码"
-              rules={[{ required: true, message: '请输入新邮箱验证码' }]}
-            >
-              <Space.Compact style={{ width: '100%' }}>
-                <Input placeholder="请输入验证码" maxLength={6} />
-                <Button
-                  type="primary"
-                  disabled={newCountdown > 0}
-                  onClick={handleSendNewCode}
-                >
-                  {newCountdown > 0 ? `${newCountdown}s` : '发送验证码'}
-                </Button>
-              </Space.Compact>
-            </Form.Item>
-          </>
-        )}
+              {countdown > 0 ? `${countdown}s` : '发送验证码'}
+            </Button>
+          </Space.Compact>
+        </Form.Item>
+        <Form.Item
+          name="cur_password"
+          label="当前密码"
+          rules={[{ required: true, message: '请输入当前密码' }]}
+        >
+          <Input.Password placeholder="请输入当前密码" />
+        </Form.Item>
+        <Form.Item
+          name="new_email"
+          label="新邮箱"
+          rules={[
+            { required: true, message: '请输入新邮箱' },
+            { type: 'email', message: '请输入正确的邮箱格式' },
+            {
+              validator: (_, value) => {
+                if (value && value.trim() === currentEmail) {
+                  return Promise.reject('新邮箱不能与当前邮箱相同');
+                }
+                return Promise.resolve();
+              },
+            },
+          ]}
+        >
+          <Input placeholder="请输入新邮箱" />
+        </Form.Item>
       </Form>
+      <Text type="secondary" style={{ fontSize: 12 }}>
+        提交后将向新邮箱发送确认链接，请点击链接完成邮箱变更。
+      </Text>
     </Modal>
   );
 };
