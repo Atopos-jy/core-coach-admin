@@ -30,23 +30,35 @@ const EditModal: React.FC<EditModalProps> = ({ onSuccess }) => {
 
   useEffect(() => {
     if (!editModalVisible) return;
-    fetchAllFlows?.();
 
-    if (isEdit && selectedTag) {
-      form.setFieldsValue({
-        tag_name: selectedTag.tag_name,
-        code: selectedTag.code,
-        color: selectedTag.color,
-        perms: selectedTag.perms || [],
-        status: selectedTag.status === 1,
-      });
-    } else {
-      form.resetFields();
-      form.setFieldsValue({
-        status: true,
-        perms: [],
-      });
-    }
+    let cancelled = false;
+
+    const init = async () => {
+      await fetchAllFlows?.();
+      if (cancelled) return;
+
+      if (isEdit && selectedTag) {
+        form.setFieldsValue({
+          tag_name: selectedTag.tag_name,
+          code: selectedTag.code,
+          color: selectedTag.color,
+          perms: selectedTag.perms || [],
+          status: selectedTag.status === 1,
+        });
+      } else {
+        form.resetFields();
+        form.setFieldsValue({
+          status: true,
+          perms: [],
+        });
+      }
+    };
+
+    init();
+
+    return () => {
+      cancelled = true;
+    };
   }, [editModalVisible, selectedTag, isEdit]);
 
   const handleSubmit = async () => {
@@ -160,17 +172,15 @@ const EditModal: React.FC<EditModalProps> = ({ onSuccess }) => {
         </Form.Item>
 
         <Form.Item label="状态" name="status" valuePropName="checked">
-          <div className="flex items-center">
-            <Switch
-              checkedChildren="启用"
-              unCheckedChildren="禁用"
-              size="default"
-            />
-            <span className="ml-3 text-gray-500 text-sm">
-              禁用后该标签将不可使用
-            </span>
-          </div>
+          <Switch
+            checkedChildren="启用"
+            unCheckedChildren="禁用"
+            size="default"
+          />
         </Form.Item>
+        <div className="text-gray-500 text-sm -mt-4 mb-2">
+          禁用后该标签将不可使用
+        </div>
       </Form>
     </Modal>
   );
