@@ -2,7 +2,6 @@ import {
   BellOutlined,
   CameraOutlined,
   EditOutlined,
-  LoadingOutlined,
   LockOutlined,
   MailOutlined,
   SafetyOutlined,
@@ -56,7 +55,6 @@ const notificationTypeMap: Record<number, string> = {
 const ProfilePage: React.FC = () => {
   const {
     adminInfo,
-    pendingEmail,
     updateNickname,
     updateAvatar,
     updateEmail,
@@ -171,14 +169,7 @@ const ProfilePage: React.FC = () => {
                     <div>
                       <Space>
                         <MailOutlined />
-                        {pendingEmail ? (
-                          <Space size={4}>
-                            <LoadingOutlined spin />
-                            <Text type="warning">等待更改...</Text>
-                          </Space>
-                        ) : (
-                          <Text type="secondary">{adminInfo.email}</Text>
-                        )}
+                        <Text type="secondary">{adminInfo.email}</Text>
                         <LockOutlined style={{ color: '#52c41a' }} />
                       </Space>
                     </div>
@@ -347,7 +338,9 @@ const ProfilePage: React.FC = () => {
         visible={emailModalVisible}
         currentEmail={adminInfo.email}
         onCancel={() => setEmailModalVisible(false)}
-        onSuccess={(password, newEmail) => updateEmail(password, newEmail)}
+        onSuccess={(password, newEmail, oldCaptcha, newCaptcha) =>
+          updateEmail(password, newEmail, oldCaptcha, newCaptcha)
+        }
       />
 
       {/* 修改密码弹窗 */}

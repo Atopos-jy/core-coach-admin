@@ -7,7 +7,6 @@ import type {
   AvatarUploadResponse,
   CenterNotificationItem,
   UpdateEmailRequest,
-  UpdateEmailResponse,
   UpdateProfileRequest,
 } from '@/types';
 import { http } from './request';
@@ -56,10 +55,10 @@ export const uploadAvatar = (file: File) => {
 /**
  * 修改邮箱
  * @param {UpdateEmailRequest} data - 邮箱修改参数
- * @returns {Promise<UpdateEmailResponse>}
+ * @returns {Promise<void>}
  */
 export const updateEmail = (data: UpdateEmailRequest) => {
-  return http.put<UpdateEmailResponse>('/admin/center/email', data);
+  return http.put<void>('/admin/center/email', data);
 };
 
 /**
