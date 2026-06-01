@@ -37,6 +37,12 @@ const useSkillModel = () => {
     [allFlowList],
   );
 
+  /** description → flow_id 映射（用于回显转换） */
+  const descToFlowIdMap = useMemo(
+    () => new Map(allFlowList.map((item) => [item.description, item.flow_id])),
+    [allFlowList],
+  );
+
   /** 加载全部技能（供 skillOptions 使用，始终请求最新数据） */
   const fetchAllFlows = async () => {
     try {
@@ -112,6 +118,7 @@ const useSkillModel = () => {
     listLoading,
     skillOptions,
     skillMap,
+    descToFlowIdMap,
     fetchAllFlows,
     fetchFlowList,
     fetchFlowDetail,

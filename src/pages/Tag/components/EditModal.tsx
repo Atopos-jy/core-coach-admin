@@ -24,7 +24,11 @@ const EditModal: React.FC<EditModalProps> = ({ onSuccess }) => {
     colorOptions = [],
   } = tagModel ?? {};
 
-  const { skillOptions = [], fetchAllFlows } = skillModel ?? {};
+  const {
+    skillOptions = [],
+    fetchAllFlows,
+    descToFlowIdMap,
+  } = skillModel ?? {};
 
   const isEdit = selectedTag !== null;
 
@@ -38,11 +42,19 @@ const EditModal: React.FC<EditModalProps> = ({ onSuccess }) => {
       if (cancelled) return;
 
       if (isEdit && selectedTag) {
+        // perms 从接口返回的是 description，需要转为 flow_id 给 Checkbox.Group
+        const rawPerms = (selectedTag.perms || []).filter(Boolean) as string[];
+        const permFlowIds = descToFlowIdMap
+          ? (rawPerms
+              .map((desc) => descToFlowIdMap.get(desc))
+              .filter(Boolean) as string[])
+          : rawPerms;
+
         form.setFieldsValue({
           tag_name: selectedTag.tag_name,
           code: selectedTag.code,
           color: selectedTag.color,
-          perms: (selectedTag.perms || []).filter(Boolean),
+          perms: permFlowIds,
           status: selectedTag.status === 1,
         });
       } else {
