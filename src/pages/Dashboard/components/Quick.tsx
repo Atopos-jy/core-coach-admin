@@ -20,14 +20,14 @@ const Quick: React.FC = () => {
     },
     {
       icon: <UserAddOutlined style={{ fontSize: '40px', color: '#faad14' }} />,
-      title: '标签管理',
-      value: '添加新的信息',
+      title: '会员管理',
+      value: '管理会员等级',
       path: '/tag',
     },
     {
       icon: <UploadOutlined style={{ fontSize: '40px', color: '#faad14' }} />,
-      title: '标签管理',
-      value: '提升会员等级',
+      title: '技能管理',
+      value: '小程序技能管理',
       path: '/Tag',
     },
     {
@@ -37,6 +37,24 @@ const Quick: React.FC = () => {
       title: '动作管理',
       value: '管理动作库',
       path: '/game',
+    },
+    {
+      icon: <SettingOutlined style={{ fontSize: '40px', color: '#faad14' }} />,
+      title: '游戏管理',
+      value: '管理游戏库',
+      path: '/game',
+    },
+    {
+      icon: <SettingOutlined style={{ fontSize: '40px', color: '#faad14' }} />,
+      title: '音乐管理',
+      value: '管理音乐库',
+      path: '/music',
+    },
+    {
+      icon: <SettingOutlined style={{ fontSize: '40px', color: '#faad14' }} />,
+      title: '操作日志',
+      value: '查看操作日志',
+      path: '/log',
     },
     {
       icon: <SettingOutlined style={{ fontSize: '40px', color: '#faad14' }} />,
