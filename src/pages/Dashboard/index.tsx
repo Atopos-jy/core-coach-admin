@@ -9,7 +9,7 @@ import {
   UserOutlined,
 } from '@ant-design/icons';
 import { PageContainer, ProCard } from '@ant-design/pro-components';
-import { useModel, useNavigate } from '@umijs/max';
+import { useAccess, useModel, useNavigate } from '@umijs/max';
 import { Avatar, Button, Col, Row, Statistic, Tag, Timeline } from 'antd';
 import dayjs from 'dayjs';
 import 'dayjs/locale/zh-cn';
@@ -35,6 +35,7 @@ const Dashboard: React.FC = () => {
 
   const { initialState } = useModel('@@initialState');
   const currentUser = initialState?.currentUser;
+  const access = useAccess();
 
   const fetchDashboardStats = async () => {
     try {
@@ -49,19 +50,21 @@ const Dashboard: React.FC = () => {
     fetchDashboardStats();
   }, []);
 
-  // ✅ 获取最新动态（操作日志）
+  // ✅ 获取最新动态（操作日志）- 需要 timeline 权限
   const [logList, setLogList] = useState<LogInfo[]>([]);
   const fetchLatestLogs = async () => {
     try {
       const res = await getLogList({ page: 1, page_size: 10 });
       setLogList(res.list || []);
-    } catch (error) {
-      console.log('获取日志失败', error);
+    } catch {
+      // 无权限时静默处理
     }
   };
 
   useEffect(() => {
-    fetchLatestLogs();
+    if (access.hasPermission('admin:dashboard:timeline')) {
+      fetchLatestLogs();
+    }
   }, []);
   const navigate = useNavigate();
   // 获取现在的时间
@@ -185,66 +188,70 @@ const Dashboard: React.FC = () => {
 
         {/* 第二行：左侧小卡片 + 右侧时间线 */}
         <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
-          <Col span={12}>
+          <Col
+            span={access.hasPermission('admin:dashboard:timeline') ? 12 : 24}
+          >
             <Quick />
           </Col>
-          <Col span={12}>
-            <ProCard
-              title={
-                <div className="flex items-center justify-between w-full">
-                  <span>最新动态</span>
-                  <Button
-                    type="link"
-                    size="small"
-                    onClick={() => navigate('/Log')}
-                  >
-                    查看更多 →
-                  </Button>
-                </div>
-              }
-            >
-              <Timeline
-                items={logList.map((item) => ({
-                  children: (
-                    <div className="flex items-start gap-3">
-                      <Avatar
-                        size={32}
-                        src={item.operator_avatar}
-                        icon={<UserOutlined />}
-                      />
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="text-gray-800 font-medium">
-                            {item.operator_name}
-                          </span>
-                          <Tag
-                            color={
-                              item.action === '新增'
-                                ? 'green'
-                                : item.action === '修改'
-                                ? 'blue'
-                                : 'red'
-                            }
-                          >
-                            {item.action}
-                          </Tag>
-                          <span className="text-gray-400 text-xs">
-                            {dayjs(item.created_at).fromNow()}
-                          </span>
-                        </div>
-                        <div className="text-gray-500 text-xs truncate">
-                          {formatRequestData(
-                            item.request_data,
-                            item.resource_type,
-                          )}
+          {access.hasPermission('admin:dashboard:timeline') && (
+            <Col span={12}>
+              <ProCard
+                title={
+                  <div className="flex items-center justify-between w-full">
+                    <span>最新动态</span>
+                    <Button
+                      type="link"
+                      size="small"
+                      onClick={() => navigate('/Log')}
+                    >
+                      查看更多 →
+                    </Button>
+                  </div>
+                }
+              >
+                <Timeline
+                  items={logList.map((item) => ({
+                    children: (
+                      <div className="flex items-start gap-3">
+                        <Avatar
+                          size={32}
+                          src={item.operator_avatar}
+                          icon={<UserOutlined />}
+                        />
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className="text-gray-800 font-medium">
+                              {item.operator_name}
+                            </span>
+                            <Tag
+                              color={
+                                item.action === '新增'
+                                  ? 'green'
+                                  : item.action === '修改'
+                                  ? 'blue'
+                                  : 'red'
+                              }
+                            >
+                              {item.action}
+                            </Tag>
+                            <span className="text-gray-400 text-xs">
+                              {dayjs(item.created_at).fromNow()}
+                            </span>
+                          </div>
+                          <div className="text-gray-500 text-xs truncate">
+                            {formatRequestData(
+                              item.request_data,
+                              item.resource_type,
+                            )}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  ),
-                }))}
-              />
-            </ProCard>
-          </Col>
+                    ),
+                  }))}
+                />
+              </ProCard>
+            </Col>
+          )}
         </Row>
       </div>
     </PageContainer>

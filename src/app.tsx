@@ -1,13 +1,37 @@
 import HeaderActions from '@/components/HeaderActions';
 import Logo from '@/components/Logo';
-import type { BackendMenuItem } from '@/menuMap';
-import { formatMenusForProLayout } from '@/menuMap';
-import { getMenuTree } from '@/services/menu';
+import type { ProLayoutMenuItem } from '@/menuMap';
+import { getIconComponent } from '@/menuMap';
+import type { AuthMenuItem } from '@/types/login';
 import { getCurrentUser, isLoggedIn } from '@/utils/auth';
+import { getUserInfo } from '@/utils/storage';
 import type { RuntimeConfig } from '@umijs/max';
 import { history } from '@umijs/max';
 import { ConfigProvider } from 'antd';
 import React, { useEffect, useState } from 'react';
+
+/** 将登录接口返回的 AuthMenuItem 转换为 ProLayout 菜单格式 */
+const formatAuthMenusForProLayout = (
+  menus: AuthMenuItem[],
+): ProLayoutMenuItem[] => {
+  if (!menus || !Array.isArray(menus)) return [];
+
+  return menus
+    .sort((a, b) => a.sort - b.sort)
+    .map((menu) => {
+      const item: ProLayoutMenuItem = {
+        path: menu.route_path,
+        name: menu.name,
+        icon: getIconComponent(menu.icon),
+      };
+
+      if (menu.children && menu.children.length > 0) {
+        item.children = formatAuthMenusForProLayout(menu.children);
+      }
+
+      return item;
+    });
+};
 
 // 读取 CSS 变量值
 const getCssVar = (name: string) =>
@@ -38,7 +62,7 @@ export function rootContainer(container: React.ReactNode) {
 
 export async function getInitialState(): Promise<{
   currentUser?: any;
-  menus?: BackendMenuItem[];
+  menus?: AuthMenuItem[];
 }> {
   const isLogin = isLoggedIn();
   const userInfo = getCurrentUser();
@@ -50,16 +74,11 @@ export async function getInitialState(): Promise<{
     return { currentUser: null, menus: [] };
   }
 
-  // 如果已登录，获取菜单树
-  let menus: BackendMenuItem[] = [];
+  // 如果已登录，从 userInfo 中获取菜单
+  let menus: AuthMenuItem[] = [];
   if (isLogin) {
-    try {
-      const res = await getMenuTree();
-      menus = res.list || [];
-      console.log('菜单树数据:', menus); // 调试用
-    } catch (error) {
-      console.error('获取菜单树失败:', error);
-    }
+    const info = getUserInfo<{ menus?: AuthMenuItem[] }>();
+    menus = info?.menus || [];
   }
 
   return {
@@ -101,15 +120,13 @@ export const layout: RuntimeConfig['layout'] = () => {
     logo: <Logo />,
     title: '',
 
-    // 动态菜单数据 - 直接在 request 中获取
+    // 动态菜单数据 - 使用登录接口返回的当前用户角色菜单
     menu: {
       request: async () => {
         try {
-          const res = await getMenuTree();
-          const menus = res.list || [];
-          console.log('菜单树数据:', menus); // 调试用
-          const formatted = formatMenusForProLayout(menus);
-          console.log('格式化后的菜单:', formatted); // 调试用
+          const userInfo = getUserInfo<{ menus?: AuthMenuItem[] }>();
+          const authMenus = userInfo?.menus || [];
+          const formatted = formatAuthMenusForProLayout(authMenus);
           return formatted;
         } catch (error) {
           console.error('获取菜单失败:', error);

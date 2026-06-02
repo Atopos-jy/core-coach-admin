@@ -338,9 +338,9 @@ const ProfilePage: React.FC = () => {
         visible={emailModalVisible}
         currentEmail={adminInfo.email}
         onCancel={() => setEmailModalVisible(false)}
-        onSuccess={(password, newEmail) => {
-          updateEmail(password, newEmail);
-        }}
+        onSuccess={(password, newEmail, captcha) =>
+          updateEmail(password, newEmail, captcha)
+        }
       />
 
       {/* 修改密码弹窗 */}

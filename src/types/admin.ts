@@ -27,14 +27,9 @@ export interface UpdateProfileRequest {
 
 /** 更新邮箱请求 */
 export interface UpdateEmailRequest {
+  captcha: string;
   cur_password: string;
   new_email: string;
-}
-
-/** 更新邮箱响应 */
-export interface UpdateEmailResponse {
-  id: string;
-  email: string;
 }
 
 /** 头像上传响应 */

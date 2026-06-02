@@ -99,15 +99,22 @@ const useAdminModel = () => {
     }
   };
 
-  const updateEmail = async (cur_password: string, new_email: string) => {
+  const updateEmail = async (
+    cur_password: string,
+    new_email: string,
+    captcha: string,
+  ) => {
     try {
-      const res = await updateEmailApi({ cur_password, new_email });
-      if (res) {
-        setAdminInfo((prev) => ({ ...prev, email: res.email }));
-        message.success('邮箱修改成功');
-      }
+      await updateEmailApi({
+        captcha,
+        cur_password,
+        new_email,
+      });
+      setAdminInfo((prev) => ({ ...prev, email: new_email }));
+      message.success('邮箱修改成功');
     } catch (error) {
       console.error('修改邮箱失败:', error);
+      throw error;
     }
   };
 

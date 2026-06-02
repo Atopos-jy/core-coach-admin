@@ -18,6 +18,7 @@ const TagPage: React.FC = () => {
   const access = useAccess();
   const actionRef = useRef<ActionType>();
   const tagModel = useModel('tag');
+  const { skillMap } = useModel('skill');
 
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
   const [deleteTagItem, setDeleteTagItem] = useState<{
@@ -52,16 +53,20 @@ const TagPage: React.FC = () => {
 
   const handleConfirmDelete = async (migrateToCode?: string) => {
     if (!deleteTagItem) return;
-    if (migrateToCode) {
-      await migrateTag({
-        code: deleteTagItem.code,
-        target_code: migrateToCode,
-      });
+    try {
+      if (migrateToCode) {
+        await migrateTag({
+          code: deleteTagItem.code,
+          target_code: migrateToCode,
+        });
+      }
+      await removeTag(deleteTagItem.code);
+      setDeleteModalVisible(false);
+      setDeleteTagItem(null);
+      actionRef.current?.reload();
+    } catch {
+      // 拦截器已处理错误提示
     }
-    await removeTag(deleteTagItem.code);
-    setDeleteModalVisible(false);
-    setDeleteTagItem(null);
-    actionRef.current?.reload();
   };
 
   const columns: ProColumns<TagItem>[] = [
@@ -117,7 +122,7 @@ const TagPage: React.FC = () => {
                   color: record.color,
                 }}
               >
-                {perm}
+                {(perm && skillMap?.get(perm)) || perm}
               </Tag>
             ))
           ) : (

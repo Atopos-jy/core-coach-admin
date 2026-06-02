@@ -1,6 +1,6 @@
 import TagSelector from '@/components/TagSelector';
 import { useModel } from '@umijs/max';
-import { Alert, Modal, Radio, Space } from 'antd';
+import { Alert, Modal } from 'antd';
 import React, { useEffect, useState } from 'react';
 
 interface DeleteModalProps {
@@ -23,31 +23,27 @@ const DeleteModal: React.FC<DeleteModalProps> = ({
   onConfirm,
 }) => {
   const { tagList } = useModel('tag');
-  const [deleteType, setDeleteType] = useState<'direct' | 'migrate'>('direct');
   const [targetTagId, setTargetTagId] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (visible) {
-      setDeleteType('direct');
       setTargetTagId(null);
       setLoading(false);
     }
-  }, [visible]);
+  }, [visible, userCount]);
 
   const availableTags = tagList.filter(
     (tag) => tag.code !== tagCode && tag.status === 1,
   );
 
-  const canConfirm =
-    deleteType === 'direct' ||
-    (deleteType === 'migrate' && targetTagId !== null);
+  const canConfirm = userCount === 0 || targetTagId !== null;
 
   const handleConfirm = async () => {
     if (!canConfirm) return;
     setLoading(true);
     try {
-      if (deleteType === 'migrate' && targetTagId !== null) {
+      if (userCount > 0 && targetTagId !== null) {
         const targetTag = tagList.find((t) => t.id === targetTagId);
         if (targetTag) {
           await onConfirm(targetTag.code);
@@ -116,7 +112,7 @@ const DeleteModal: React.FC<DeleteModalProps> = ({
       ) : (
         <>
           <Alert
-            message={`该标签下共有 ${userCount} 名关联用户，删除前需选择处理方式`}
+            message={`该标签下共有 ${userCount} 名关联用户，需先迁移用户`}
             type="warning"
             showIcon
             className="mb-4 rounded"
@@ -124,50 +120,15 @@ const DeleteModal: React.FC<DeleteModalProps> = ({
 
           <div className="bg-white border border-gray-200 rounded-lg p-4 mb-4">
             <div className="text-sm font-semibold text-gray-900 mb-3">
-              选择处理方式
+              选择目标标签，用户将迁移到该标签：
             </div>
-
-            <Radio.Group
-              value={deleteType}
-              onChange={(e) => {
-                setDeleteType(e.target.value);
-                if (e.target.value === 'direct') {
-                  setTargetTagId(null);
-                }
-              }}
-              className="w-full"
-            >
-              <Space direction="vertical" size={12} className="w-full">
-                <div>
-                  <Radio value="direct" className="text-sm text-gray-900">
-                    直接删除
-                  </Radio>
-                  <div className="text-xs text-gray-500 ml-6 mt-1">
-                    删除标签后，关联用户的标签将被清除
-                  </div>
-                </div>
-
-                <div>
-                  <Radio value="migrate" className="text-sm text-gray-900">
-                    迁移用户后删除
-                  </Radio>
-                  {deleteType === 'migrate' && (
-                    <div className="ml-6 mt-2">
-                      <div className="text-xs text-gray-500 mb-2">
-                        选择目标标签，用户将迁移到该标签：
-                      </div>
-                      <TagSelector
-                        tagList={availableTags}
-                        value={targetTagId}
-                        onChange={setTargetTagId}
-                        allowClear={false}
-                        onlyEnabled={true}
-                      />
-                    </div>
-                  )}
-                </div>
-              </Space>
-            </Radio.Group>
+            <TagSelector
+              tagList={availableTags}
+              value={targetTagId}
+              onChange={setTargetTagId}
+              allowClear={false}
+              onlyEnabled={true}
+            />
           </div>
         </>
       )}

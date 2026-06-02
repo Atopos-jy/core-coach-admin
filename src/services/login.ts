@@ -30,7 +30,7 @@ export const login = (data: LoginParams) => {
  */
 export const sendEmailCode = (
   email: string,
-  purpose: 'login' | 'reset_password' = 'login',
+  purpose: 'login' | 'reset_password' | 'reset_email' = 'login',
 ) => {
   return http.post<void>('/admin/auth/send-captcha', {
     email,
