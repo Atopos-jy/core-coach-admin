@@ -42,19 +42,11 @@ const EditModal: React.FC<EditModalProps> = ({ onSuccess }) => {
       if (cancelled) return;
 
       if (isEdit && selectedTag) {
-        // perms 从接口返回的是 description，需要转为 flow_id 给 Checkbox.Group
-        const rawPerms = (selectedTag.perms || []).filter(Boolean) as string[];
-        const permFlowIds = descToFlowIdMap
-          ? (rawPerms
-              .map((desc) => descToFlowIdMap.get(desc))
-              .filter(Boolean) as string[])
-          : rawPerms;
-
         form.setFieldsValue({
           tag_name: selectedTag.tag_name,
           code: selectedTag.code,
           color: selectedTag.color,
-          perms: permFlowIds,
+          perms: (selectedTag.perms || []).filter(Boolean),
           status: selectedTag.status === 1,
         });
       } else {
@@ -77,7 +69,19 @@ const EditModal: React.FC<EditModalProps> = ({ onSuccess }) => {
     try {
       const values = await form.validateFields();
       setLoading(true);
-      const payload = { ...values, status: values.status ? 1 : 0 };
+
+      // perms 是 description 数组，需要转为 flow_id 数组
+      const permsFlowIds = descToFlowIdMap
+        ? (values.perms || [])
+            .map((desc: string) => descToFlowIdMap.get(desc))
+            .filter(Boolean)
+        : values.perms || [];
+
+      const payload = {
+        ...values,
+        perms: permsFlowIds,
+        status: values.status ? 1 : 0,
+      };
 
       if (isEdit) {
         await modifyTag(selectedTag!.code, payload);
