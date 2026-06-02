@@ -1,10 +1,13 @@
 import type { QuickAction } from '@/types/dashboard';
 import {
-  FolderOpenOutlined,
+  AudioOutlined,
+  DashboardOutlined,
+  PlaySquareOutlined,
   SettingOutlined,
-  UploadOutlined,
+  TagsOutlined,
+  TeamOutlined,
+  ThunderboltOutlined,
   UserAddOutlined,
-  UserOutlined,
 } from '@ant-design/icons';
 import { ProCard, Statistic } from '@ant-design/pro-components';
 import { useNavigate } from '@umijs/max';
@@ -13,7 +16,7 @@ import { useState } from 'react';
 const Quick: React.FC = () => {
   const [quick] = useState<QuickAction[]>([
     {
-      icon: <UserOutlined style={{ fontSize: '40px', color: '#faad14' }} />,
+      icon: <TeamOutlined style={{ fontSize: '40px', color: '#faad14' }} />,
       title: '用户管理',
       value: '添加新的账号',
       path: '/user',
@@ -25,33 +28,37 @@ const Quick: React.FC = () => {
       path: '/tag',
     },
     {
-      icon: <UploadOutlined style={{ fontSize: '40px', color: '#faad14' }} />,
+      icon: <TagsOutlined style={{ fontSize: '40px', color: '#faad14' }} />,
       title: '技能管理',
       value: '小程序技能管理',
       path: '/Tag',
     },
     {
       icon: (
-        <FolderOpenOutlined style={{ fontSize: '40px', color: '#faad14' }} />
+        <ThunderboltOutlined style={{ fontSize: '40px', color: '#faad14' }} />
       ),
       title: '动作管理',
       value: '管理动作库',
       path: '/game',
     },
     {
-      icon: <SettingOutlined style={{ fontSize: '40px', color: '#faad14' }} />,
+      icon: (
+        <PlaySquareOutlined style={{ fontSize: '40px', color: '#faad14' }} />
+      ),
       title: '游戏管理',
       value: '管理游戏库',
       path: '/game',
     },
     {
-      icon: <SettingOutlined style={{ fontSize: '40px', color: '#faad14' }} />,
+      icon: <AudioOutlined style={{ fontSize: '40px', color: '#faad14' }} />,
       title: '音乐管理',
       value: '管理音乐库',
       path: '/music',
     },
     {
-      icon: <SettingOutlined style={{ fontSize: '40px', color: '#faad14' }} />,
+      icon: (
+        <DashboardOutlined style={{ fontSize: '40px', color: '#faad14' }} />
+      ),
       title: '操作日志',
       value: '查看操作日志',
       path: '/log',
