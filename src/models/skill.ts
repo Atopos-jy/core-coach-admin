@@ -26,18 +26,12 @@ const useSkillModel = () => {
     () =>
       allFlowList.map((item) => ({
         label: item.description,
-        value: item.flow_id,
+        value: item.description,
       })),
     [allFlowList],
   );
 
-  /** flow_id → description 映射 */
-  const skillMap = useMemo(
-    () => new Map(allFlowList.map((item) => [item.flow_id, item.description])),
-    [allFlowList],
-  );
-
-  /** description → flow_id 映射（用于回显转换） */
+  /** description → flow_id 映射（用于提交转换） */
   const descToFlowIdMap = useMemo(
     () => new Map(allFlowList.map((item) => [item.description, item.flow_id])),
     [allFlowList],
@@ -117,7 +111,6 @@ const useSkillModel = () => {
     total,
     listLoading,
     skillOptions,
-    skillMap,
     descToFlowIdMap,
     fetchAllFlows,
     fetchFlowList,
