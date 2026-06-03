@@ -17,6 +17,8 @@ export interface UserItem {
   nick_name: string;
   avatar_url: string;
   tag_id: number;
+  tag_name?: string;
+  tag_color?: string;
   status: number;
   max_login_count: number;
   last_login_time: string;

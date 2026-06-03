@@ -31,13 +31,15 @@ const UserList: React.FC = () => {
   const actionRef = useRef<ActionType>();
   const formRef = useRef<ProFormInstance>();
   const [editModalVisible, setEditModalVisible] = useState(false);
-  const [editUserId, setEditUserId] = useState<number | null>(null);
+  const [editUserRecord, setEditUserRecord] = useState<UserItem | null>(null);
   const [batchModalVisible, setBatchModalVisible] = useState(false);
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
   const [batchStatus, setBatchStatus] = useState<number | null>(null);
 
   useEffect(() => {
-    fetchTagList({ current: 1, pageSize: 100 });
+    if (access.hasPermission('admin:tag:list')) {
+      fetchTagList({ current: 1, pageSize: 100 });
+    }
   }, []);
 
   // 从 URL 参数初始化搜索条件
@@ -50,19 +52,19 @@ const UserList: React.FC = () => {
   }, [searchParams]);
 
   const handleEdit = (record: UserItem) => {
-    setEditUserId(record.id);
+    setEditUserRecord(record);
     setEditModalVisible(true);
   };
 
   const handleEditSuccess = () => {
     setEditModalVisible(false);
-    setEditUserId(null);
+    setEditUserRecord(null);
     actionRef.current?.reload();
   };
 
   const handleEditCancel = () => {
     setEditModalVisible(false);
-    setEditUserId(null);
+    setEditUserRecord(null);
   };
 
   const handleDelete = (record: UserItem) => {
@@ -90,7 +92,9 @@ const UserList: React.FC = () => {
         onOk: async () => {
           await updateUserPermissionStatus(record.id, newStatus as 0 | 1);
           actionRef.current?.reload();
-          fetchTagList({ current: 1, pageSize: 100 });
+          if (access.hasPermission('admin:tag:list')) {
+            fetchTagList({ current: 1, pageSize: 100 });
+          }
         },
       });
       return;
@@ -116,7 +120,9 @@ const UserList: React.FC = () => {
 
     await updateUserPermissionStatus(record.id, newStatus as 0 | 1);
     actionRef.current?.reload();
-    fetchTagList({ current: 1, pageSize: 100 });
+    if (access.hasPermission('admin:tag:list')) {
+      fetchTagList({ current: 1, pageSize: 100 });
+    }
   };
 
   const { filterColumns } = useColumnPermission({
@@ -153,29 +159,10 @@ const UserList: React.FC = () => {
         placeholder: '请选择标签',
       },
       render: (_, record) => {
-        if (!record.tag_id) return '-';
-        const tag = tagList.find((t) => t.id === record.tag_id);
-
-        if (!tag) {
-          return (
-            <Tag color="#d9d9d9" style={{ color: '#999' }}>
-              已删除
-            </Tag>
-          );
+        if (!record.tag_name || record.tag_name === '未设置') {
+          return <span className="text-gray-400">未设置</span>;
         }
-
-        if (tag.status === 0) {
-          return (
-            <Tag
-              color={tag.color}
-              style={{ opacity: 0.5, filter: 'grayscale(50%)' }}
-            >
-              {tag.tag_name}
-            </Tag>
-          );
-        }
-
-        return <Tag color={tag.color}>{tag.tag_name}</Tag>;
+        return <Tag color={record.tag_color || '#999'}>{record.tag_name}</Tag>;
       },
     },
     {
@@ -306,7 +293,9 @@ const UserList: React.FC = () => {
     setBatchStatus(null);
     setSelectedRowKeys([]);
     actionRef.current?.reload();
-    fetchTagList({ current: 1, pageSize: 100 });
+    if (access.hasPermission('admin:tag:list')) {
+      fetchTagList({ current: 1, pageSize: 100 });
+    }
   };
 
   return (
@@ -350,7 +339,7 @@ const UserList: React.FC = () => {
 
       <EditModal
         visible={editModalVisible}
-        userId={editUserId}
+        userRecord={editUserRecord}
         onCancel={handleEditCancel}
         onSuccess={handleEditSuccess}
       />
