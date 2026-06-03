@@ -5,6 +5,7 @@
  * 核心作用: 管理游戏类型
  */
 
+import { useColumnPermission } from '@/hooks/useColumnPermission';
 import {
   deleteGameProperty,
   getGamePropertyList,
@@ -74,7 +75,12 @@ const GamePropertyPage: React.FC = () => {
     });
   };
 
-  const columns: ProColumns<GamePropertyInfo>[] = [
+  const { filterColumns } = useColumnPermission({
+    status: 'admin:game-property:status',
+    option: ['admin:game-property:update', 'admin:game-property:delete'],
+  });
+
+  const allColumns: ProColumns<GamePropertyInfo>[] = [
     {
       title: 'ID',
       dataIndex: 'id',
@@ -163,6 +169,8 @@ const GamePropertyPage: React.FC = () => {
       ),
     },
   ];
+
+  const columns = filterColumns(allColumns);
 
   return (
     <PageContainer title="游戏类型管理" breadcrumbRender={false}>

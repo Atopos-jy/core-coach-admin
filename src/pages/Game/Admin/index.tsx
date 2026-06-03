@@ -2,6 +2,7 @@
  * 管理员收藏游戏页面
  */
 
+import { useColumnPermission } from '@/hooks/useColumnPermission';
 import {
   batchDeleteAdminFavorites,
   deleteAdminFavorite,
@@ -93,7 +94,11 @@ const AdminFavoriteGames: React.FC = () => {
     });
   };
 
-  const columns: ProColumns<AdminFavoriteInfo>[] = [
+  const { filterColumns } = useColumnPermission({
+    option: ['admin:game-favorite:detail', 'admin:game-favorite:delete'],
+  });
+
+  const allColumns: ProColumns<AdminFavoriteInfo>[] = [
     {
       title: 'ID',
       dataIndex: 'id',
@@ -192,6 +197,8 @@ const AdminFavoriteGames: React.FC = () => {
       ],
     },
   ];
+
+  const columns = filterColumns(allColumns);
 
   return (
     <PageContainer breadcrumbRender={false}>

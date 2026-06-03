@@ -4,6 +4,7 @@
  */
 
 import { HttpMethodColorMap } from '@/constants';
+import { useColumnPermission } from '@/hooks/useColumnPermission';
 import {
   deleteApiPermission,
   getApiPermissionList,
@@ -31,6 +32,10 @@ import EditModal from './components/EditModal';
 const ApiPermissionManagement: React.FC = () => {
   const access = useAccess();
   const actionRef = useRef<ActionType>();
+  const { filterColumns } = useColumnPermission({
+    status: 'admin:permission:update',
+    option: ['admin:permission:update', 'admin:permission:delete'],
+  });
   const [modalVisible, setModalVisible] = useState(false);
   const [currentRecord, setCurrentRecord] = useState<ApiPermissionItem | null>(
     null,
@@ -80,7 +85,7 @@ const ApiPermissionManagement: React.FC = () => {
     }
   };
 
-  const columns: ProColumns<ApiPermissionItem>[] = [
+  const allColumns: ProColumns<ApiPermissionItem>[] = [
     {
       title: 'ID',
       dataIndex: 'id',
@@ -167,6 +172,8 @@ const ApiPermissionManagement: React.FC = () => {
       ],
     },
   ];
+
+  const columns = filterColumns(allColumns);
 
   return (
     <PageContainer breadcrumbRender={false}>

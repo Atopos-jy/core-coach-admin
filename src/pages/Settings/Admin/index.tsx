@@ -1,3 +1,4 @@
+import { useColumnPermission } from '@/hooks/useColumnPermission';
 import { deleteAdmin, getAdminList, updateAdmin } from '@/services/admin';
 import type { AdminInfo } from '@/types';
 import {
@@ -83,7 +84,12 @@ const AdminManagement: React.FC = () => {
     }
   };
 
-  const columns: ProColumns<AdminInfo>[] = [
+  const { filterColumns } = useColumnPermission({
+    status: 'admin:admin:status',
+    option: ['admin:admin:update', 'admin:admin:delete'],
+  });
+
+  const allColumns: ProColumns<AdminInfo>[] = [
     {
       title: '管理员ID',
       dataIndex: 'id',
@@ -218,6 +224,8 @@ const AdminManagement: React.FC = () => {
       ],
     },
   ];
+
+  const columns = filterColumns(allColumns);
 
   return (
     <PageContainer breadcrumbRender={false}>

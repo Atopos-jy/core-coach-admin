@@ -2,6 +2,7 @@
  * 菜单管理页面
  */
 
+import { useColumnPermission } from '@/hooks/useColumnPermission';
 import {
   deleteMenu,
   getMenuTree,
@@ -85,7 +86,12 @@ const MenuList: React.FC = () => {
     }
   };
 
-  const columns: ProColumns<MenuInfo>[] = [
+  const { filterColumns } = useColumnPermission({
+    status: 'admin:menu:status',
+    option: ['admin:menu:update', 'admin:menu:delete'],
+  });
+
+  const allColumns: ProColumns<MenuInfo>[] = [
     {
       title: '菜单名称',
       dataIndex: 'name',
@@ -191,6 +197,8 @@ const MenuList: React.FC = () => {
       ],
     },
   ];
+
+  const columns = filterColumns(allColumns);
 
   return (
     <PageContainer breadcrumbRender={false}>

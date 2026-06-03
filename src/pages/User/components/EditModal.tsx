@@ -1,12 +1,12 @@
 import TagSelector from '@/components/TagSelector';
-import { getUserDetail } from '@/services/user';
-import { useModel } from '@umijs/max';
+import type { UserItem } from '@/types';
+import { useAccess, useModel } from '@umijs/max';
 import { Form, message, Modal, Select } from 'antd';
 import React, { useEffect, useState } from 'react';
 
 interface EditModalProps {
   visible: boolean;
-  userId: number | null;
+  userRecord: UserItem | null;
   onCancel: () => void;
   onSuccess: () => void;
 }
@@ -22,7 +22,7 @@ const MAX_DEVICES_OPTIONS = [
 
 const EditModal: React.FC<EditModalProps> = ({
   visible,
-  userId,
+  userRecord,
   onCancel,
   onSuccess,
 }) => {
@@ -31,42 +31,33 @@ const EditModal: React.FC<EditModalProps> = ({
   const [selectedTag, setSelectedTag] = useState<number | null>(null);
   const { tagList, fetchTagList } = useModel('tag');
   const { updateUserInfo } = useModel('user');
+  const access = useAccess();
+  const hasTagListPermission = access.hasPermission('admin:tag:list');
 
   useEffect(() => {
-    if (visible) {
+    if (visible && hasTagListPermission) {
       fetchTagList({ current: 1, pageSize: 100 });
     }
-  }, [visible]);
-
-  const fetchUserDetail = async () => {
-    if (!userId) return;
-    setLoading(true);
-    try {
-      const res = await getUserDetail(userId);
-      form.setFieldsValue({
-        max_login_count: res.max_login_count || 0,
-      });
-      setSelectedTag(res.tag_id || null);
-    } finally {
-      setLoading(false);
-    }
-  };
+  }, [visible, hasTagListPermission]);
 
   useEffect(() => {
-    if (visible && userId) {
-      fetchUserDetail();
+    if (visible && userRecord) {
+      form.setFieldsValue({
+        max_login_count: userRecord.max_login_count || 0,
+      });
+      setSelectedTag(userRecord.tag_id || null);
     } else {
       form.resetFields();
       setSelectedTag(null);
     }
-  }, [visible, userId]);
+  }, [visible, userRecord]);
 
   const handleSubmit = async () => {
-    if (!userId) return;
+    if (!userRecord) return;
     const values = await form.validateFields();
     setLoading(true);
     try {
-      await updateUserInfo(userId, {
+      await updateUserInfo(userRecord.id, {
         tag_id: selectedTag || 0,
         max_login_count: values.max_login_count,
       });
@@ -90,18 +81,20 @@ const EditModal: React.FC<EditModalProps> = ({
       cancelText="取消"
     >
       <Form form={form} layout="vertical">
-        <div className="mb-6">
-          <h3 className="text-base font-semibold mb-4 text-gray-800">
-            会员标签
-          </h3>
-          <TagSelector
-            tagList={tagList}
-            value={selectedTag}
-            onChange={setSelectedTag}
-            allowClear={true}
-            onlyEnabled={true}
-          />
-        </div>
+        {hasTagListPermission && (
+          <div className="mb-6">
+            <h3 className="text-base font-semibold mb-4 text-gray-800">
+              会员标签
+            </h3>
+            <TagSelector
+              tagList={tagList}
+              value={selectedTag}
+              onChange={setSelectedTag}
+              allowClear={true}
+              onlyEnabled={true}
+            />
+          </div>
+        )}
 
         <div>
           <h3 className="text-base font-semibold mb-4 text-gray-800">

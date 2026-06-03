@@ -1,3 +1,4 @@
+import { useColumnPermission } from '@/hooks/useColumnPermission';
 import type { TagItem } from '@/types';
 import {
   DeleteOutlined,
@@ -18,6 +19,10 @@ const TagPage: React.FC = () => {
   const access = useAccess();
   const actionRef = useRef<ActionType>();
   const tagModel = useModel('tag');
+  const { filterColumns } = useColumnPermission({
+    status: 'admin:tag:status',
+    option: 'admin:tag:update',
+  });
 
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
   const [deleteTagItem, setDeleteTagItem] = useState<{
@@ -68,7 +73,7 @@ const TagPage: React.FC = () => {
     }
   };
 
-  const columns: ProColumns<TagItem>[] = [
+  const allColumns: ProColumns<TagItem>[] = [
     {
       title: '标签ID',
       dataIndex: 'id',
@@ -176,7 +181,7 @@ const TagPage: React.FC = () => {
                 backgroundColor: count > 0 ? record.color : '#d9d9d9',
               }}
             />
-            {count > 0 && access.hasPermission('admin:user:detail') && (
+            {count > 0 && (
               <Button
                 type="link"
                 size="small"
@@ -223,6 +228,8 @@ const TagPage: React.FC = () => {
       ),
     },
   ];
+
+  const columns = filterColumns(allColumns);
 
   return (
     <PageContainer

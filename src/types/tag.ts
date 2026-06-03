@@ -27,7 +27,7 @@ export interface TagItem {
 export interface CreateTagParams {
   code: string;
   color: string;
-  perms: string[] | null;
+  perms?: string[] | null;
   status: number;
   tag_name: string;
 }
@@ -50,10 +50,11 @@ export interface TransferTagResponse {
 
 /** 编辑标签参数 */
 export interface EditTagParams {
-  code: null | string;
-  perms: string[] | null;
-  status: number | null;
-  tag_name: null | string;
+  code?: null | string;
+  color?: string;
+  perms?: string[] | null;
+  status?: number | null;
+  tag_name?: null | string;
 }
 
 /** 编辑标签响应 */

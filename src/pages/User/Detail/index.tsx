@@ -1,3 +1,4 @@
+import PermissionSkeleton from '@/components/PermissionSkeleton';
 import { LOG_FIELD_LABEL_MAP } from '@/constants/logFieldMap';
 import { getUserDetail } from '@/services/user';
 import type { UserDetailResponse } from '@/types';
@@ -19,6 +20,7 @@ const UserDetail: React.FC = () => {
   const { tagList, fetchTagList } = useModel('tag');
   const [userInfo, setUserInfo] = useState<UserDetailResponse | null>(null);
   const [loading, setLoading] = useState(false);
+  const [noPermission, setNoPermission] = useState(false);
 
   const formatMaxDevices = (maxLoginCount?: number) => {
     if (!maxLoginCount || maxLoginCount === 0) return '不限制';
@@ -30,6 +32,10 @@ const UserDetail: React.FC = () => {
     try {
       const res = await getUserDetail(Number(id));
       setUserInfo(res);
+    } catch (error: any) {
+      if (error?.message === '无权限访问') {
+        setNoPermission(true);
+      }
     } finally {
       setLoading(false);
     }
@@ -106,6 +112,22 @@ const UserDetail: React.FC = () => {
       ),
     },
   ];
+
+  if (noPermission) {
+    return (
+      <PageContainer
+        breadcrumb={{}}
+        header={{
+          title: '用户详情',
+          onBack: () => navigate('/user'),
+        }}
+      >
+        <PermissionSkeleton permission="admin:user:detail" type="descriptions">
+          <div />
+        </PermissionSkeleton>
+      </PageContainer>
+    );
+  }
 
   return (
     <PageContainer

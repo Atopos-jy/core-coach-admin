@@ -151,7 +151,6 @@ service.interceptors.response.use(
     // 403 无权限
     if (code === 403) {
       message.error('无权限访问该资源');
-      history.push('/403');
       return Promise.reject(new Error('无权限访问'));
     }
 
@@ -180,7 +179,6 @@ service.interceptors.response.use(
     // HTTP 403 无权限
     if (error.response?.status === 403) {
       message.error('无权限访问该资源');
-      history.push('/403');
       return Promise.reject(new Error('无权限访问'));
     }
 
