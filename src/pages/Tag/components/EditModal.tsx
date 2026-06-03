@@ -1,3 +1,4 @@
+import type { CreateTagParams, EditTagParams } from '@/types/tag';
 import { useAccess, useModel } from '@umijs/max';
 import { Checkbox, Form, Input, Modal, Switch } from 'antd';
 import React, { useEffect } from 'react';
@@ -33,28 +34,35 @@ const EditModal: React.FC<EditModalProps> = ({ onSuccess }) => {
 
   const isEdit = selectedTag !== null;
 
+  const hasFlowPermission = access.hasPermission('admin:flow:list');
+
   useEffect(() => {
     if (!editModalVisible) return;
 
     let cancelled = false;
 
     const init = async () => {
-      await fetchAllFlows?.();
+      if (hasFlowPermission) {
+        await fetchAllFlows?.();
+      }
       if (cancelled) return;
 
       if (isEdit && selectedTag) {
-        form.setFieldsValue({
+        const formValues: Record<string, any> = {
           tag_name: selectedTag.tag_name,
           code: selectedTag.code,
           color: selectedTag.color,
-          perms: (selectedTag.perms || []).filter(Boolean),
           status: selectedTag.status === 1,
-        });
+        };
+        if (hasFlowPermission) {
+          formValues.perms = (selectedTag.perms || []).filter(Boolean);
+        }
+        form.setFieldsValue(formValues);
       } else {
         form.resetFields();
         form.setFieldsValue({
           status: true,
-          perms: [],
+          ...(hasFlowPermission && { perms: [] }),
         });
       }
     };
@@ -64,29 +72,38 @@ const EditModal: React.FC<EditModalProps> = ({ onSuccess }) => {
     return () => {
       cancelled = true;
     };
-  }, [editModalVisible, selectedTag, isEdit]);
+  }, [editModalVisible, selectedTag, isEdit, hasFlowPermission]);
 
   const handleSubmit = async () => {
     try {
       const values = await form.validateFields();
       setLoading(true);
 
-      // perms 是 description 数组，需要转为 flow_id 数组
-      const permsFlowIds = descToFlowIdMap
-        ? (values.perms || [])
-            .map((desc: string) => descToFlowIdMap.get(desc))
-            .filter(Boolean)
-        : values.perms || [];
-
-      const payload = {
-        ...values,
-        perms: permsFlowIds,
+      const basePayload = {
+        tag_name: values.tag_name,
+        code: values.code,
+        color: values.color,
         status: values.status ? 1 : 0,
       };
 
+      // 只有有权限时才传递 perms
+      let perms: string[] | undefined;
+      if (hasFlowPermission && values.perms) {
+        perms = descToFlowIdMap
+          ? values.perms
+              .map((desc: string) => descToFlowIdMap.get(desc))
+              .filter(Boolean)
+          : values.perms;
+      }
+
       if (isEdit) {
+        const payload: EditTagParams = { ...basePayload, perms };
         await modifyTag(selectedTag!.code, payload);
       } else {
+        const payload: CreateTagParams = {
+          ...basePayload,
+          perms: perms || null,
+        };
         await addTag(payload);
       }
 
@@ -190,16 +207,20 @@ const EditModal: React.FC<EditModalProps> = ({ onSuccess }) => {
           </Form.Item>
         )}
 
-        <Form.Item label="状态" name="status" valuePropName="checked">
-          <Switch
-            checkedChildren="启用"
-            unCheckedChildren="禁用"
-            size="default"
-          />
-        </Form.Item>
-        <div className="text-gray-500 text-sm -mt-4 mb-2">
-          禁用后该标签将不可使用
-        </div>
+        {access.hasPermission('admin:tag:status') && (
+          <>
+            <Form.Item label="状态" name="status" valuePropName="checked">
+              <Switch
+                checkedChildren="启用"
+                unCheckedChildren="禁用"
+                size="default"
+              />
+            </Form.Item>
+            <div className="text-gray-500 text-sm -mt-4 mb-2">
+              禁用后该标签将不可使用
+            </div>
+          </>
+        )}
       </Form>
     </Modal>
   );
