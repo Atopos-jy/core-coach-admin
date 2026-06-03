@@ -118,7 +118,13 @@ const UserList: React.FC = () => {
     fetchTagList({ current: 1, pageSize: 100 });
   };
 
-  const columns: ProColumns<UserItem>[] = [
+  // 列权限配置
+  const columnPermissions: Record<string, string> = {
+    tag_id: 'admin:user:member_tag:read',
+    status: 'admin:user:permission_status:read',
+  };
+
+  const allColumns: ProColumns<UserItem>[] = [
     {
       title: '用户ID',
       dataIndex: 'account',
@@ -265,6 +271,13 @@ const UserList: React.FC = () => {
       ],
     },
   ];
+
+  // 根据权限过滤列
+  const columns = allColumns.filter((col) => {
+    const permission = columnPermissions[col.dataIndex as string];
+    if (!permission) return true;
+    return access.hasPermission(permission);
+  });
 
   const handleBatchUpdateStatus = async () => {
     if (batchStatus === null) {
