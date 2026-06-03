@@ -10,7 +10,16 @@ import {
 } from '@ant-design/icons';
 import { PageContainer, ProCard } from '@ant-design/pro-components';
 import { useAccess, useModel, useNavigate } from '@umijs/max';
-import { Avatar, Button, Col, Row, Statistic, Tag, Timeline } from 'antd';
+import {
+  Avatar,
+  Button,
+  Col,
+  Row,
+  Skeleton,
+  Statistic,
+  Tag,
+  Timeline,
+} from 'antd';
 import dayjs from 'dayjs';
 import 'dayjs/locale/zh-cn';
 import relativeTime from 'dayjs/plugin/relativeTime';
@@ -188,17 +197,15 @@ const Dashboard: React.FC = () => {
 
         {/* 第二行：左侧小卡片 + 右侧时间线 */}
         <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
-          <Col
-            span={access.hasPermission('admin:dashboard:timeline') ? 12 : 24}
-          >
+          <Col span={12}>
             <Quick />
           </Col>
-          {access.hasPermission('admin:dashboard:timeline') && (
-            <Col span={12}>
-              <ProCard
-                title={
-                  <div className="flex items-center justify-between w-full">
-                    <span>最新动态</span>
+          <Col span={12}>
+            <ProCard
+              title={
+                <div className="flex items-center justify-between w-full">
+                  <span>最新动态</span>
+                  {access.hasPermission('admin:dashboard:timeline') && (
                     <Button
                       type="link"
                       size="small"
@@ -206,9 +213,11 @@ const Dashboard: React.FC = () => {
                     >
                       查看更多 →
                     </Button>
-                  </div>
-                }
-              >
+                  )}
+                </div>
+              }
+            >
+              {access.hasPermission('admin:dashboard:timeline') ? (
                 <Timeline
                   items={logList.map((item) => ({
                     children: (
@@ -249,9 +258,26 @@ const Dashboard: React.FC = () => {
                     ),
                   }))}
                 />
-              </ProCard>
-            </Col>
-          )}
+              ) : (
+                <Timeline
+                  items={Array.from({ length: 5 }).map(() => ({
+                    children: (
+                      <div className="flex items-start gap-3">
+                        <Skeleton.Avatar active size={32} />
+                        <div className="flex-1 min-w-0">
+                          <Skeleton
+                            active
+                            paragraph={{ rows: 1 }}
+                            title={false}
+                          />
+                        </div>
+                      </div>
+                    ),
+                  }))}
+                />
+              )}
+            </ProCard>
+          </Col>
         </Row>
       </div>
     </PageContainer>

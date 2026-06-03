@@ -5,6 +5,7 @@
  * 核心作用: 展示游戏方案完整信息，包括基础信息、游戏大纲、白话稿等
  */
 
+import PermissionSkeleton from '@/components/PermissionSkeleton';
 import { getGamePlanDetail } from '@/services/game';
 import type { GamePlanDetail } from '@/types/game';
 import { getTagColor } from '@/utils/tagColor';
@@ -121,6 +122,7 @@ const GameDetail: React.FC = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [detail, setDetail] = useState<GamePlanDetail | null>(null);
+  const [noPermission, setNoPermission] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -128,6 +130,11 @@ const GameDetail: React.FC = () => {
     getGamePlanDetail(Number(id))
       .then((res) => {
         setDetail(res);
+      })
+      .catch((error) => {
+        if (error?.message === '无权限访问') {
+          setNoPermission(true);
+        }
       })
       .finally(() => {
         setLoading(false);
@@ -140,6 +147,16 @@ const GameDetail: React.FC = () => {
         <div style={{ textAlign: 'center', padding: 100 }}>
           <Spin size="large" />
         </div>
+      </PageContainer>
+    );
+  }
+
+  if (noPermission) {
+    return (
+      <PageContainer breadcrumbRender={false}>
+        <PermissionSkeleton permission="admin:game:detail" type="descriptions">
+          <div />
+        </PermissionSkeleton>
       </PageContainer>
     );
   }
@@ -177,123 +194,130 @@ const GameDetail: React.FC = () => {
       }
       breadcrumbRender={false}
     >
-      {/* 基础信息 */}
-      <Card title="基础信息" style={{ marginBottom: 16 }}>
-        <Descriptions column={4}>
-          <Descriptions.Item label="游戏ID">{detail.id}</Descriptions.Item>
-          <Descriptions.Item label="记录ID">
-            {detail.record_id}
-          </Descriptions.Item>
-          <Descriptions.Item label="年龄段">{detail.age}岁</Descriptions.Item>
-          <Descriptions.Item label="游戏形式">
-            <Tag color={getTagColor(detail.game_type)}>{detail.game_type}</Tag>
-          </Descriptions.Item>
-          <Descriptions.Item label="收藏时间">
-            {detail.collection_time
-              ? dayjs(detail.collection_time).format('YYYY-MM-DD HH:mm:ss')
-              : '-'}
-          </Descriptions.Item>
-        </Descriptions>
-      </Card>
-
-      {/* 活动空间 */}
-      {parsed.space && (
-        <Card title="活动空间" style={{ marginBottom: 16 }}>
-          <Paragraph>{parsed.space}</Paragraph>
+      <PermissionSkeleton permission="admin:game:detail" type="descriptions">
+        {/* 基础信息 */}
+        <Card title="基础信息" style={{ marginBottom: 16 }}>
+          <Descriptions column={4}>
+            <Descriptions.Item label="游戏ID">{detail.id}</Descriptions.Item>
+            <Descriptions.Item label="记录ID">
+              {detail.record_id}
+            </Descriptions.Item>
+            <Descriptions.Item label="年龄段">{detail.age}岁</Descriptions.Item>
+            <Descriptions.Item label="游戏形式">
+              <Tag color={getTagColor(detail.game_type)}>
+                {detail.game_type}
+              </Tag>
+            </Descriptions.Item>
+            <Descriptions.Item label="收藏时间">
+              {detail.collection_time
+                ? dayjs(detail.collection_time).format('YYYY-MM-DD HH:mm:ss')
+                : '-'}
+            </Descriptions.Item>
+          </Descriptions>
         </Card>
-      )}
 
-      {/* 前期准备 */}
-      {parsed.preparation && (
-        <Card title="前期准备" style={{ marginBottom: 16 }}>
-          <Paragraph>{parsed.preparation}</Paragraph>
-        </Card>
-      )}
+        {/* 活动空间 */}
+        {parsed.space && (
+          <Card title="活动空间" style={{ marginBottom: 16 }}>
+            <Paragraph>{parsed.space}</Paragraph>
+          </Card>
+        )}
 
-      {/* 游戏轮次 */}
-      {parsed.rounds.length > 0 && (
-        <Card title="游戏轮次" style={{ marginBottom: 16 }}>
-          <Steps
-            direction="vertical"
-            current={-1}
-            items={parsed.rounds.map((round) => ({
-              title: round.title,
-              description: (
-                <Card size="small" style={{ marginTop: 8 }}>
-                  <Paragraph>
-                    <Text strong>所需道具：</Text>
-                    <br />
-                    {round.props}
-                  </Paragraph>
-                  <Paragraph>
-                    <Text strong>规则简述：</Text>
-                    <br />
-                    {round.rules}
-                  </Paragraph>
-                  <Paragraph>
-                    <Text type="danger" strong>
-                      安全提醒：
-                    </Text>
-                    <br />
-                    <Text type="danger">{round.safety}</Text>
-                  </Paragraph>
-                </Card>
-              ),
-            }))}
-          />
-        </Card>
-      )}
+        {/* 前期准备 */}
+        {parsed.preparation && (
+          <Card title="前期准备" style={{ marginBottom: 16 }}>
+            <Paragraph>{parsed.preparation}</Paragraph>
+          </Card>
+        )}
 
-      {/* 游戏白话稿 */}
-      {parsed.scripts.length > 0 && (
+        {/* 游戏轮次 */}
+        {parsed.rounds.length > 0 && (
+          <Card title="游戏轮次" style={{ marginBottom: 16 }}>
+            <Steps
+              direction="vertical"
+              current={-1}
+              items={parsed.rounds.map((round) => ({
+                title: round.title,
+                description: (
+                  <Card size="small" style={{ marginTop: 8 }}>
+                    <Paragraph>
+                      <Text strong>所需道具：</Text>
+                      <br />
+                      {round.props}
+                    </Paragraph>
+                    <Paragraph>
+                      <Text strong>规则简述：</Text>
+                      <br />
+                      {round.rules}
+                    </Paragraph>
+                    <Paragraph>
+                      <Text type="danger" strong>
+                        安全提醒：
+                      </Text>
+                      <br />
+                      <Text type="danger">{round.safety}</Text>
+                    </Paragraph>
+                  </Card>
+                ),
+              }))}
+            />
+          </Card>
+        )}
+
+        {/* 游戏白话稿 */}
+        {parsed.scripts.length > 0 && (
+          <Card
+            title="游戏白话稿"
+            extra={
+              <Button icon={<CopyOutlined />} onClick={handleCopyContent}>
+                复制全部
+              </Button>
+            }
+            style={{ marginBottom: 16 }}
+          >
+            <Collapse>
+              {parsed.scripts.map((script, index) => (
+                <Panel
+                  header={script.title || `第${index + 1}部分`}
+                  key={index}
+                >
+                  <Paragraph>{script.content}</Paragraph>
+                </Panel>
+              ))}
+            </Collapse>
+          </Card>
+        )}
+
+        {/* 背景音乐 */}
+        {detail.music_url && (
+          <Card title="背景音乐" style={{ marginBottom: 16 }}>
+            <audio controls src={detail.music_url} style={{ width: '100%' }} />
+          </Card>
+        )}
+
+        {/* 原始内容 */}
         <Card
-          title="游戏白话稿"
+          title="原始生成内容"
           extra={
             <Button icon={<CopyOutlined />} onClick={handleCopyContent}>
-              复制全部
+              复制
             </Button>
           }
-          style={{ marginBottom: 16 }}
         >
-          <Collapse>
-            {parsed.scripts.map((script, index) => (
-              <Panel header={script.title || `第${index + 1}部分`} key={index}>
-                <Paragraph>{script.content}</Paragraph>
-              </Panel>
-            ))}
-          </Collapse>
+          <Paragraph
+            style={{
+              whiteSpace: 'pre-wrap',
+              maxHeight: 400,
+              overflow: 'auto',
+              background: '#fafafa',
+              padding: 16,
+              borderRadius: 8,
+            }}
+          >
+            {detail.generated_content}
+          </Paragraph>
         </Card>
-      )}
-
-      {/* 背景音乐 */}
-      {detail.music_url && (
-        <Card title="背景音乐" style={{ marginBottom: 16 }}>
-          <audio controls src={detail.music_url} style={{ width: '100%' }} />
-        </Card>
-      )}
-
-      {/* 原始内容 */}
-      <Card
-        title="原始生成内容"
-        extra={
-          <Button icon={<CopyOutlined />} onClick={handleCopyContent}>
-            复制
-          </Button>
-        }
-      >
-        <Paragraph
-          style={{
-            whiteSpace: 'pre-wrap',
-            maxHeight: 400,
-            overflow: 'auto',
-            background: '#fafafa',
-            padding: 16,
-            borderRadius: 8,
-          }}
-        >
-          {detail.generated_content}
-        </Paragraph>
-      </Card>
+      </PermissionSkeleton>
     </PageContainer>
   );
 };
