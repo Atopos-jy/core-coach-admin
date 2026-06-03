@@ -1,4 +1,4 @@
-import { useModel } from '@umijs/max';
+import { useAccess, useModel } from '@umijs/max';
 import { Checkbox, Form, Input, Modal, Switch } from 'antd';
 import React, { useEffect } from 'react';
 
@@ -7,6 +7,7 @@ interface EditModalProps {
 }
 
 const EditModal: React.FC<EditModalProps> = ({ onSuccess }) => {
+  const access = useAccess();
   const tagModel = useModel('tag');
   const skillModel = useModel('skill');
   const [form] = Form.useForm();
@@ -175,17 +176,19 @@ const EditModal: React.FC<EditModalProps> = ({ onSuccess }) => {
           </div>
         </Form.Item>
 
-        <Form.Item label="绑定小程序功能" name="perms">
-          <Checkbox.Group className="w-full">
-            <div className="grid grid-cols-4 gap-4">
-              {skillOptions.map((option) => (
-                <Checkbox key={option.value} value={option.value}>
-                  {option.label}
-                </Checkbox>
-              ))}
-            </div>
-          </Checkbox.Group>
-        </Form.Item>
+        {access.hasPermission('admin:flow:list') && (
+          <Form.Item label="绑定小程序功能" name="perms">
+            <Checkbox.Group className="w-full">
+              <div className="grid grid-cols-4 gap-4">
+                {skillOptions.map((option) => (
+                  <Checkbox key={option.value} value={option.value}>
+                    {option.label}
+                  </Checkbox>
+                ))}
+              </div>
+            </Checkbox.Group>
+          </Form.Item>
+        )}
 
         <Form.Item label="状态" name="status" valuePropName="checked">
           <Switch

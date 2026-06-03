@@ -77,6 +77,7 @@ const GamePropertyPage: React.FC = () => {
 
   const { filterColumns } = useColumnPermission({
     status: 'admin:game-property:status',
+    option: ['admin:game-property:update', 'admin:game-property:delete'],
   });
 
   const allColumns: ProColumns<GamePropertyInfo>[] = [

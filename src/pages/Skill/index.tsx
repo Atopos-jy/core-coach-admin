@@ -26,6 +26,7 @@ const SkillPage: React.FC = () => {
 
   const { filterColumns } = useColumnPermission({
     status: 'admin:flow:status',
+    option: ['admin:flow:update', 'admin:flow:delete'],
   });
 
   const baseColumns: ProColumns<FlowInfo>[] = [

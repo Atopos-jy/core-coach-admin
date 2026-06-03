@@ -76,6 +76,7 @@ const MusicPage: React.FC = () => {
 
   const { filterColumns } = useColumnPermission({
     status: 'admin:music:status',
+    option: ['admin:music:update', 'admin:music:delete'],
   });
 
   const allColumns: ProColumns<MusicItem>[] = [

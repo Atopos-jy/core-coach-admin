@@ -2,6 +2,7 @@
  * 游戏列表页面
  */
 
+import { useColumnPermission } from '@/hooks/useColumnPermission';
 import {
   batchDeleteGamePlans,
   batchFavoriteGamePlans,
@@ -122,7 +123,11 @@ const GameList: React.FC = () => {
     }
   };
 
-  const columns: ProColumns<GamePlanInfo>[] = [
+  const { filterColumns } = useColumnPermission({
+    option: ['admin:game:detail', 'admin:game:favorite', 'admin:game:delete'],
+  });
+
+  const allColumns: ProColumns<GamePlanInfo>[] = [
     {
       title: 'ID',
       dataIndex: 'id',
@@ -230,6 +235,8 @@ const GameList: React.FC = () => {
       ],
     },
   ];
+
+  const columns = filterColumns(allColumns);
 
   return (
     <PageContainer breadcrumbRender={false}>

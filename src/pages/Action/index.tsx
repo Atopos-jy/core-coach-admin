@@ -1,3 +1,4 @@
+import { useColumnPermission } from '@/hooks/useColumnPermission';
 import type { ActionInfo } from '@/models/action';
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
@@ -18,6 +19,10 @@ const ActionListPage: React.FC = () => {
   const access = useAccess();
   const actionModel = useModel('action');
   const actionRef = useRef<ActionType>();
+  const { filterColumns } = useColumnPermission({
+    status: 'admin:action:status',
+    option: ['admin:action:update', 'admin:action:delete'],
+  });
 
   if (!actionModel) {
     return <PageContainer loading />;
@@ -32,7 +37,7 @@ const ActionListPage: React.FC = () => {
   } = actionModel;
 
   // 表格列定义
-  const columns: ProColumns<ActionInfo>[] = [
+  const allColumns: ProColumns<ActionInfo>[] = [
     {
       title: '动作ID',
       dataIndex: 'id',
@@ -166,6 +171,8 @@ const ActionListPage: React.FC = () => {
     });
     return { data: result.data, success: true, total: result.total };
   };
+
+  const columns = filterColumns(allColumns);
 
   return (
     <PageContainer

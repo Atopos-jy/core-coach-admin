@@ -62,6 +62,7 @@ const RoleManagement: React.FC = () => {
 
   const { filterColumns } = useColumnPermission({
     status: 'admin:role:status',
+    option: ['admin:role:update', 'admin:role:assign', 'admin:role:delete'],
   });
 
   const allColumns: ProColumns<RoleInfo>[] = [
