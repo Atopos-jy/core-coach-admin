@@ -1,3 +1,4 @@
+import { useColumnPermission } from '@/hooks/useColumnPermission';
 import type { FlowInfo } from '@/types/flow';
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
@@ -22,6 +23,10 @@ const SkillPage: React.FC = () => {
   const [editFlowId, setEditFlowId] = useState<number | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('qna');
+
+  const { filterColumns } = useColumnPermission({
+    status: 'admin:flow:status',
+  });
 
   const baseColumns: ProColumns<FlowInfo>[] = [
     {
@@ -119,8 +124,8 @@ const SkillPage: React.FC = () => {
     },
   ];
 
-  const qnaColumns: ProColumns<FlowInfo>[] = [...baseColumns, ...tailColumns];
-  const creationColumns: ProColumns<FlowInfo>[] = [
+  const qnaColumns = filterColumns([...baseColumns, ...tailColumns]);
+  const creationColumns = filterColumns([
     ...baseColumns,
     {
       title: '步骤数',
@@ -130,7 +135,7 @@ const SkillPage: React.FC = () => {
       render: (_, record) => <Tag color="blue">{record.step_count} 步</Tag>,
     },
     ...tailColumns,
-  ];
+  ]);
 
   const fetchQnAList = async (params: any) => {
     const result = await fetchFlowList?.({

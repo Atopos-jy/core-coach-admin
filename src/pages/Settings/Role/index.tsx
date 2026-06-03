@@ -1,3 +1,4 @@
+import { useColumnPermission } from '@/hooks/useColumnPermission';
 import { deleteRole, getRoleList, updateRole } from '@/services/role';
 import type { RoleInfo } from '@/types';
 import {
@@ -59,7 +60,11 @@ const RoleManagement: React.FC = () => {
     }
   };
 
-  const columns: ProColumns<RoleInfo>[] = [
+  const { filterColumns } = useColumnPermission({
+    status: 'admin:role:status',
+  });
+
+  const allColumns: ProColumns<RoleInfo>[] = [
     {
       title: '角色ID',
       dataIndex: 'id',
@@ -163,6 +168,8 @@ const RoleManagement: React.FC = () => {
       ],
     },
   ];
+
+  const columns = filterColumns(allColumns);
 
   return (
     <PageContainer breadcrumbRender={false}>

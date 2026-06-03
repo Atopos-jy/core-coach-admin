@@ -1,3 +1,4 @@
+import { useColumnPermission } from '@/hooks/useColumnPermission';
 import { deleteMusic, getMusicList, updateMusicStatus } from '@/services/music';
 import type { MusicItem, MusicListParams } from '@/types/music';
 import {
@@ -73,7 +74,11 @@ const MusicPage: React.FC = () => {
     }
   };
 
-  const columns: ProColumns<MusicItem>[] = [
+  const { filterColumns } = useColumnPermission({
+    status: 'admin:music:status',
+  });
+
+  const allColumns: ProColumns<MusicItem>[] = [
     {
       title: '音乐ID',
       dataIndex: 'id',
@@ -164,6 +169,8 @@ const MusicPage: React.FC = () => {
       ],
     },
   ];
+
+  const columns = filterColumns(allColumns);
 
   return (
     <PageContainer>

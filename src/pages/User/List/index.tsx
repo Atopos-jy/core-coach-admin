@@ -1,6 +1,7 @@
 /**
  * 用户管理列表页面
  */
+import { useColumnPermission } from '@/hooks/useColumnPermission';
 import type { UserItem, UserListParams } from '@/types';
 import { DeleteOutlined, EditOutlined, EyeOutlined } from '@ant-design/icons';
 import type {
@@ -118,11 +119,10 @@ const UserList: React.FC = () => {
     fetchTagList({ current: 1, pageSize: 100 });
   };
 
-  // 列权限配置
-  const columnPermissions: Record<string, string> = {
+  const { filterColumns } = useColumnPermission({
     tag_id: 'admin:user:member_tag:read',
     status: 'admin:user:permission_status:read',
-  };
+  });
 
   const allColumns: ProColumns<UserItem>[] = [
     {
@@ -272,12 +272,7 @@ const UserList: React.FC = () => {
     },
   ];
 
-  // 根据权限过滤列
-  const columns = allColumns.filter((col) => {
-    const permission = columnPermissions[col.dataIndex as string];
-    if (!permission) return true;
-    return access.hasPermission(permission);
-  });
+  const columns = filterColumns(allColumns);
 
   const handleBatchUpdateStatus = async () => {
     if (batchStatus === null) {
