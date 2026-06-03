@@ -120,8 +120,7 @@ const UserList: React.FC = () => {
   };
 
   const { filterColumns } = useColumnPermission({
-    tag_id: 'admin:user:member_tag:read',
-    status: 'admin:user:permission_status:read',
+    status: 'admin:user:status',
     option: ['admin:user:detail', 'admin:user:update', 'admin:user:delete'],
   });
 
