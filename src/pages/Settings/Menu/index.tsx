@@ -3,13 +3,10 @@
  */
 
 import { useColumnPermission } from '@/hooks/useColumnPermission';
-import {
-  deleteMenu,
-  getMenuTree,
-  updateMenu,
-  updateMenuSort,
-} from '@/services/menu';
+import { getUserInfo as fetchUserInfo } from '@/services/login';
+import { deleteMenu, getMenuTree, updateMenu } from '@/services/menu';
 import type { MenuInfo } from '@/types';
+import { setUserInfo } from '@/utils/storage';
 import {
   DeleteOutlined,
   DownOutlined,
@@ -68,11 +65,20 @@ const MenuList: React.FC = () => {
 
   const handleSortChange = async (record: MenuInfo, newSort: number) => {
     try {
-      await updateMenuSort(record.id, newSort);
+      await updateMenu(record.id, { sort: newSort });
       message.success('排序更新成功');
-      fetchMenuTree();
+      actionRef.current?.reload();
     } catch (error) {
       console.error('排序更新失败');
+    }
+  };
+
+  const refreshLocalUserInfo = async () => {
+    try {
+      const res = await fetchUserInfo();
+      setUserInfo(res.data);
+    } catch {
+      // 静默处理
     }
   };
 
@@ -81,6 +87,8 @@ const MenuList: React.FC = () => {
       await updateMenu(record.id, { status: checked ? 1 : 0 });
       message.success('状态更新成功');
       fetchMenuTree();
+      await refreshLocalUserInfo();
+      window.location.reload();
     } catch (error) {
       console.error('状态更新失败');
     }
