@@ -58,7 +58,7 @@ const permissionDepsMap: Record<string, string[]> = {
   // 角色管理
   'admin:role:update': ['admin:role:list'],
   'admin:role:delete': ['admin:role:list'],
-  'admin:role:assign': ['admin:role:list'],
+  'admin:role:auth': ['admin:role:list'],
 
   // 菜单管理
   'admin:menu:update': ['admin:menu:list'],

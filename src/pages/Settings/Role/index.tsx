@@ -62,7 +62,7 @@ const RoleManagement: React.FC = () => {
 
   const { filterColumns } = useColumnPermission({
     status: 'admin:role:status',
-    option: ['admin:role:update', 'admin:role:assign', 'admin:role:delete'],
+    option: ['admin:role:update', 'admin:role:auth', 'admin:role:delete'],
   });
 
   const allColumns: ProColumns<RoleInfo>[] = [
@@ -132,7 +132,7 @@ const RoleManagement: React.FC = () => {
             编辑
           </Button>
         ),
-        access.hasPermission('admin:role:assign') && (
+        access.hasPermission('admin:role:auth') && (
           <Button
             key="permission"
             type="link"
