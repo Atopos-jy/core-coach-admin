@@ -58,13 +58,29 @@ export interface GamePlanListResponse {
 /** 游戏方案详情 */
 export interface GamePlanDetail {
   id: number;
-  record_id: number;
+  user_id: string;
+  user_nick_name: string;
   game_name: string;
   game_type: string;
   age: number;
   generated_content: string;
   music_url: string;
-  collection_time: string;
+  created_at: string;
+}
+
+/** 管理员收藏详情 */
+export interface AdminFavoriteDetail {
+  id: number;
+  record_id: number;
+  user_id: string;
+  user_nick_name: string;
+  game_name: string;
+  game_type: string;
+  age: number;
+  generated_content: string;
+  music_url: string;
+  source_type: string;
+  collected_at: string;
 }
 
 /** 管理员收藏信息 */

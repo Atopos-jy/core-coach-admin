@@ -78,5 +78,7 @@ export interface AuthMenuItem {
   component: string;
   icon: string;
   sort: number;
+  status?: number;
+  hide_in_menu: 0 | 1;
   children?: AuthMenuItem[];
 }
