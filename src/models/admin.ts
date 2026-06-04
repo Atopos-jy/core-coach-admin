@@ -4,7 +4,7 @@ import {
   uploadAvatar,
 } from '@/services/center';
 import { forgotPassword, getUserInfo } from '@/services/login';
-import type { AuthInfoResponse } from '@/types';
+import type { AuthInfoResponse, AuthMenuItem } from '@/types';
 import { isLoggedIn } from '@/utils/auth';
 import { message } from 'antd';
 import { useCallback, useEffect, useState } from 'react';
@@ -18,6 +18,7 @@ export interface AdminInfo {
   role_id: number;
   role_name: string;
   permissions: string[];
+  menus: AuthMenuItem[];
 }
 
 const useAdminModel = () => {
@@ -30,6 +31,7 @@ const useAdminModel = () => {
     role_id: 0,
     role_name: '',
     permissions: [],
+    menus: [],
   });
   const [loading, setLoading] = useState(false);
 
@@ -47,6 +49,7 @@ const useAdminModel = () => {
           role_id: res.role_id,
           role_name: res.role_name,
           permissions: res.permissions,
+          menus: res.menus || [],
         });
       }
     } catch (error: any) {
