@@ -143,6 +143,7 @@ const SkillPage: React.FC = () => {
       page: String(params.current || 1),
       page_size: String(params.pageSize || 10),
       status: params.status,
+      description: params.description,
       type: '1',
     });
     const sorted = [...(result?.data ?? [])].sort((a, b) =>
@@ -156,6 +157,7 @@ const SkillPage: React.FC = () => {
       page: String(params.current || 1),
       page_size: String(params.pageSize || 10),
       status: params.status,
+      description: params.description,
       type: '0',
     });
     return {

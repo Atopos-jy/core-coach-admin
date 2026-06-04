@@ -66,7 +66,7 @@ export const batchDeleteGamePlans = (ids: number[]) => {
  * @returns {Promise<void>}
  */
 export const exportGamePlans = (ids: number[]) => {
-  return http.download('/admin/game/plans/export', { ids });
+  return http.post('/admin/game/plans/export', { ids });
 };
 
 /**
