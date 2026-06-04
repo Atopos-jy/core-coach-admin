@@ -53,6 +53,16 @@ export const deleteRole = (id: number) => {
 };
 
 /**
+ * 更新角色状态
+ * @param {number} id - 角色ID
+ * @param {0 | 1} status - 状态：1启用 0禁用
+ * @returns {Promise<void>}
+ */
+export const updateRoleStatus = (id: number, status: 0 | 1) => {
+  return http.patch<void>(`/roles/${id}/status`, { status });
+};
+
+/**
  * 给角色分配权限
  * @param {number} id - 角色ID
  * @param {number[]} menuIds - 菜单ID数组

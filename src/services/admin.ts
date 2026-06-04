@@ -47,3 +47,13 @@ export const updateAdmin = (id: number, data: UpdateAdminParams) => {
 export const deleteAdmin = (id: number) => {
   return http.delete<void>(`/admin/admins/${id}`);
 };
+
+/**
+ * 更新管理员状态
+ * @param {number} id - 管理员ID
+ * @param {number} status - 状态：1启用 0禁用
+ * @returns {Promise<void>}
+ */
+export const updateAdminStatus = (id: number, status: 0 | 1) => {
+  return http.patch<void>(`/admin/admins/${id}/status`, { status });
+};

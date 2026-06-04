@@ -99,7 +99,7 @@ const AdminFavoriteGames: React.FC = () => {
   };
 
   const { filterColumns } = useColumnPermission({
-    option: ['admin:game-favorite:detail', 'admin:game-favorite:delete'],
+    option: ['admin:game:favorite:detail', 'admin:game:favorite:delete'],
   });
 
   const allColumns: ProColumns<AdminFavoriteInfo>[] = [
@@ -176,7 +176,7 @@ const AdminFavoriteGames: React.FC = () => {
       width: 150,
       fixed: 'right',
       render: (_, record) => [
-        access.hasPermission('admin:game-favorite:detail') && (
+        access.hasPermission('admin:game:favorite:detail') && (
           <a
             key="view"
             onClick={() =>
@@ -189,7 +189,7 @@ const AdminFavoriteGames: React.FC = () => {
             <EyeOutlined /> 查看
           </a>
         ),
-        access.hasPermission('admin:game-favorite:delete') && (
+        access.hasPermission('admin:game:favorite:delete') && (
           <a
             key="delete"
             onClick={() => handleDelete(record)}
@@ -214,7 +214,7 @@ const AdminFavoriteGames: React.FC = () => {
         rowKey="id"
         search={{ labelWidth: 'auto' }}
         toolBarRender={() => [
-          access.hasPermission('admin:game-favorite:batch-delete') && (
+          access.hasPermission('admin:game:favorite:batch-delete') && (
             <Button
               key="batch-delete"
               danger
@@ -225,7 +225,7 @@ const AdminFavoriteGames: React.FC = () => {
               批量删除
             </Button>
           ),
-          access.hasPermission('admin:game-favorite:export') && (
+          access.hasPermission('admin:game:favorite:export') && (
             <Button
               key="export"
               icon={<DownloadOutlined />}

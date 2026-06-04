@@ -1,6 +1,11 @@
 import { useColumnPermission } from '@/hooks/useColumnPermission';
 import type { FlowInfo } from '@/types/flow';
-import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
+import {
+  DeleteOutlined,
+  EditOutlined,
+  PlusOutlined,
+  VerticalAlignTopOutlined,
+} from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
 import { useAccess, useModel } from '@umijs/max';
@@ -22,6 +27,9 @@ const SkillPage: React.FC = () => {
   const [editOpen, setEditOpen] = useState(false);
   const [editFlowId, setEditFlowId] = useState<number | null>(null);
   const [addOpen, setAddOpen] = useState(false);
+  const [creationEditFlowId, setCreationEditFlowId] = useState<number | null>(
+    null,
+  );
   const [activeTab, setActiveTab] = useState('qna');
 
   const { filterColumns } = useColumnPermission({
@@ -47,6 +55,14 @@ const SkillPage: React.FC = () => {
       dataIndex: 'flow_id',
       width: 200,
       search: false,
+      render: (_, record) => (
+        <Space size={4}>
+          {record.flow_id === PINNED_FLOW_ID && (
+            <VerticalAlignTopOutlined style={{ color: '#ff7a00' }} />
+          )}
+          <span>{record.flow_id}</span>
+        </Space>
+      ),
     },
   ];
 
@@ -84,6 +100,11 @@ const SkillPage: React.FC = () => {
       render: (_, record) =>
         dayjs(record.created_at).format('YYYY-MM-DD HH:mm:ss'),
     },
+  ];
+
+  const qnaColumns = filterColumns([
+    ...baseColumns,
+    ...tailColumns,
     {
       title: '操作',
       valueType: 'option',
@@ -109,10 +130,7 @@ const SkillPage: React.FC = () => {
               title="确认删除该技能？"
               onConfirm={async () => {
                 await removeFlow?.(record.id);
-                (activeTab === 'qna'
-                  ? qnaActionRef
-                  : creationActionRef
-                ).current?.reload();
+                qnaActionRef.current?.reload();
               }}
             >
               <Button type="link" danger size="small" icon={<DeleteOutlined />}>
@@ -123,9 +141,7 @@ const SkillPage: React.FC = () => {
         </Space>
       ),
     },
-  ];
-
-  const qnaColumns = filterColumns([...baseColumns, ...tailColumns]);
+  ]);
   const creationColumns = filterColumns([
     ...baseColumns,
     {
@@ -136,6 +152,42 @@ const SkillPage: React.FC = () => {
       render: (_, record) => <Tag color="blue">{record.step_count} 步</Tag>,
     },
     ...tailColumns,
+    {
+      title: '操作',
+      valueType: 'option',
+      width: 150,
+      fixed: 'right',
+      render: (_, record) => (
+        <Space size="small">
+          {access.hasPermission('admin:flow:update') && (
+            <Button
+              type="link"
+              size="small"
+              icon={<EditOutlined />}
+              onClick={() => {
+                setCreationEditFlowId(record.id);
+                setAddOpen(true);
+              }}
+            >
+              编辑
+            </Button>
+          )}
+          {access.hasPermission('admin:flow:delete') && (
+            <Popconfirm
+              title="确认删除该技能？"
+              onConfirm={async () => {
+                await removeFlow?.(record.id);
+                creationActionRef.current?.reload();
+              }}
+            >
+              <Button type="link" danger size="small" icon={<DeleteOutlined />}>
+                删除
+              </Button>
+            </Popconfirm>
+          )}
+        </Space>
+      ),
+    },
   ]);
 
   const fetchQnAList = async (params: any) => {
@@ -231,7 +283,10 @@ const SkillPage: React.FC = () => {
                         key="add"
                         type="primary"
                         icon={<PlusOutlined />}
-                        onClick={() => setAddOpen(true)}
+                        onClick={() => {
+                          setCreationEditFlowId(null);
+                          setAddOpen(true);
+                        }}
                       >
                         新建技能
                       </Button>
@@ -263,9 +318,14 @@ const SkillPage: React.FC = () => {
       />
       <CreationAddModal
         open={addOpen}
-        onCancel={() => setAddOpen(false)}
+        flowId={creationEditFlowId}
+        onCancel={() => {
+          setAddOpen(false);
+          setCreationEditFlowId(null);
+        }}
         onSuccess={() => {
           setAddOpen(false);
+          setCreationEditFlowId(null);
           creationActionRef.current?.reload();
         }}
       />

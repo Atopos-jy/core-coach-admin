@@ -76,8 +76,8 @@ const GamePropertyPage: React.FC = () => {
   };
 
   const { filterColumns } = useColumnPermission({
-    status: 'admin:game-property:status',
-    option: ['admin:game-property:update', 'admin:game-property:delete'],
+    status: 'admin:game:property:status',
+    option: ['admin:game:property:update', 'admin:game:property:delete'],
   });
 
   const allColumns: ProColumns<GamePropertyInfo>[] = [
@@ -122,7 +122,7 @@ const GamePropertyPage: React.FC = () => {
           checked={record.status === 1}
           checkedChildren="启用"
           unCheckedChildren="禁用"
-          disabled={!access.hasPermission('admin:game-property:status')}
+          disabled={!access.hasPermission('admin:game:property:status')}
           onChange={(checked) => handleStatusChange(record, checked)}
         />
       ),
@@ -145,7 +145,7 @@ const GamePropertyPage: React.FC = () => {
       fixed: 'right',
       render: (_, record) => (
         <Space size="middle">
-          {access.hasPermission('admin:game-property:update') && (
+          {access.hasPermission('admin:game:property:update') && (
             <a
               onClick={() => handleEdit(record)}
               style={{ color: '#fa8c16' }}
@@ -155,7 +155,7 @@ const GamePropertyPage: React.FC = () => {
               <EditOutlined /> 编辑
             </a>
           )}
-          {access.hasPermission('admin:game-property:delete') && (
+          {access.hasPermission('admin:game:property:delete') && (
             <a
               onClick={() => handleDelete(record)}
               style={{ color: '#ff4d4f' }}
@@ -180,7 +180,7 @@ const GamePropertyPage: React.FC = () => {
         rowKey="id"
         search={{ labelWidth: 'auto' }}
         toolBarRender={() => [
-          access.hasPermission('admin:game-property:create') && (
+          access.hasPermission('admin:game:property:create') && (
             <Button
               key="add"
               type="primary"

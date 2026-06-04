@@ -10,7 +10,6 @@ import {
   FullscreenExitOutlined,
   FullscreenOutlined,
   LockOutlined,
-  QuestionCircleOutlined,
   SafetyOutlined,
 } from '@ant-design/icons';
 import { history, useLocation, useModel, useSelectedRoutes } from '@umijs/max';
@@ -142,11 +141,6 @@ const HeaderActions: React.FC = () => {
 
         {/* 右侧：操作区 + 头像 */}
         <div className="flex items-center">
-          {/* 帮助文档 */}
-          <Tooltip title="帮助文档">
-            <QuestionCircleOutlined className="text-lg cursor-pointer px-3 hover:text-blue-500 transition-colors" />
-          </Tooltip>
-
           {/* 全屏切换 */}
           <Tooltip title={fullscreen ? '退出全屏' : '全屏'}>
             <div
@@ -312,15 +306,15 @@ const HeaderActions: React.FC = () => {
             transition: all 0.3s;
           }
           .multi-tabs .ant-tabs-tab-active {
-            background: #e6f7ff !important;
-            border-color: #91d5ff !important;
+            background: #fff7e6 !important;
+            border-color: #ffd591 !important;
           }
           .multi-tabs .ant-tabs-tab-active .ant-tabs-tab-btn {
-            color: #1890ff !important;
+            color: #ff7a00 !important;
           }
           .multi-tabs .ant-tabs-tab:hover {
-            border-color: #91d5ff !important;
-            color: #1890ff !important;
+            border-color: #ffd591 !important;
+            color: #ff7a00 !important;
           }
           .multi-tabs .ant-tabs-nav-wrap {
             padding-top: 4px;

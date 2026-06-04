@@ -53,3 +53,13 @@ export const deleteAction = (id: number) => {
 export const updateAction = (id: number, data: Partial<ActionInfo>) => {
   return http.put<void>(`/admin/action/${id}`, data);
 };
+
+/**
+ * 修改动作状态
+ * @param {number} id - 动作ID
+ * @param {0 | 1} status - 状态值
+ * @returns {Promise<void>}
+ */
+export const updateActionStatus = (id: number, status: 0 | 1) => {
+  return http.put<void>(`/admin/action/${id}/status`, { status });
+};

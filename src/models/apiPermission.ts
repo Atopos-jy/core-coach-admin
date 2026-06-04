@@ -2,7 +2,6 @@
  * API 权限全局状态管理
  */
 
-import { getCategoryName } from '@/constants/permissionCategories';
 import {
   createApiPermission,
   deleteApiPermission,
@@ -17,6 +16,7 @@ import type {
   CreateApiPermissionParams,
   UpdateApiPermissionParams,
 } from '@/types';
+import { getCategoryName } from '@/utils/permissionCategories';
 import { message } from 'antd';
 import type { DataNode } from 'antd/es/tree';
 import { useMemo, useState } from 'react';

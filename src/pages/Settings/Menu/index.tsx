@@ -3,13 +3,10 @@
  */
 
 import { useColumnPermission } from '@/hooks/useColumnPermission';
-import {
-  deleteMenu,
-  getMenuTree,
-  updateMenu,
-  updateMenuSort,
-} from '@/services/menu';
+import { getUserInfo as fetchUserInfo } from '@/services/login';
+import { deleteMenu, getMenuTree, updateMenu } from '@/services/menu';
 import type { MenuInfo } from '@/types';
+import { setUserInfo } from '@/utils/storage';
 import {
   DeleteOutlined,
   DownOutlined,
@@ -33,9 +30,12 @@ const MenuList: React.FC = () => {
   const [menuList, setMenuList] = useState<MenuInfo[]>([]);
   const [expandedKeys, setExpandedKeys] = useState<React.Key[]>([]);
 
-  const fetchMenuTree = async () => {
+  const fetchMenuTree = async (params?: {
+    keyword?: string;
+    status?: number;
+  }) => {
     try {
-      const res = await getMenuTree();
+      const res = await getMenuTree(params);
       const list = res.list || [];
       setMenuList(list);
       refreshMenuTree();
@@ -68,11 +68,20 @@ const MenuList: React.FC = () => {
 
   const handleSortChange = async (record: MenuInfo, newSort: number) => {
     try {
-      await updateMenuSort(record.id, newSort);
+      await updateMenu(record.id, { sort: newSort });
       message.success('排序更新成功');
-      fetchMenuTree();
+      actionRef.current?.reload();
     } catch (error) {
       console.error('排序更新失败');
+    }
+  };
+
+  const refreshLocalUserInfo = async () => {
+    try {
+      const res = await fetchUserInfo();
+      setUserInfo(res.data);
+    } catch {
+      // 静默处理
     }
   };
 
@@ -81,6 +90,8 @@ const MenuList: React.FC = () => {
       await updateMenu(record.id, { status: checked ? 1 : 0 });
       message.success('状态更新成功');
       fetchMenuTree();
+      await refreshLocalUserInfo();
+      window.location.reload();
     } catch (error) {
       console.error('状态更新失败');
     }
@@ -97,11 +108,15 @@ const MenuList: React.FC = () => {
       dataIndex: 'name',
       width: 200,
       ellipsis: true,
+      fieldProps: {
+        placeholder: '输入菜单名称搜索',
+      },
     },
     {
       title: '类型',
       dataIndex: 'menu_type',
       width: 100,
+      search: false,
       valueType: 'select',
       fieldProps: {
         options: [
@@ -158,7 +173,13 @@ const MenuList: React.FC = () => {
       title: '状态',
       dataIndex: 'status',
       width: 100,
-      search: false,
+      valueType: 'select',
+      fieldProps: {
+        options: [
+          { label: '启用', value: 1 },
+          { label: '禁用', value: 0 },
+        ],
+      },
       render: (_, record) => (
         <Switch
           checked={record.status === 1}
@@ -232,7 +253,13 @@ const MenuList: React.FC = () => {
             {expandedKeys.length > 0 ? '折叠' : '展开'}
           </Button>,
         ]}
-        request={async () => fetchMenuTree()}
+        request={async (params) => {
+          const searchParams = {
+            keyword: params.name,
+            status: params.status,
+          };
+          return fetchMenuTree(searchParams);
+        }}
         columns={columns}
         pagination={false}
         expandable={{

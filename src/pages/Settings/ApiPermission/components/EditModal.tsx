@@ -2,7 +2,6 @@
  * API 权限编辑弹窗
  */
 
-import { getCategoryOptions } from '@/constants/permissionCategories';
 import {
   createApiPermission,
   updateApiPermission,
@@ -12,6 +11,7 @@ import type {
   CreateApiPermissionParams,
   UpdateApiPermissionParams,
 } from '@/types';
+import { getCategoryOptions } from '@/utils/permissionCategories';
 import {
   ModalForm,
   ProFormDigit,

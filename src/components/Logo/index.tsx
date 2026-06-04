@@ -25,7 +25,7 @@ export default function Logo() {
   return (
     <div
       className={`
-        flex items-center h-12 overflow-hidden transition-all duration-200
+        flex items-center h-13 overflow-hidden transition-all duration-200
         ${collapsed ? 'justify-center px-0' : 'justify-start px-4 gap-3'}
       `}
     >
@@ -33,16 +33,16 @@ export default function Logo() {
       <img
         src={themeLogo}
         alt="logo"
-        className="w-8 h-8 flex-shrink-0 object-contain"
+        className="w-12 h-12 flex-shrink-0 object-contain"
       />
 
       {/* Logo 文字 */}
       {!collapsed && (
-        <div className="flex flex-col justify-center leading-tight overflow-hidden">
-          <div className="text-xl font-bold text-white italic tracking-wide whitespace-nowrap">
+        <div className="flex flex-col justify-center leading-tight flex-1">
+          <div className="text-xl font-bold text-white italic tracking-wide truncate">
             核心力量
           </div>
-          <div className="text-[11px] text-white/70 tracking-wider whitespace-nowrap">
+          <div className="text-[10px] text-white/70 tracking-wider truncate">
             少儿跑酷 | CORE STRENGTH
           </div>
         </div>

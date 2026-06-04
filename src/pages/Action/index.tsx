@@ -1,5 +1,6 @@
 import { useColumnPermission } from '@/hooks/useColumnPermission';
 import type { ActionInfo } from '@/models/action';
+import { updateActionStatus } from '@/services/action';
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
@@ -31,7 +32,6 @@ const ActionListPage: React.FC = () => {
   const {
     fetchActionList = async () => ({ data: [], total: 0 }),
     removeAction = async () => {},
-    editAction = async () => {},
     openAddModal = () => {},
     openEditModal = () => {},
   } = actionModel;
@@ -106,13 +106,7 @@ const ActionListPage: React.FC = () => {
           unCheckedChildren="禁用"
           disabled={!access.hasPermission('admin:action:status')}
           onChange={async (checked) => {
-            await editAction({
-              id: record.id,
-              action_name: record.action_name,
-              image_url: record.image_url,
-              video_url: record.video_url,
-              status: checked ? 1 : 0,
-            });
+            await updateActionStatus(record.id, checked ? 1 : 0);
             actionRef.current?.reload();
           }}
         />
