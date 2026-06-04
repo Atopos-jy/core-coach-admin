@@ -6,12 +6,12 @@
  */
 
 import PermissionSkeleton from '@/components/PermissionSkeleton';
-import { getGamePlanDetail } from '@/services/game';
-import type { GamePlanDetail } from '@/types/game';
+import { getAdminFavoriteDetail, getGamePlanDetail } from '@/services/game';
+import type { AdminFavoriteDetail, GamePlanDetail } from '@/types/game';
 import { getTagColor } from '@/utils/tagColor';
 import { ArrowLeftOutlined, CopyOutlined } from '@ant-design/icons';
 import { PageContainer } from '@ant-design/pro-components';
-import { useNavigate, useParams } from '@umijs/max';
+import { useNavigate, useParams, useSearchParams } from '@umijs/max';
 import {
   Button,
   Card,
@@ -119,18 +119,29 @@ const parseGeneratedContent = (content: string): ParsedContent => {
 
 const GameDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
+  const [searchParams] = useSearchParams();
+  const source = searchParams.get('source');
+  const isFavorite = source === 'favorite';
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [detail, setDetail] = useState<GamePlanDetail | null>(null);
+  const [favoriteDetail, setFavoriteDetail] =
+    useState<AdminFavoriteDetail | null>(null);
   const [noPermission, setNoPermission] = useState(false);
 
   useEffect(() => {
     if (!id) return;
     setLoading(true);
-    getGamePlanDetail(Number(id))
-      .then((res) => {
-        setDetail(res);
-      })
+    const fetcher = isFavorite
+      ? getAdminFavoriteDetail(Number(id)).then((res) => {
+          setFavoriteDetail(res);
+          return res;
+        })
+      : getGamePlanDetail(Number(id)).then((res) => {
+          setDetail(res);
+          return res;
+        });
+    fetcher
       .catch((error) => {
         if (error?.message === '无权限访问') {
           setNoPermission(true);
@@ -139,7 +150,7 @@ const GameDetail: React.FC = () => {
       .finally(() => {
         setLoading(false);
       });
-  }, [id]);
+  }, [id, isFavorite]);
 
   if (loading) {
     return (
@@ -161,7 +172,8 @@ const GameDetail: React.FC = () => {
     );
   }
 
-  if (!detail) {
+  const current = isFavorite ? favoriteDetail : detail;
+  if (!current) {
     return (
       <PageContainer breadcrumbRender={false}>
         <div style={{ textAlign: 'center', padding: 100 }}>
@@ -171,16 +183,21 @@ const GameDetail: React.FC = () => {
     );
   }
 
-  const parsed = parseGeneratedContent(detail.generated_content);
+  const parsed = parseGeneratedContent(current.generated_content);
 
   const handleBack = () => {
-    navigate('/game/list');
+    navigate(isFavorite ? '/game/admin' : '/game/list');
   };
 
   const handleCopyContent = () => {
-    navigator.clipboard.writeText(detail!.generated_content);
+    navigator.clipboard.writeText(current.generated_content);
     message.success('内容已复制到剪贴板');
   };
+
+  const timeLabel = isFavorite ? '收藏时间' : '创建时间';
+  const timeValue = isFavorite
+    ? (favoriteDetail as AdminFavoriteDetail).collected_at
+    : (detail as GamePlanDetail).created_at;
 
   return (
     <PageContainer
@@ -188,7 +205,7 @@ const GameDetail: React.FC = () => {
         <Space>
           <Button icon={<ArrowLeftOutlined />} onClick={handleBack}></Button>
           <Title level={3} style={{ margin: 0 }}>
-            {detail.game_name}
+            {current.game_name}
           </Title>
         </Space>
       }
@@ -198,20 +215,19 @@ const GameDetail: React.FC = () => {
         {/* 基础信息 */}
         <Card title="基础信息" style={{ marginBottom: 16 }}>
           <Descriptions column={4}>
-            <Descriptions.Item label="游戏ID">{detail.id}</Descriptions.Item>
-            <Descriptions.Item label="记录ID">
-              {detail.record_id}
+            <Descriptions.Item label="年龄段">
+              {current.age}岁
             </Descriptions.Item>
-            <Descriptions.Item label="年龄段">{detail.age}岁</Descriptions.Item>
             <Descriptions.Item label="游戏形式">
-              <Tag color={getTagColor(detail.game_type)}>
-                {detail.game_type}
+              <Tag color={getTagColor(current.game_type)}>
+                {current.game_type}
               </Tag>
             </Descriptions.Item>
-            <Descriptions.Item label="收藏时间">
-              {detail.collection_time
-                ? dayjs(detail.collection_time).format('YYYY-MM-DD HH:mm:ss')
-                : '-'}
+            <Descriptions.Item label="收藏人">
+              {current.user_nick_name || '-'} (ID: {current.user_id})
+            </Descriptions.Item>
+            <Descriptions.Item label={timeLabel}>
+              {timeValue ? dayjs(timeValue).format('YYYY-MM-DD HH:mm:ss') : '-'}
             </Descriptions.Item>
           </Descriptions>
         </Card>
@@ -289,9 +305,9 @@ const GameDetail: React.FC = () => {
         )}
 
         {/* 背景音乐 */}
-        {detail.music_url && (
+        {current.music_url && (
           <Card title="背景音乐" style={{ marginBottom: 16 }}>
-            <audio controls src={detail.music_url} style={{ width: '100%' }} />
+            <audio controls src={current.music_url} style={{ width: '100%' }} />
           </Card>
         )}
 
@@ -314,7 +330,7 @@ const GameDetail: React.FC = () => {
               borderRadius: 8,
             }}
           >
-            {detail.generated_content}
+            {current.generated_content}
           </Paragraph>
         </Card>
       </PermissionSkeleton>

@@ -5,6 +5,7 @@
  */
 
 import type {
+  AdminFavoriteDetail,
   AdminFavoriteListParams,
   AdminFavoriteListResponse,
   GamePlanDetail,
@@ -159,6 +160,15 @@ export const deleteGameProperty = (id: number) => {
  */
 export const getAdminFavorites = (params: AdminFavoriteListParams) => {
   return http.get<AdminFavoriteListResponse>('/admin/game/favorites', params);
+};
+
+/**
+ * 获取管理员收藏详情
+ * @param {number} id - 收藏ID
+ * @returns {Promise<AdminFavoriteDetail>} 收藏详情
+ */
+export const getAdminFavoriteDetail = (id: number) => {
+  return http.get<AdminFavoriteDetail>(`/admin/game/favorites/${id}`);
 };
 
 /**
