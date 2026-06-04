@@ -4,38 +4,63 @@ import React, { useEffect } from 'react';
 
 interface CreationAddModalProps {
   open: boolean;
+  flowId?: number | null;
   onCancel: () => void;
   onSuccess?: () => void;
 }
 
 const CreationAddModal: React.FC<CreationAddModalProps> = ({
   open,
+  flowId,
   onCancel,
   onSuccess,
 }) => {
-  const { addFlow } = useModel('skill') ?? {};
+  const { addFlow, editFlow, fetchFlowDetail } = useModel('skill') ?? {};
   const [form] = Form.useForm();
   const [loading, setLoading] = React.useState(false);
   const [stepCount, setStepCount] = React.useState(1);
 
+  const isEdit = flowId !== null && flowId !== undefined;
+
   useEffect(() => {
     if (!open) return;
-    form.resetFields();
-    setStepCount(1);
-  }, [open]);
+
+    if (isEdit) {
+      setLoading(true);
+      fetchFlowDetail?.(flowId)
+        .then((res) => {
+          setStepCount(res.step_count || 1);
+          form.setFieldsValue({
+            description: res.description,
+            flow_id: res.flow_id,
+            step_count: res.step_count,
+            status: res.status === 1,
+          });
+        })
+        .finally(() => setLoading(false));
+    } else {
+      form.resetFields();
+      setStepCount(1);
+    }
+  }, [open, flowId]);
 
   const handleOk = async () => {
     try {
       const values = await form.validateFields();
       setLoading(true);
-      await addFlow?.({
+      const payload = {
         description: values.description,
         flow_id: values.flow_id,
         type: 0,
         status: values.status ? 1 : 0,
         image_need: 0,
         step_count: values.step_count,
-      });
+      };
+      if (isEdit) {
+        await editFlow?.(flowId, payload);
+      } else {
+        await addFlow?.(payload);
+      }
       onSuccess?.();
     } finally {
       setLoading(false);
@@ -44,7 +69,7 @@ const CreationAddModal: React.FC<CreationAddModalProps> = ({
 
   return (
     <Modal
-      title="新建创作技能"
+      title={isEdit ? '编辑创作技能' : '新建创作技能'}
       open={open}
       onOk={handleOk}
       onCancel={onCancel}
