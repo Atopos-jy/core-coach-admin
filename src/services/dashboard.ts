@@ -3,7 +3,7 @@
  * 提供首页统计数据查询能力
  */
 
-import type { DashboardStats } from '@/types';
+import type { DashboardStats, LogListData, LogListParams } from '@/types';
 import { http } from './request';
 
 /**
@@ -13,4 +13,23 @@ import { http } from './request';
  */
 export const getDashboardStats = () => {
   return http.get<DashboardStats>('/admin/dashboard/status');
+};
+
+/**
+ * 获取操作日志时间线
+ * @description 获取操作日志列表，支持按日期、操作人、操作方法、资源类型等条件筛选
+ * @param {number} params.page - 页码（可选，默认：1）
+ * @param {number} params.page_size - 每页条数（可选，默认：20）
+ */
+export const getTimeline = (params?: LogListParams) => {
+  // 过滤掉 undefined 和 null 的参数
+  const cleanParams = params
+    ? Object.fromEntries(
+        Object.entries(params).filter(
+          ([, value]) => value !== undefined && value !== null && value !== '',
+        ),
+      )
+    : undefined;
+
+  return http.get<LogListData>('/admin/dashboard/timeline', cleanParams);
 };

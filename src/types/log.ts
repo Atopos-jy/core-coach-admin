@@ -24,3 +24,11 @@ export interface LogListParams {
   page_size?: number;
   resource_type?: string;
 }
+
+/** 日志列表响应 */
+export interface LogListData {
+  list: LogInfo[];
+  total: number;
+  page: number;
+  page_size: number;
+}

@@ -1,10 +1,10 @@
 import { formatRequestData } from '@/constants/logFieldMap';
-import { getDashboardStats } from '@/services/dashboard';
-import { getLogList } from '@/services/log';
+import { getDashboardStats, getTimeline } from '@/services/dashboard';
 import type { DashboardStats, LogInfo } from '@/types';
 import {
   CrownOutlined,
-  ThunderboltOutlined,
+  FireOutlined,
+  ThunderboltFilled,
   UserAddOutlined,
   UserOutlined,
 } from '@ant-design/icons';
@@ -28,11 +28,7 @@ import Quick from './components/Quick';
 
 dayjs.extend(relativeTime);
 dayjs.locale('zh-cn');
-//导入图表
-import bgIcon1 from './icons/icon-1.svg';
-import bgIcon2 from './icons/icon-2.svg';
-import bgIcon3 from './icons/icon-3.svg';
-import bgIcon4 from './icons/icon-4.svg';
+
 const Dashboard: React.FC = () => {
   //获取数据
   const [safeStats, setSafeStats] = useState<DashboardStats>({
@@ -59,11 +55,13 @@ const Dashboard: React.FC = () => {
     fetchDashboardStats();
   }, []);
 
-  // ✅ 获取最新动态（操作日志）- 需要 timeline 权限
   const [logList, setLogList] = useState<LogInfo[]>([]);
   const fetchLatestLogs = async () => {
     try {
-      const res = await getLogList({ page: 1, page_size: 10 });
+      const res = await getTimeline({
+        page: 1,
+        page_size: 10,
+      });
       setLogList(res.list || []);
     } catch {
       // 无权限时静默处理
@@ -88,111 +86,80 @@ const Dashboard: React.FC = () => {
   return (
     <PageContainer breadcrumbRender={() => null}>
       <div className="flex flex-col gap-4">
-        <ProCard
-          style={{
-            position: 'relative',
-            backgroundImage: `url(${bgIcon1})`,
-            backgroundRepeat: 'no-repeat',
-            borderRadius: '8px',
-            backgroundPosition: 'right -20px bottom -20px',
-            backgroundSize: '50px 80px',
-            backgroundColor: 'rgb(230, 247, 255)',
-          }}
-        >
-          <div>
-            <span>
-              欢迎回来 {currentUser?.username || currentUser?.nickname}
-              ！！！今天是：{formattedDate}
-            </span>
-          </div>
-        </ProCard>
+        <div>
+          <span style={{ color: '#333', fontSize: '18px', fontWeight: 500 }}>
+            欢迎回来 {currentUser?.username || currentUser?.nickname}
+            ！！！今天是：{formattedDate}
+          </span>
+        </div>
 
         {/* 第一行卡片 */}
         <Row gutter={[16, 16]}>
-          <Col span={6}>
-            <ProCard
-              style={{
-                position: 'relative',
-                backgroundImage: `url(${bgIcon1})`,
-                backgroundRepeat: 'no-repeat',
-                borderRadius: '8px',
-                backgroundPosition: 'right -20px bottom -20px',
-                backgroundSize: '50px 80px',
-                border: '2px solid #5fbaeb',
-              }}
-              hoverable
-            >
-              <Statistic
-                title="教练总数"
-                value={safeStats.coach_count}
-                prefix={<UserOutlined />}
-                valueStyle={{ color: '#5fbaeb' }}
-              />
-            </ProCard>
-          </Col>
-          <Col span={6}>
-            <ProCard
-              style={{
-                position: 'relative',
-                backgroundImage: `url(${bgIcon2})`,
-                backgroundRepeat: 'no-repeat',
-                borderRadius: '8px',
-                backgroundPosition: 'right -20px bottom -20px',
-                backgroundSize: '50px 80px',
-                border: '2px solid #66f16f',
-              }}
-              hoverable
-            >
-              <Statistic
-                title="今日活跃教练"
-                value={safeStats.today_active}
-                prefix={<ThunderboltOutlined />}
-                valueStyle={{ color: '#66f16f' }}
-              />
-            </ProCard>
-          </Col>
-          <Col span={6}>
-            <ProCard
-              style={{
-                position: 'relative',
-                backgroundImage: `url(${bgIcon3})`,
-                backgroundRepeat: 'no-repeat',
-                borderRadius: '8px',
-                backgroundPosition: 'right -20px bottom -20px',
-                backgroundSize: '50px 80px',
-                border: '2px solid #d37a70',
-              }}
-              hoverable
-            >
-              <Statistic
-                title="享有会员总数"
-                value={safeStats.paid_member_count}
-                prefix={<CrownOutlined />}
-                valueStyle={{ color: '#d37a70' }}
-              />
-            </ProCard>
-          </Col>
-          <Col span={6}>
-            <ProCard
-              style={{
-                position: 'relative',
-                backgroundImage: `url(${bgIcon4})`,
-                backgroundRepeat: 'no-repeat',
-                borderRadius: '8px',
-                backgroundPosition: 'right -20px bottom -20px',
-                backgroundSize: '50px 80px',
-                border: '2px solid #e9be69',
-              }}
-              hoverable
-            >
-              <Statistic
-                title="新增用户"
-                value={safeStats.new_users_today}
-                prefix={<UserAddOutlined />}
-                valueStyle={{ color: '#e9be69' }}
-              />
-            </ProCard>
-          </Col>
+          {[
+            {
+              title: '用户总数',
+              key: 'coach_count' as const,
+              icon: <UserOutlined />,
+              bgIcon: <ThunderboltFilled />,
+              color: '#FF7A00',
+            },
+            {
+              title: '今日活跃用户',
+              key: 'today_active' as const,
+              icon: <FireOutlined />,
+              bgIcon: <ThunderboltFilled />,
+              color: '#FF9A2A',
+            },
+            {
+              title: '享有会员总数',
+              key: 'paid_member_count' as const,
+              icon: <CrownOutlined />,
+              bgIcon: <ThunderboltFilled />,
+              color: '#1677FF',
+            },
+            {
+              title: '新增用户',
+              key: 'new_users_today' as const,
+              icon: <UserAddOutlined />,
+              bgIcon: <ThunderboltFilled />,
+              color: '#52C41A',
+            },
+          ].map((item) => (
+            <Col span={6} key={item.key}>
+              <ProCard
+                style={{
+                  position: 'relative',
+                  borderRadius: '8px',
+                  overflow: 'hidden',
+                  height: '130px',
+                }}
+                hoverable
+              >
+                <div
+                  style={{
+                    position: 'absolute',
+                    right: -20,
+                    bottom: -30,
+                    opacity: 0.2,
+                    fontSize: 80,
+                    color: item.color,
+                  }}
+                >
+                  {item.bgIcon}
+                </div>
+                <div>
+                  <div style={{ fontSize: 15, marginBottom: 8 }}>
+                    {item.title}
+                  </div>
+                  <Statistic
+                    value={safeStats[item.key]}
+                    prefix={item.icon}
+                    valueStyle={{ fontSize: 28, color: item.color }}
+                  />
+                </div>
+              </ProCard>
+            </Col>
+          ))}
         </Row>
 
         {/* 第二行：左侧小卡片 + 右侧时间线 */}

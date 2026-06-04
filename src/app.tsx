@@ -117,6 +117,10 @@ export const layout: RuntimeConfig['layout'] = () => {
       <>
         <HeaderActions />
         <div className="bg-gray-100 min-h-[calc(100vh-128px)]">{children}</div>
+        <div className="text-center py-4 text-gray-400 text-xs">
+          ©2026 核心力量少儿跑酷管理系统 | 一站式教练·会员·课程素材数字化管理 |
+          豫ICP备xxxx号 | 技术自研Umi+React
+        </div>
       </>
     ),
 
