@@ -13,11 +13,14 @@ import { http } from './request';
 
 /**
  * 获取完整菜单树
- * @description 返回层级结构的菜单数据，用于侧边栏渲染和菜单管理页面
+ * @description 返回层级结构的菜单数据，支持按 keyword 搜索过滤
+ * @param {Object} [params] - 查询参数
+ * @param {string} [params.keyword] - 搜索关键词
+ * @param {number} [params.status] - 菜单状态
  * @returns {Promise<MenuTreeResponse>} 菜单树数据
  */
-export const getMenuTree = () => {
-  return http.get<MenuTreeResponse>('/menus/tree');
+export const getMenuTree = (params?: { keyword?: string; status?: number }) => {
+  return http.get<MenuTreeResponse>('/menus/tree', params);
 };
 
 /**

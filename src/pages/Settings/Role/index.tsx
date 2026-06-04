@@ -104,7 +104,7 @@ const RoleManagement: React.FC = () => {
     },
     {
       title: '角色描述',
-      dataIndex: 'remark',
+      dataIndex: 'description',
       width: 120,
       search: false,
       ellipsis: true,
@@ -198,7 +198,7 @@ const RoleManagement: React.FC = () => {
           const queryParams = {
             current: params.current,
             pageSize: params.pageSize,
-            name: params.name,
+            keyword: params.name, // ProTable 的 name 字段映射到后端的 keyword
             status: params.status,
           };
           const res = await getRoleList(queryParams);
