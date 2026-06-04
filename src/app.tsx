@@ -1,37 +1,14 @@
 import HeaderActions from '@/components/HeaderActions';
 import Logo from '@/components/Logo';
-import type { ProLayoutMenuItem } from '@/menuMap';
-import { getIconComponent } from '@/menuMap';
+import { fetchAndCacheAuthInfo } from '@/services/login';
 import type { AuthMenuItem } from '@/types/login';
-import { getCurrentUser, isLoggedIn } from '@/utils/auth';
+import { isLoggedIn } from '@/utils/auth';
+import { formatMenusForProLayout } from '@/utils/menu';
 import { getUserInfo } from '@/utils/storage';
 import type { RuntimeConfig } from '@umijs/max';
 import { history } from '@umijs/max';
 import { ConfigProvider } from 'antd';
 import React, { useEffect, useState } from 'react';
-
-/** 将登录接口返回的 AuthMenuItem 转换为 ProLayout 菜单格式 */
-const formatAuthMenusForProLayout = (
-  menus: AuthMenuItem[],
-): ProLayoutMenuItem[] => {
-  if (!menus || !Array.isArray(menus)) return [];
-
-  return menus
-    .sort((a, b) => a.sort - b.sort)
-    .map((menu) => {
-      const item: ProLayoutMenuItem = {
-        path: menu.route_path,
-        name: menu.name,
-        icon: getIconComponent(menu.icon),
-      };
-
-      if (menu.children && menu.children.length > 0) {
-        item.children = formatAuthMenusForProLayout(menu.children);
-      }
-
-      return item;
-    });
-};
 
 // 读取 CSS 变量值
 const getCssVar = (name: string) =>
@@ -64,31 +41,32 @@ export async function getInitialState(): Promise<{
   currentUser?: any;
   menus?: AuthMenuItem[];
 }> {
-  const isLogin = isLoggedIn();
-  const userInfo = getCurrentUser();
-
   // 白名单路由，不需要登录
   const whiteList = ['/login', '/forgot-password', '/403', '/404', '/500'];
-  if (!isLogin && !whiteList.includes(history.location.pathname)) {
+  if (!isLoggedIn() && !whiteList.includes(history.location.pathname)) {
     history.push('/login');
     return { currentUser: null, menus: [] };
   }
 
-  // 如果已登录，从 userInfo 中获取菜单
-  let menus: AuthMenuItem[] = [];
-  if (isLogin) {
-    const info = getUserInfo<{ menus?: AuthMenuItem[] }>();
-    menus = info?.menus || [];
+  if (!isLoggedIn()) {
+    return { currentUser: null, menus: [] };
   }
 
-  return {
-    currentUser: userInfo || {
-      username: 'Admin',
-      avatar:
-        'https://gw.alipayobjects.com/zos/antfincdn/XAosXuNZyF/BiazfanxmamNRoxxVxka.png',
-    },
-    menus,
-  };
+  // 从接口获取最新用户信息（菜单、权限等），同时缓存到 localStorage
+  try {
+    const authInfo = await fetchAndCacheAuthInfo();
+    return {
+      currentUser: { username: authInfo.username, avatar: authInfo.avatar_url },
+      menus: authInfo.menus || [],
+    };
+  } catch {
+    // 接口失败时降级读取缓存
+    const cached = getUserInfo<any>();
+    return {
+      currentUser: cached || { username: 'Admin', avatar: '' },
+      menus: cached?.menus || [],
+    };
+  }
 }
 
 export const onRouteChange = ({
@@ -126,7 +104,7 @@ export const layout: RuntimeConfig['layout'] = () => {
         try {
           const userInfo = getUserInfo<{ menus?: AuthMenuItem[] }>();
           const authMenus = userInfo?.menus || [];
-          const formatted = formatAuthMenusForProLayout(authMenus);
+          const formatted = formatMenusForProLayout(authMenus);
           return formatted;
         } catch (error) {
           console.error('获取菜单失败:', error);

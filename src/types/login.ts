@@ -73,7 +73,7 @@ export interface AuthMenuItem {
   id: number;
   parent_id: number;
   name: string;
-  menu_type: number;
+  menu_type: 1 | 2;
   route_path: string;
   component: string;
   icon: string;

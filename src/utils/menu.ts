@@ -1,8 +1,4 @@
-/**
- * 菜单映射表
- * 将后端返回的 icon 标识映射到 Ant Design 图标组件
- */
-
+import type { AuthMenuItem } from '@/types/login';
 import {
   AudioOutlined,
   DashboardOutlined,
@@ -44,24 +40,6 @@ export const getIconComponent = (
 };
 
 /**
- * 后端菜单项接口
- */
-export interface BackendMenuItem {
-  id: number;
-  parent_id: number;
-  name: string;
-  menu_type: 1 | 2;
-  route_path: string;
-  component: string | null;
-  icon: string | null;
-  sort: number;
-  status: number;
-  hide_in_menu: 0 | 1;
-  created_at: string;
-  children?: BackendMenuItem[];
-}
-
-/**
  * ProLayout 菜单项格式
  */
 export interface ProLayoutMenuItem {
@@ -76,7 +54,7 @@ export interface ProLayoutMenuItem {
  * 将后端菜单树转换为 ProLayout 格式
  */
 export const formatMenusForProLayout = (
-  menus: BackendMenuItem[],
+  menus: AuthMenuItem[],
 ): ProLayoutMenuItem[] => {
   if (!menus || !Array.isArray(menus)) return [];
 
