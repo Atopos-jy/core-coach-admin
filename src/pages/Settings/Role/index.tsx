@@ -1,5 +1,5 @@
 import { useColumnPermission } from '@/hooks/useColumnPermission';
-import { deleteRole, getRoleList, updateRole } from '@/services/role';
+import { deleteRole, getRoleList, updateRoleStatus } from '@/services/role';
 import type { RoleInfo } from '@/types';
 import {
   DeleteOutlined,
@@ -51,7 +51,7 @@ const RoleManagement: React.FC = () => {
 
   const handleStatusChange = async (record: RoleInfo, checked: boolean) => {
     try {
-      await updateRole(record.id, { status: checked ? 1 : 0 });
+      await updateRoleStatus(record.id, checked ? 1 : 0);
       message.success(`${record.name} 状态更新为${checked ? '启用' : '禁用'}`);
       actionRef.current?.reload();
       refreshRoleList();

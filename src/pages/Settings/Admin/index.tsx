@@ -1,5 +1,10 @@
 import { useColumnPermission } from '@/hooks/useColumnPermission';
-import { deleteAdmin, getAdminList, updateAdmin } from '@/services/admin';
+import {
+  deleteAdmin,
+  getAdminList,
+  updateAdmin,
+  updateAdminStatus,
+} from '@/services/admin';
 import type { AdminInfo } from '@/types';
 import {
   DeleteOutlined,
@@ -68,18 +73,13 @@ const AdminManagement: React.FC = () => {
 
   const handleStatusChange = async (record: AdminInfo, checked: boolean) => {
     try {
-      await updateAdmin(record.id, {
-        account: record.account,
-        username: record.username,
-        email: record.email,
-        role_id: record.role_id,
-        status: checked ? 1 : 0,
-      });
+      await updateAdminStatus(record.id, checked ? 1 : 0);
       message.success(
         `${record.username} 状态更新为${checked ? '启用' : '禁用'}`,
       );
       actionRef.current?.reload();
     } catch (error) {
+      console.error('handleStatusChange error:', error);
       // 拦截器统一处理错误提示
     }
   };

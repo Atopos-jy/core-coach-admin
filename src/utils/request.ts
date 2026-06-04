@@ -41,6 +41,16 @@ const requestConfig: AxiosRequestConfig = {
   baseURL: API_CONFIG.baseURL,
   timeout: API_CONFIG.timeout,
   headers: { 'Content-Type': 'application/json' },
+  transformRequest: [
+    (data) => {
+      // 强制转换为 JSON 字符串
+      if (data && typeof data === 'object') {
+        const json = JSON.stringify(data);
+        return json;
+      }
+      return data;
+    },
+  ],
 };
 
 // Axios 实例
@@ -161,8 +171,11 @@ service.interceptors.response.use(
       return Promise.reject(new Error('服务器错误'));
     }
 
-    // 其他错误统一处理
-    return Promise.reject(new Error(data.message || '请求失败'));
+    // 其他错误统一处理（400、422等）
+    const errorMsg = data.message || '请求失败';
+    console.error('API Error:', { code, message: errorMsg, data });
+    message.error(errorMsg);
+    return Promise.reject(new Error(errorMsg));
   },
   (error) => {
     // HTTP 401 尝试刷新 token
