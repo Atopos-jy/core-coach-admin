@@ -146,7 +146,7 @@ const AdminManagement: React.FC = () => {
       render: (_, record) => (
         <Switch
           checked={record.status === 1}
-          disabled={!access.hasPermission('admin:admin:update')}
+          disabled={!access.hasPermission('admin:admin:status')}
           onChange={(checked) => handleStatusChange(record, checked)}
         />
       ),

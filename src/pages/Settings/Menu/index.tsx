@@ -162,7 +162,7 @@ const MenuList: React.FC = () => {
       render: (_, record) => (
         <Switch
           checked={record.status === 1}
-          disabled={!access.hasPermission('admin:menu:update')}
+          disabled={!access.hasPermission('admin:menu:status')}
           onChange={(checked) => handleStatusChange(record, checked)}
         />
       ),
