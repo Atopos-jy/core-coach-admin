@@ -104,7 +104,7 @@ const ActionListPage: React.FC = () => {
           checked={record.status === 1}
           checkedChildren="启用"
           unCheckedChildren="禁用"
-          disabled={!access.hasPermission('admin:action:update')}
+          disabled={!access.hasPermission('admin:action:status')}
           onChange={async (checked) => {
             await editAction({
               id: record.id,

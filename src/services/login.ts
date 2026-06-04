@@ -4,6 +4,7 @@
  */
 
 import type {
+  AuthInfoResponse,
   CaptchaResponse,
   emailLoginParams,
   ForgotPasswordParams,
@@ -11,6 +12,7 @@ import type {
   LoginResponse,
   RefreshResponse,
 } from '@/types';
+import { setUserInfo } from '@/utils/storage';
 import { http } from './request';
 
 /**
@@ -88,4 +90,25 @@ export const refreshToken = (refresh_token: string) => {
  */
 export const getUserInfo = () => {
   return http.get('/admin/auth/info');
+};
+
+/**
+ * 获取最新用户信息并缓存到 localStorage
+ * @description 每次页面刷新时调用，确保菜单、权限等数据是最新的
+ * @returns {Promise<AuthInfoResponse>} 用户信息
+ */
+export const fetchAndCacheAuthInfo = async (): Promise<AuthInfoResponse> => {
+  const authInfo = (await getUserInfo()) as AuthInfoResponse;
+  setUserInfo({
+    userId: authInfo.user_id,
+    username: authInfo.username,
+    avatar_url: authInfo.avatar_url,
+    account: authInfo.account,
+    email: authInfo.email,
+    role_id: authInfo.role_id,
+    role_name: authInfo.role_name,
+    permissions: authInfo.permissions,
+    menus: authInfo.menus,
+  });
+  return authInfo;
 };

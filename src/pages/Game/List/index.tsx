@@ -78,6 +78,10 @@ const GameList: React.FC = () => {
       message.warning('请先选择要导出的游戏方案');
       return;
     }
+    if (selectedRowKeys.length > 10) {
+      message.warning('一次最多导出 10 个游戏方案');
+      return;
+    }
 
     try {
       const res = await exportGamePlans(selectedRowKeys as number[]);

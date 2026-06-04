@@ -59,6 +59,10 @@ const AdminFavoriteGames: React.FC = () => {
       message.warning('请先选择要导出的收藏');
       return;
     }
+    if (selectedRowKeys.length > 10) {
+      message.warning('一次最多导出 10 个收藏');
+      return;
+    }
 
     try {
       const res = await exportAdminFavorites(selectedRowKeys as number[]);

@@ -17,6 +17,7 @@ export interface FlowListParams {
   page_size?: string;
   status?: string;
   type?: string;
+  description?: string;
 }
 
 /** 流程列表数据 */
