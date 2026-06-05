@@ -3,9 +3,9 @@
  * 在组件中监听跨标签页的权限变化
  */
 
-import { useEffect } from 'react';
-import { permissionSync } from '@/utils/permissionSync';
 import type { PermissionSyncCallback } from '@/utils/permissionSync';
+import { permissionSync } from '@/utils/permissionSync';
+import { useEffect, useRef } from 'react';
 
 /**
  * 监听权限同步事件
@@ -31,18 +31,22 @@ import type { PermissionSyncCallback } from '@/utils/permissionSync';
  * });
  */
 export function usePermissionSync(callback: PermissionSyncCallback): void {
+  const callbackRef = useRef(callback);
+  callbackRef.current = callback;
+
   useEffect(() => {
-    // 设置监听
     permissionSync.setupSync();
 
-    // 注册回调并获取取消函数
-    const unsubscribe = permissionSync.onSync(callback);
+    const stableCallback: PermissionSyncCallback = (event) => {
+      callbackRef.current(event);
+    };
 
-    // 组件卸载时取消监听
+    const unsubscribe = permissionSync.onSync(stableCallback);
+
     return () => {
       unsubscribe();
     };
-  }, [callback]);
+  }, []);
 }
 
 /**
@@ -52,7 +56,7 @@ export function usePermissionSync(callback: PermissionSyncCallback): void {
  * @example
  * // 用户更新了权限后，手动触发同步
  * const { triggerPermissionSync } = usePermissionSyncTrigger();
- * 
+ *
  * const handlePermissionUpdate = async () => {
  *   await updatePermissionAPI();
  *   triggerPermissionSync('update');  // 手动触发同步
@@ -60,7 +64,9 @@ export function usePermissionSync(callback: PermissionSyncCallback): void {
  */
 export function usePermissionSyncTrigger() {
   return {
-    triggerPermissionSync: (event: 'update' | 'logout' | 'login' = 'update') => {
+    triggerPermissionSync: (
+      event: 'update' | 'logout' | 'login' = 'update',
+    ) => {
       permissionSync.triggerSync(event);
     },
   };

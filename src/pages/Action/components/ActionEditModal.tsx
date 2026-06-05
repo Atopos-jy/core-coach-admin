@@ -150,6 +150,7 @@ const ActionEditModal: React.FC<ActionEditModalProps> = ({ onSuccess }) => {
       confirmLoading={loading}
       width={520}
       centered
+      destroyOnClose
       okText="确定"
       cancelText="取消"
     >

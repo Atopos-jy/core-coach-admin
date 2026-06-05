@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 type AsyncFunction<T = any> = (signal: AbortSignal) => Promise<T>;
 
@@ -8,17 +8,22 @@ export function useAsyncEffect<T>(
   onSuccess?: (data: T) => void,
   onError?: (error: Error) => void,
 ) {
+  const onSuccessRef = useRef(onSuccess);
+  onSuccessRef.current = onSuccess;
+  const onErrorRef = useRef(onError);
+  onErrorRef.current = onError;
+
   useEffect(() => {
     const controller = new AbortController();
     let isActive = true;
 
     asyncFn(controller.signal)
       .then((data) => {
-        if (isActive && onSuccess) onSuccess(data);
+        if (isActive && onSuccessRef.current) onSuccessRef.current(data);
       })
       .catch((error) => {
-        if (error.name !== 'AbortError' && isActive && onError) {
-          onError(error);
+        if (error.name !== 'AbortError' && isActive && onErrorRef.current) {
+          onErrorRef.current(error);
         }
       });
 

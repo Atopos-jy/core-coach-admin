@@ -53,8 +53,13 @@ export function rootContainer(container: React.ReactNode) {
   return <RootContainer>{container}</RootContainer>;
 }
 
+interface CurrentUser {
+  username?: string;
+  avatar?: string;
+}
+
 export async function getInitialState(): Promise<{
-  currentUser?: any;
+  currentUser?: CurrentUser;
   menus?: AuthMenuItem[];
 }> {
   // 白名单路由，不需要登录

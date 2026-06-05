@@ -82,7 +82,7 @@ async function handleTokenRefresh(
   if (!getIsRefreshing()) {
     setIsRefreshing(true);
 
-    refreshTokenAPI()
+    return refreshTokenAPI()
       .then(({ accessToken, refreshToken: newRefreshToken, accessExpire }) => {
         setTokens(accessToken, newRefreshToken, accessExpire);
         processQueue(null, accessToken);

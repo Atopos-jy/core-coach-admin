@@ -156,7 +156,7 @@ const ActionListPage: React.FC = () => {
   ];
 
   // 请求函数
-  const fetchList = async (params: any) => {
+  const fetchList = async (params: Record<string, any>) => {
     const result = await fetchActionList({
       current: params.current,
       pageSize: params.pageSize,

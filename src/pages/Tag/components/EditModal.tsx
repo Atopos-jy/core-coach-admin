@@ -122,6 +122,7 @@ const EditModal: React.FC<EditModalProps> = ({ onSuccess }) => {
       onCancel={closeModal}
       confirmLoading={loading}
       width={600}
+      destroyOnClose
       okText="确定"
       cancelText="取消"
     >
