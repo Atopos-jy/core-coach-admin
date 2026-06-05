@@ -150,3 +150,8 @@ body {
 .ant-pro-sider .ant-menu-submenu-title {
   font-size: 15px !important;
 }
+
+/* 去掉 ProLayout logo 容器自带的 padding */
+.ant-pro-sider-menu-logo {
+  padding-inline: 0 !important;
+}

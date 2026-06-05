@@ -26,7 +26,7 @@ export default function Logo() {
     <div
       className={`
         flex items-center h-13 overflow-hidden transition-all duration-200
-        ${collapsed ? 'justify-center px-0' : 'justify-start px-4 gap-3'}
+        ${collapsed ? 'justify-center' : 'justify-start gap-3'}
       `}
     >
       {/* Logo 图标 */}
