@@ -233,6 +233,7 @@ const AdminManagement: React.FC = () => {
         headerTitle="管理员列表"
         actionRef={actionRef}
         rowKey="id"
+        debounceTime={300}
         search={{ labelWidth: 'auto' }}
         toolBarRender={() => [
           access.hasPermission('admin:admin:create') && (

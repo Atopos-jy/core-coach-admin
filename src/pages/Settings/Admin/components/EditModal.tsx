@@ -19,6 +19,7 @@ const EditModal: React.FC<EditModalProps> = ({
 }) => {
   const [form] = Form.useForm();
   const { roleList, loading, fetchRoleList } = useModel('role');
+  const [submitLoading, setSubmitLoading] = useState(false);
   const [roleOptions, setRoleOptions] = useState<
     { label: string; value: number }[]
   >([]);
@@ -66,6 +67,7 @@ const EditModal: React.FC<EditModalProps> = ({
   const handleSubmit = async () => {
     try {
       const values = await form.validateFields();
+      setSubmitLoading(true);
 
       if (isEdit && currentRecord) {
         const updateData: UpdateAdminParams = {
@@ -98,6 +100,8 @@ const EditModal: React.FC<EditModalProps> = ({
       onSuccess();
     } catch (error) {
       // 拦截器统一处理错误提示
+    } finally {
+      setSubmitLoading(false);
     }
   };
 
@@ -107,6 +111,7 @@ const EditModal: React.FC<EditModalProps> = ({
       open={visible}
       onOk={handleSubmit}
       onCancel={() => onVisibleChange(false)}
+      confirmLoading={submitLoading}
       width={500}
       destroyOnClose
     >

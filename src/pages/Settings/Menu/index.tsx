@@ -3,6 +3,7 @@
  */
 
 import { useColumnPermission } from '@/hooks/useColumnPermission';
+import { useDebounceFn } from '@/hooks/useDebounceFn';
 import { getUserInfo as fetchUserInfo } from '@/services/login';
 import { deleteMenu, getMenuTree, updateMenu } from '@/services/menu';
 import type { MenuInfo } from '@/types';
@@ -66,15 +67,18 @@ const MenuList: React.FC = () => {
     }
   };
 
-  const handleSortChange = async (record: MenuInfo, newSort: number) => {
-    try {
-      await updateMenu(record.id, { sort: newSort });
-      message.success('排序更新成功');
-      actionRef.current?.reload();
-    } catch (error) {
-      console.error('排序更新失败');
-    }
-  };
+  const handleSortChange = useDebounceFn(
+    async (record: MenuInfo, newSort: number) => {
+      try {
+        await updateMenu(record.id, { sort: newSort });
+        message.success('排序更新成功');
+        actionRef.current?.reload();
+      } catch (error) {
+        console.error('排序更新失败');
+      }
+    },
+    500,
+  );
 
   const refreshLocalUserInfo = async () => {
     try {
@@ -227,6 +231,7 @@ const MenuList: React.FC = () => {
         headerTitle="菜单列表"
         actionRef={actionRef}
         rowKey="id"
+        debounceTime={300}
         search={{ labelWidth: 'auto' }}
         toolBarRender={() => [
           access.hasPermission('admin:menu:create') && (

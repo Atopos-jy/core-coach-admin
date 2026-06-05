@@ -212,6 +212,7 @@ const AdminFavoriteGames: React.FC = () => {
         headerTitle="管理员收藏"
         actionRef={actionRef}
         rowKey="id"
+        debounceTime={300}
         search={{ labelWidth: 'auto' }}
         toolBarRender={() => [
           access.hasPermission('admin:game:favorite:batch-delete') && (

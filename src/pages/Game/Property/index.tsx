@@ -178,6 +178,7 @@ const GamePropertyPage: React.FC = () => {
         headerTitle="游戏类型列表"
         actionRef={actionRef}
         rowKey="id"
+        debounceTime={300}
         search={{ labelWidth: 'auto' }}
         toolBarRender={() => [
           access.hasPermission('admin:game:property:create') && (

@@ -242,6 +242,7 @@ const TagPage: React.FC = () => {
         headerTitle="标签列表"
         actionRef={actionRef}
         rowKey="id"
+        debounceTime={300}
         search={{ labelWidth: 'auto' }}
         toolBarRender={() => [
           access.hasPermission('admin:tag:create') && (

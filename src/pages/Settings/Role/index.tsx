@@ -178,6 +178,7 @@ const RoleManagement: React.FC = () => {
         headerTitle="角色列表"
         actionRef={actionRef}
         rowKey="id"
+        debounceTime={300}
         search={{ labelWidth: 'auto' }}
         toolBarRender={() => [
           access.hasPermission('admin:role:create') && (

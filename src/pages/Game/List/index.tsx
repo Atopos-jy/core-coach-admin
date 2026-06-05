@@ -248,6 +248,7 @@ const GameList: React.FC = () => {
         headerTitle="游戏方案"
         actionRef={actionRef}
         rowKey="id"
+        debounceTime={300}
         search={{ labelWidth: 'auto' }}
         toolBarRender={() => [
           access.hasPermission('admin:game:batch-favorite') && (

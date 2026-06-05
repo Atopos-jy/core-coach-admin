@@ -305,6 +305,7 @@ const UserList: React.FC = () => {
         actionRef={actionRef}
         formRef={formRef}
         rowKey="id"
+        debounceTime={300}
         search={{ labelWidth: 'auto' }}
         toolBarRender={() => [
           access.hasPermission('admin:user:status') && (

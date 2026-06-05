@@ -179,6 +179,7 @@ const MusicPage: React.FC = () => {
         headerTitle="音乐列表"
         actionRef={actionRef}
         rowKey="id"
+        debounceTime={300}
         search={{ labelWidth: 'auto' }}
         toolBarRender={() => [
           access.hasPermission('admin:music:create') && (

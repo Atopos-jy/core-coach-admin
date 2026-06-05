@@ -180,6 +180,7 @@ const ActionListPage: React.FC = () => {
         headerTitle="动作列表"
         actionRef={actionRef}
         rowKey="id"
+        debounceTime={300}
         search={{
           labelWidth: 'auto',
           collapsed: false,

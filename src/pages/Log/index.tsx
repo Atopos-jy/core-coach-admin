@@ -107,6 +107,7 @@ const LogList: React.FC = () => {
         headerTitle="操作日志"
         actionRef={actionRef}
         rowKey="id"
+        debounceTime={300}
         search={{ labelWidth: 'auto' }}
         rowSelection={{
           selectedRowKeys: selectedRows.map((r) => r.id),

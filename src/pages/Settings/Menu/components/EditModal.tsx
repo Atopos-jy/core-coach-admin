@@ -5,7 +5,7 @@
 import { createMenu, updateMenu } from '@/services/menu';
 import type { CreateMenuParams, MenuInfo, UpdateMenuParams } from '@/types';
 import { Form, Input, InputNumber, message, Modal, Select, Switch } from 'antd';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 
 interface EditModalProps {
   visible: boolean;
@@ -23,6 +23,7 @@ const EditModal: React.FC<EditModalProps> = ({
   onSuccess,
 }) => {
   const [form] = Form.useForm();
+  const [loading, setLoading] = useState(false);
   const isEdit = !!currentRecord;
 
   useEffect(() => {
@@ -50,6 +51,7 @@ const EditModal: React.FC<EditModalProps> = ({
   const handleSubmit = async () => {
     try {
       const values = await form.validateFields();
+      setLoading(true);
 
       if (isEdit && currentRecord) {
         const updateData: UpdateMenuParams = {
@@ -83,6 +85,8 @@ const EditModal: React.FC<EditModalProps> = ({
       onSuccess();
     } catch (error) {
       // 拦截器统一处理错误提示
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -107,6 +111,7 @@ const EditModal: React.FC<EditModalProps> = ({
       open={visible}
       onOk={handleSubmit}
       onCancel={() => onVisibleChange(false)}
+      confirmLoading={loading}
       width={600}
       destroyOnClose
     >

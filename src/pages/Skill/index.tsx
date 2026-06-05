@@ -239,6 +239,7 @@ const SkillPage: React.FC = () => {
                   headerTitle="问答技能列表"
                   actionRef={qnaActionRef}
                   rowKey="id"
+                  debounceTime={300}
                   search={{ labelWidth: 'auto' }}
                   toolBarRender={() => [
                     access.hasPermission('admin:flow:create') && (
@@ -276,6 +277,7 @@ const SkillPage: React.FC = () => {
                   headerTitle="创作技能列表"
                   actionRef={creationActionRef}
                   rowKey="id"
+                  debounceTime={300}
                   search={{ labelWidth: 'auto' }}
                   toolBarRender={() => [
                     access.hasPermission('admin:flow:create') && (
