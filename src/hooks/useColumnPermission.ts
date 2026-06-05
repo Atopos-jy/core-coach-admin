@@ -7,14 +7,6 @@ import { useAccess } from '@umijs/max';
  *   - 字符串：需要拥有该权限
  *   - 数组：拥有数组中任意一个权限即可
  * @returns filterColumns 函数，传入所有列定义，返回有权限的列
- *
- * @example
- * const filterColumns = useColumnPermission({
- *   status: 'admin:user:permission_status:read',
- *   tag_id: 'admin:user:member_tag:read',
- *   option: ['admin:user:detail', 'admin:user:update', 'admin:user:delete'],
- * });
- * const columns = filterColumns(allColumns);
  */
 export function useColumnPermission(
   permissionMap: Record<string, string | string[]>,

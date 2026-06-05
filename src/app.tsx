@@ -1,6 +1,7 @@
 import HeaderActions from '@/components/HeaderActions';
 import Logo from '@/components/Logo';
 import { fetchAndCacheAuthInfo } from '@/services/login';
+import { usePermissionSync } from '@/hooks/usePermissionSync';
 import type { AuthMenuItem } from '@/types/login';
 import { isLoggedIn } from '@/utils/auth';
 import { formatMenusForProLayout } from '@/utils/menu';
@@ -25,6 +26,21 @@ const RootContainer: React.FC<{ children: React.ReactNode }> = ({
     const color = getCssVar('--primary-color');
     if (color) setPrimaryColor(color);
   }, []);
+
+  // 监听跨标签页的权限变化
+  usePermissionSync((event) => {
+    if (event === 'logout') {
+      // 用户在其他标签页登出，当前标签页需要重定向到登录页
+      console.warn('检测到在其他标签页登出，正在重定向到登录页...');
+      setTimeout(() => {
+        history.push('/login');
+        window.location.reload();
+      }, 300);
+    } else if (event === 'update') {
+      // 权限更新，页面会自动读取最新权限
+      console.log('检测到权限更新，页面将自动同步最新权限');
+    }
+  });
 
   return (
     <ConfigProvider theme={{ token: { colorPrimary: primaryColor } }}>
