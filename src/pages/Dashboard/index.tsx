@@ -83,14 +83,56 @@ const Dashboard: React.FC = () => {
     day: 'numeric',
   };
   const formattedDate = now.toLocaleDateString('zh-CN', options);
+
+  const welcomeText = ` 欢迎回来👏${
+    currentUser?.username || currentUser?.nickname
+  } ！！！今天是：${formattedDate}`;
+  const [displayedText, setDisplayedText] = useState('');
+
+  useEffect(() => {
+    setDisplayedText(''); // 重置
+    if (!welcomeText) return;
+
+    let cancelled = false;
+
+    const tick = (index: number) => {
+      if (cancelled || index >= welcomeText.length) return;
+      setDisplayedText(welcomeText.slice(0, index + 1));
+      setTimeout(() => tick(index + 1), 60);
+    };
+
+    tick(0);
+    return () => {
+      cancelled = true;
+    };
+  }, [welcomeText]);
+
   return (
     <PageContainer breadcrumbRender={() => null}>
       <div className="flex flex-col gap-4">
         <div>
-          <span style={{ color: '#333', fontSize: '18px', fontWeight: 500 }}>
-            欢迎回来 {currentUser?.username || currentUser?.nickname}
-            ！！！今天是：{formattedDate}
+          {/* [修改] 替换原有的 span */}
+          <span
+            style={{
+              color: '#1c2529',
+              fontSize: '20px',
+              fontWeight: 500,
+              fontFamily: "'Courier New', Courier, monospace", // 可选：加等宽字体更像打字机
+              borderRight: '2px solid #333', // 光标效果
+              animation: 'blink 0.75s step-end infinite', // 光标闪烁动画
+              paddingRight: '2px',
+            }}
+          >
+            {displayedText}
           </span>
+
+          {/* [新增] 添加光标闪烁动画样式 */}
+          <style>{`
+            @keyframes blink {
+              from, to { border-color: transparent }
+              50% { border-color: #333; }
+            }
+          `}</style>
         </div>
 
         {/* 第一行卡片 */}
