@@ -90,7 +90,6 @@ export {
   getMenuPermissions,
   getMenuTree,
   updateMenu,
-  updateMenuSort,
 } from './menu';
 
 // 角色相关 API

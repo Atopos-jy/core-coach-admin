@@ -52,16 +52,6 @@ export const deleteMenu = (id: number) => {
 };
 
 /**
- * 更新菜单排序
- * @param {number} id - 菜单ID
- * @param {number} sort - 新的排序号
- * @returns {Promise<void>}
- */
-export const updateMenuSort = (id: number, sort: number) => {
-  return http.put<void>(`/menus/${id}/sort`, { sort });
-};
-
-/**
  * 根据菜单ID查询关联的 API 权限列表
  * @param {number} id - 菜单ID
  * @returns {Promise<ApiPermissionItem[]>} 该菜单关联的 API 权限列表

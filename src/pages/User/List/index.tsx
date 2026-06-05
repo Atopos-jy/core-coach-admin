@@ -1,7 +1,7 @@
 /**
  * 用户管理列表页面
  */
-import { useColumnPermission } from '@/hooks/useColumnPermission';
+import { useColumnPermission } from '@/hooks';
 import type { UserItem, UserListParams } from '@/types';
 import { DeleteOutlined, EditOutlined, EyeOutlined } from '@ant-design/icons';
 import type {

@@ -2,7 +2,7 @@
  * 管理员收藏游戏页面
  */
 
-import { useColumnPermission } from '@/hooks/useColumnPermission';
+import { useColumnPermission } from '@/hooks';
 import {
   batchDeleteAdminFavorites,
   deleteAdminFavorite,

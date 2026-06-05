@@ -5,7 +5,6 @@ export default function Logo() {
   const [collapsed, setCollapsed] = useState(false);
 
   useEffect(() => {
-    // 监听侧边栏折叠状态
     const observer = new MutationObserver(() => {
       const sider = document.querySelector('.ant-layout-sider');
       setCollapsed(
@@ -13,10 +12,26 @@ export default function Logo() {
       );
     });
 
-    const sider = document.querySelector('.ant-layout-sider');
-    if (sider) {
-      observer.observe(sider, { attributes: true, attributeFilter: ['class'] });
-      setCollapsed(sider.classList.contains('ant-layout-sider-collapsed'));
+    const setupObserver = () => {
+      const sider = document.querySelector('.ant-layout-sider');
+      if (sider) {
+        observer.observe(sider, {
+          attributes: true,
+          attributeFilter: ['class'],
+        });
+        setCollapsed(sider.classList.contains('ant-layout-sider-collapsed'));
+        return true;
+      }
+      return false;
+    };
+
+    // 侧边栏可能尚未挂载，延迟重试
+    if (!setupObserver()) {
+      const timer = setTimeout(setupObserver, 100);
+      return () => {
+        clearTimeout(timer);
+        observer.disconnect();
+      };
     }
 
     return () => observer.disconnect();

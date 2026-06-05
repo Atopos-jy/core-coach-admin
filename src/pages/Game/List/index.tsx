@@ -2,7 +2,7 @@
  * 游戏列表页面
  */
 
-import { useColumnPermission } from '@/hooks/useColumnPermission';
+import { useColumnPermission } from '@/hooks';
 import {
   batchDeleteGamePlans,
   batchFavoriteGamePlans,

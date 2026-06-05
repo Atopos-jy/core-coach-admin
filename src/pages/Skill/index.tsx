@@ -1,4 +1,4 @@
-import { useColumnPermission } from '@/hooks/useColumnPermission';
+import { useColumnPermission } from '@/hooks';
 import type { FlowInfo } from '@/types/flow';
 import {
   DeleteOutlined,

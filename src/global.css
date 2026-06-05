@@ -152,6 +152,7 @@ body {
 }
 
 /* 去掉 ProLayout logo 容器自带的 padding */
-.ant-pro-sider-menu-logo {
+.ant-pro-sider-menu-logo,
+.ant-pro-sider-logo {
   padding-inline: 0 !important;
 }

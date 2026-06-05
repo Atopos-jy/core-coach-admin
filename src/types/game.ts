@@ -68,21 +68,6 @@ export interface GamePlanDetail {
   created_at: string;
 }
 
-/** 管理员收藏详情 */
-export interface AdminFavoriteDetail {
-  id: number;
-  record_id: number;
-  user_id: string;
-  user_nick_name: string;
-  game_name: string;
-  game_type: string;
-  age: number;
-  generated_content: string;
-  music_url: string;
-  source_type: string;
-  collected_at: string;
-}
-
 /** 管理员收藏信息 */
 export interface AdminFavoriteInfo {
   id: number;
@@ -111,18 +96,4 @@ export interface AdminFavoriteListResponse {
   total: number;
   page: number;
   page_size: number;
-}
-
-/** 管理员收藏详情 */
-export interface AdminFavoriteDetail {
-  id: number;
-  record_id: number;
-  game_name: string;
-  game_type: string;
-  scene_template: string;
-  age: number;
-  generated_content: string;
-  music_url: string;
-  source_type: string;
-  collected_at: string;
 }

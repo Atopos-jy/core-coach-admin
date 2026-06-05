@@ -1,4 +1,5 @@
 import { formatRequestData } from '@/constants/logFieldMap';
+import { useAsyncEffect } from '@/hooks';
 import { getDashboardStats, getTimeline } from '@/services/dashboard';
 import type { DashboardStats, LogInfo } from '@/types';
 import {
@@ -23,11 +24,42 @@ import {
 import dayjs from 'dayjs';
 import 'dayjs/locale/zh-cn';
 import relativeTime from 'dayjs/plugin/relativeTime';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Quick from './components/Quick';
 
 dayjs.extend(relativeTime);
 dayjs.locale('zh-cn');
+
+const STAT_CARDS = [
+  {
+    title: '用户总数',
+    key: 'coach_count' as const,
+    icon: <UserOutlined />,
+    bgIcon: <ThunderboltFilled />,
+    color: '#FF7A00',
+  },
+  {
+    title: '今日活跃用户',
+    key: 'today_active' as const,
+    icon: <FireOutlined />,
+    bgIcon: <ThunderboltFilled />,
+    color: '#FF9A2A',
+  },
+  {
+    title: '享有会员总数',
+    key: 'paid_member_count' as const,
+    icon: <CrownOutlined />,
+    bgIcon: <ThunderboltFilled />,
+    color: '#1677FF',
+  },
+  {
+    title: '新增用户',
+    key: 'new_users_today' as const,
+    icon: <UserAddOutlined />,
+    bgIcon: <ThunderboltFilled />,
+    color: '#52C41A',
+  },
+];
 
 const Dashboard: React.FC = () => {
   //获取数据
@@ -42,37 +74,20 @@ const Dashboard: React.FC = () => {
   const currentUser = initialState?.currentUser;
   const access = useAccess();
 
-  const fetchDashboardStats = async () => {
-    try {
-      const res = await getDashboardStats();
-      setSafeStats(res);
-    } catch (error) {
-      console.log('获取数据失败', error);
-    }
-  };
-
-  useEffect(() => {
-    fetchDashboardStats();
-  }, []);
+  useAsyncEffect(
+    () => getDashboardStats(),
+    [],
+    (res) => setSafeStats(res),
+    (error) => console.log('获取数据失败', error),
+  );
 
   const [logList, setLogList] = useState<LogInfo[]>([]);
-  const fetchLatestLogs = async () => {
-    try {
-      const res = await getTimeline({
-        page: 1,
-        page_size: 10,
-      });
-      setLogList(res.list || []);
-    } catch {
-      // 无权限时静默处理
-    }
-  };
 
-  useEffect(() => {
-    if (access.hasPermission('admin:dashboard:timeline')) {
-      fetchLatestLogs();
-    }
-  }, []);
+  useAsyncEffect(
+    () => getTimeline({ page: 1, page_size: 10 }),
+    [],
+    (res) => setLogList(res.list || []),
+  );
   const navigate = useNavigate();
   // 获取现在的时间
   const now = new Date();
@@ -95,36 +110,7 @@ const Dashboard: React.FC = () => {
 
         {/* 第一行卡片 */}
         <Row gutter={[16, 16]}>
-          {[
-            {
-              title: '用户总数',
-              key: 'coach_count' as const,
-              icon: <UserOutlined />,
-              bgIcon: <ThunderboltFilled />,
-              color: '#FF7A00',
-            },
-            {
-              title: '今日活跃用户',
-              key: 'today_active' as const,
-              icon: <FireOutlined />,
-              bgIcon: <ThunderboltFilled />,
-              color: '#FF9A2A',
-            },
-            {
-              title: '享有会员总数',
-              key: 'paid_member_count' as const,
-              icon: <CrownOutlined />,
-              bgIcon: <ThunderboltFilled />,
-              color: '#1677FF',
-            },
-            {
-              title: '新增用户',
-              key: 'new_users_today' as const,
-              icon: <UserAddOutlined />,
-              bgIcon: <ThunderboltFilled />,
-              color: '#52C41A',
-            },
-          ].map((item) => (
+          {STAT_CARDS.map((item) => (
             <Col span={6} key={item.key}>
               <ProCard
                 style={{

@@ -4,7 +4,7 @@
  */
 
 import { HttpMethodColorMap } from '@/constants';
-import { useColumnPermission } from '@/hooks/useColumnPermission';
+import { useColumnPermission } from '@/hooks';
 import {
   deleteApiPermission,
   getApiPermissionList,

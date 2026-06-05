@@ -1,4 +1,4 @@
-import { useColumnPermission } from '@/hooks/useColumnPermission';
+import { useColumnPermission } from '@/hooks';
 import { deleteRole, getRoleList, updateRoleStatus } from '@/services/role';
 import type { RoleInfo } from '@/types';
 import {

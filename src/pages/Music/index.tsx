@@ -1,4 +1,4 @@
-import { useColumnPermission } from '@/hooks/useColumnPermission';
+import { useColumnPermission } from '@/hooks';
 import { deleteMusic, getMusicList, updateMusicStatus } from '@/services/music';
 import type { MusicItem, MusicListParams } from '@/types/music';
 import {

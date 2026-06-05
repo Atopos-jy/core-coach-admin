@@ -1,7 +1,7 @@
 import HeaderActions from '@/components/HeaderActions';
 import Logo from '@/components/Logo';
+import { usePermissionSync } from '@/hooks';
 import { fetchAndCacheAuthInfo } from '@/services/login';
-import { usePermissionSync } from '@/hooks/usePermissionSync';
 import type { AuthMenuItem } from '@/types/login';
 import { isLoggedIn } from '@/utils/auth';
 import { formatMenusForProLayout } from '@/utils/menu';

@@ -1,4 +1,4 @@
-import { useColumnPermission } from '@/hooks/useColumnPermission';
+import { useColumnPermission } from '@/hooks';
 import type { ActionInfo } from '@/models/action';
 import { updateActionStatus } from '@/services/action';
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';

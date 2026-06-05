@@ -2,8 +2,7 @@
  * 菜单管理页面
  */
 
-import { useColumnPermission } from '@/hooks/useColumnPermission';
-import { useDebounceFn } from '@/hooks/useDebounceFn';
+import { useColumnPermission, useDebounceFn } from '@/hooks';
 import { getUserInfo as fetchUserInfo } from '@/services/login';
 import { deleteMenu, getMenuTree, updateMenu } from '@/services/menu';
 import type { MenuInfo } from '@/types';

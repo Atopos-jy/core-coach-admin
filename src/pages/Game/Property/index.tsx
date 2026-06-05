@@ -5,7 +5,7 @@
  * 核心作用: 管理游戏类型
  */
 
-import { useColumnPermission } from '@/hooks/useColumnPermission';
+import { useColumnPermission } from '@/hooks';
 import {
   deleteGameProperty,
   getGamePropertyList,

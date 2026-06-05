@@ -148,8 +148,12 @@ service.interceptors.response.use(
 
     const code = data.code ?? 200;
 
-    // 成功
-    if (code === 200 || code === 0) {
+    // 成功（兼容 200 和 0，以及其他 2xx HTTP 状态码）
+    if (
+      code === 200 ||
+      code === 0 ||
+      (response.status >= 200 && response.status < 300)
+    ) {
       return response;
     }
 
