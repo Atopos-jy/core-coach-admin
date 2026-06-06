@@ -178,7 +178,7 @@
 | 新建菜单 | admin:menu:create | POST | /api/v1/menus |
 | 编辑菜单 | admin:menu:update | PUT | /api/v1/menus/:id |
 | 删除菜单 | admin:menu:delete | DELETE | /api/v1/menus/:id |
-| 修改菜单状态 | admin:menu:status | PUT | /api/v1/menus/:id |
+| 修改菜单状态 | admin:menu:status | PATCH | /api/v1/menus/:id/status |
 | 查询菜单权限 | admin:menu:permissions | GET | /api/v1/menus/:id/permissions |
 
 ---
@@ -190,5 +190,5 @@
 | 查询权限列表 | admin:permission:list | GET | /api/v1/permissions |
 | 新建权限 | admin:permission:create | POST | /api/v1/permissions |
 | 编辑权限 | admin:permission:update | PUT | /api/v1/permissions/:id |
+| 修改权限状态 | admin:permission:status | PATCH | /api/v1/permissions/:id/status |
 | 删除权限 | admin:permission:delete | DELETE | /api/v1/permissions/:id |
-| 权限授权列表 | admin:permission:auth-list | GET | /api/v1/permissions/auth/list |

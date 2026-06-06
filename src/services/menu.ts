@@ -59,3 +59,13 @@ export const deleteMenu = (id: number) => {
 export const getMenuPermissions = (id: number) => {
   return http.get<ApiPermissionItem[]>(`/menus/${id}/permissions`);
 };
+
+/**
+ * 修改菜单状态
+ * @param {number} id - 菜单ID
+ * @param {0 | 1} status - 目标状态（0=禁用，1=启用）
+ * @returns {Promise<void>}
+ */
+export const updateMenuStatus = (id: number, status: 0 | 1) => {
+  return http.patch<void>(`/menus/${id}/status`, { status });
+};

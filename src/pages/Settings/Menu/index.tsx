@@ -4,7 +4,12 @@
 
 import { useColumnPermission, useDebounceFn } from '@/hooks';
 import { getUserInfo as fetchUserInfo } from '@/services/login';
-import { deleteMenu, getMenuTree, updateMenu } from '@/services/menu';
+import {
+  deleteMenu,
+  getMenuTree,
+  updateMenu,
+  updateMenuStatus,
+} from '@/services/menu';
 import type { MenuInfo } from '@/types';
 import { setUserInfo } from '@/utils/storage';
 import {
@@ -90,7 +95,7 @@ const MenuList: React.FC = () => {
 
   const handleStatusChange = async (record: MenuInfo, checked: boolean) => {
     try {
-      await updateMenu(record.id, { status: checked ? 1 : 0 });
+      await updateMenuStatus(record.id, checked ? 1 : 0);
       message.success('状态更新成功');
       fetchMenuTree();
       await refreshLocalUserInfo();

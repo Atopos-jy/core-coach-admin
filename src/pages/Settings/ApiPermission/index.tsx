@@ -8,7 +8,7 @@ import { useColumnPermission } from '@/hooks';
 import {
   deleteApiPermission,
   getApiPermissionList,
-  updateApiPermission,
+  updatePermissionStatus,
 } from '@/services/apiPermission';
 import { getMenuPermissions } from '@/services/menu';
 import type { ApiPermissionItem } from '@/types';
@@ -134,7 +134,7 @@ const ApiPermissionManagement: React.FC = () => {
           checkedChildren="启用"
           unCheckedChildren="禁用"
           onChange={async (checked) => {
-            await updateApiPermission(record.id, { status: checked ? 1 : 0 });
+            await updatePermissionStatus(record.id, checked ? 1 : 0);
             message.success(`已${checked ? '启用' : '禁用'}`);
             actionRef.current?.reload();
           }}

@@ -1,6 +1,7 @@
 import type { AuthMenuItem } from '@/types/login';
 import {
   AudioOutlined,
+  BuildOutlined,
   DashboardOutlined,
   FileTextOutlined,
   HistoryOutlined,
@@ -18,6 +19,7 @@ export const iconMap: Record<string, React.ComponentType<any>> = {
   DashboardOutlined,
   TeamOutlined,
   TagsOutlined,
+  BuildOutlined,
   ThunderboltOutlined,
   PlayCircleOutlined,
   FileTextOutlined,

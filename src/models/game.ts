@@ -18,7 +18,7 @@ const useGameModel = () => {
       const res = await getGamePropertyList({
         status: 1,
         page: 1,
-        page_size: 200,
+        page_size: 100,
       });
       setGameTypeList(res.list || []);
       setLoaded(true);

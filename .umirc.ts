@@ -60,7 +60,7 @@ export default defineConfig({
     {
       path: '/skill',
       name: '小程序技能管理',
-      icon: 'TagsOutlined',
+      icon: 'BuildOutlined',
       component: './Skill',
     },
     {

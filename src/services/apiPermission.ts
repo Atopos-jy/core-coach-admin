@@ -60,3 +60,13 @@ export const deleteApiPermission = (id: number) => {
 export const getApiPermissionAuthList = () => {
   return http.get<ApiPermissionAuthItem[]>('/permissions/auth/list');
 };
+
+/**
+ * 修改 API 权限状态
+ * @param {number} id - 权限ID
+ * @param {0 | 1} status - 目标状态（0=禁用，1=启用）
+ * @returns {Promise<void>}
+ */
+export const updatePermissionStatus = (id: number, status: 0 | 1) => {
+  return http.patch<void>(`/permissions/${id}/status`, { status });
+};
