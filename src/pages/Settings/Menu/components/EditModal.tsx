@@ -11,7 +11,7 @@ import {
   ProFormText,
 } from '@ant-design/pro-components';
 import { Form, message, Select, Switch } from 'antd';
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 
 interface EditModalProps {
   visible: boolean;
@@ -41,22 +41,23 @@ const EditModal: React.FC<EditModalProps> = ({
   const [form] = Form.useForm();
   const isEdit = !!currentRecord;
 
-  const initialValues = useMemo<Partial<MenuFormValues>>(
-    () =>
-      currentRecord
-        ? {
-            name: currentRecord.name,
-            menu_type: currentRecord.menu_type,
-            parent_id: currentRecord.parent_id || undefined,
-            sort: currentRecord.sort,
-            component: currentRecord.component,
-            status: currentRecord.status === 1,
-            icon: currentRecord.icon,
-            route_path: currentRecord.route_path,
-          }
-        : { menu_type: 2, sort: 0, status: true },
-    [currentRecord],
-  );
+  useEffect(() => {
+    if (!visible) return;
+    if (currentRecord) {
+      form.setFieldsValue({
+        name: currentRecord.name,
+        menu_type: currentRecord.menu_type,
+        parent_id: currentRecord.parent_id || undefined,
+        sort: currentRecord.sort,
+        component: currentRecord.component,
+        status: currentRecord.status === 1,
+        icon: currentRecord.icon,
+        route_path: currentRecord.route_path,
+      });
+    } else {
+      form.resetFields();
+    }
+  }, [visible, currentRecord, form]);
 
   const menuOptions = useMemo<MenuSelectOption[]>(() => {
     const flatten = (menus: MenuInfo[], level = 0): MenuSelectOption[] => {
@@ -81,7 +82,6 @@ const EditModal: React.FC<EditModalProps> = ({
       open={visible}
       onOpenChange={onVisibleChange}
       form={form}
-      initialValues={initialValues}
       onFinish={async (values) => {
         const status = values.status ? 1 : 0;
         if (isEdit && currentRecord) {

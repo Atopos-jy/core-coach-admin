@@ -19,7 +19,7 @@ import {
   ProFormText,
 } from '@ant-design/pro-components';
 import { Form, Switch, message } from 'antd';
-import React, { useMemo } from 'react';
+import React, { useEffect } from 'react';
 
 interface EditModalProps {
   visible: boolean;
@@ -49,21 +49,22 @@ const EditModal: React.FC<EditModalProps> = ({
   const [form] = Form.useForm();
   const isEdit = !!currentRecord;
 
-  const initialValues = useMemo<Partial<FormValues>>(
-    () =>
-      currentRecord
-        ? {
-            permission_name: currentRecord.permission_name,
-            permission_key: currentRecord.permission_key,
-            category: currentRecord.category,
-            http_function: currentRecord.http_function,
-            http_path: currentRecord.http_path,
-            sort: currentRecord.sort,
-            status: currentRecord.status === 1,
-          }
-        : { sort: 0, status: true },
-    [currentRecord],
-  );
+  useEffect(() => {
+    if (!visible) return;
+    if (currentRecord) {
+      form.setFieldsValue({
+        permission_name: currentRecord.permission_name,
+        permission_key: currentRecord.permission_key,
+        category: currentRecord.category,
+        http_function: currentRecord.http_function,
+        http_path: currentRecord.http_path,
+        sort: currentRecord.sort,
+        status: currentRecord.status === 1,
+      });
+    } else {
+      form.resetFields();
+    }
+  }, [visible, currentRecord, form]);
 
   return (
     <ModalForm<FormValues>
@@ -71,7 +72,6 @@ const EditModal: React.FC<EditModalProps> = ({
       open={visible}
       onOpenChange={onVisibleChange}
       form={form}
-      initialValues={initialValues}
       onFinish={async (values) => {
         if (isEdit && currentRecord) {
           const updateData: UpdateApiPermissionParams = {

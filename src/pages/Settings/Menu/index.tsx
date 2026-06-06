@@ -104,6 +104,7 @@ const MenuList: React.FC = () => {
   };
 
   const { filterColumns } = useColumnPermission({
+    sort: 'admin:menu:update',
     status: 'admin:menu:status',
     option: ['admin:menu:update', 'admin:menu:delete'],
   });
@@ -291,6 +292,7 @@ const MenuList: React.FC = () => {
         }}
         onSuccess={() => {
           fetchMenuTree();
+          actionRef.current?.reload();
         }}
       />
     </PageContainer>
