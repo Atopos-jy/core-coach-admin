@@ -4,8 +4,14 @@
 
 import { createMenu, updateMenu } from '@/services/menu';
 import type { CreateMenuParams, MenuInfo, UpdateMenuParams } from '@/types';
-import { Form, Input, InputNumber, message, Modal, Select, Switch } from 'antd';
-import React, { useEffect, useState } from 'react';
+import {
+  ModalForm,
+  ProFormDigit,
+  ProFormSelect,
+  ProFormText,
+} from '@ant-design/pro-components';
+import { Form, message, Select, Switch } from 'antd';
+import React, { useMemo } from 'react';
 
 interface EditModalProps {
   visible: boolean;
@@ -13,6 +19,16 @@ interface EditModalProps {
   menuList: MenuInfo[];
   onVisibleChange: (visible: boolean) => void;
   onSuccess: () => void;
+}
+
+type MenuFormValues = Omit<CreateMenuParams, 'status' | 'parent_id'> & {
+  parent_id?: number;
+  status: boolean;
+};
+
+interface MenuSelectOption {
+  label: string;
+  value: number;
 }
 
 const EditModal: React.FC<EditModalProps> = ({
@@ -23,138 +39,128 @@ const EditModal: React.FC<EditModalProps> = ({
   onSuccess,
 }) => {
   const [form] = Form.useForm();
-  const [loading, setLoading] = useState(false);
   const isEdit = !!currentRecord;
 
-  useEffect(() => {
-    if (visible && currentRecord) {
-      form.setFieldsValue({
-        name: currentRecord.name,
-        menu_type: currentRecord.menu_type,
-        parent_id: currentRecord.parent_id || undefined,
-        sort: currentRecord.sort,
-        component: currentRecord.component,
-        status: currentRecord.status === 1,
-        icon: currentRecord.icon,
-        route_path: currentRecord.route_path,
+  const initialValues = useMemo<Partial<MenuFormValues>>(
+    () =>
+      currentRecord
+        ? {
+            name: currentRecord.name,
+            menu_type: currentRecord.menu_type,
+            parent_id: currentRecord.parent_id || undefined,
+            sort: currentRecord.sort,
+            component: currentRecord.component,
+            status: currentRecord.status === 1,
+            icon: currentRecord.icon,
+            route_path: currentRecord.route_path,
+          }
+        : { menu_type: 2, sort: 0, status: true },
+    [currentRecord],
+  );
+
+  const menuOptions = useMemo<MenuSelectOption[]>(() => {
+    const flatten = (menus: MenuInfo[], level = 0): MenuSelectOption[] => {
+      const result: MenuSelectOption[] = [];
+      menus.forEach((menu) => {
+        result.push({
+          label: `${'　'.repeat(level)}${menu.name}`,
+          value: menu.id,
+        });
+        if (menu.children?.length) {
+          result.push(...flatten(menu.children, level + 1));
+        }
       });
-    } else if (visible) {
-      form.resetFields();
-      form.setFieldsValue({
-        menu_type: 2,
-        sort: 0,
-        status: true,
-      });
-    }
-  }, [visible, currentRecord, form]);
-
-  const handleSubmit = async () => {
-    try {
-      const values = await form.validateFields();
-      setLoading(true);
-
-      if (isEdit && currentRecord) {
-        const updateData: UpdateMenuParams = {
-          name: values.name,
-          menu_type: values.menu_type,
-          parent_id: values.parent_id || 0,
-          sort: values.sort,
-          component: values.component,
-          status: values.status ? 1 : 0,
-          icon: values.icon,
-          route_path: values.route_path,
-        };
-        await updateMenu(currentRecord.id, updateData);
-        message.success('更新成功');
-      } else {
-        const createData: CreateMenuParams = {
-          name: values.name,
-          menu_type: values.menu_type,
-          parent_id: values.parent_id || 0,
-          sort: values.sort,
-          component: values.component || '',
-          status: values.status ? 1 : 0,
-          icon: values.icon || '',
-          route_path: values.route_path || '',
-        };
-        await createMenu(createData);
-        message.success('创建成功');
-      }
-
-      onVisibleChange(false);
-      onSuccess();
-    } catch (error) {
-      // 拦截器统一处理错误提示
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // 递归获取所有菜单选项
-  const getMenuOptions = (menus: MenuInfo[], level = 0): any[] => {
-    const options: any[] = [];
-    menus.forEach((menu) => {
-      options.push({
-        label: `${'　'.repeat(level)}${menu.name}`,
-        value: menu.id,
-      });
-      if (menu.children && menu.children.length > 0) {
-        options.push(...getMenuOptions(menu.children, level + 1));
-      }
-    });
-    return options;
-  };
+      return result;
+    };
+    return flatten(menuList);
+  }, [menuList]);
 
   return (
-    <Modal
+    <ModalForm<MenuFormValues>
       title={isEdit ? '编辑菜单' : '新建菜单'}
       open={visible}
-      onOk={handleSubmit}
-      onCancel={() => onVisibleChange(false)}
-      confirmLoading={loading}
+      onOpenChange={onVisibleChange}
+      form={form}
+      initialValues={initialValues}
+      onFinish={async (values) => {
+        const status = values.status ? 1 : 0;
+        if (isEdit && currentRecord) {
+          const updateData: UpdateMenuParams = {
+            name: values.name,
+            menu_type: values.menu_type,
+            parent_id: values.parent_id ?? 0,
+            sort: values.sort,
+            component: values.component,
+            status,
+            icon: values.icon,
+            route_path: values.route_path,
+          };
+          await updateMenu(currentRecord.id, updateData);
+          message.success('更新成功');
+        } else {
+          const createData: CreateMenuParams = {
+            name: values.name,
+            menu_type: values.menu_type,
+            parent_id: values.parent_id ?? 0,
+            sort: values.sort,
+            component: values.component || '',
+            status,
+            icon: values.icon || '',
+            route_path: values.route_path || '',
+          };
+          await createMenu(createData);
+          message.success('创建成功');
+        }
+        onSuccess();
+        return true;
+      }}
       width={600}
-      destroyOnClose
+      modalProps={{ destroyOnClose: true }}
     >
-      <Form form={form} layout="vertical">
-        <Form.Item name="name" label="菜单名称" rules={[{ required: true }]}>
-          <Input placeholder="请输入菜单名称" />
-        </Form.Item>
-        <Form.Item name="menu_type" label="类型" rules={[{ required: true }]}>
-          <Select
-            options={[
-              { label: '目录', value: 1 },
-              { label: '菜单', value: 2 },
-            ]}
-          />
-        </Form.Item>
-        <Form.Item name="parent_id" label="父级菜单">
-          <Select
-            allowClear
-            placeholder="请选择父级菜单（不选则为顶级菜单）"
-            options={getMenuOptions(menuList)}
-          />
-        </Form.Item>
-        <Form.Item name="sort" label="排序" rules={[{ required: true }]}>
-          <InputNumber
-            style={{ width: '100%' }}
-            placeholder="数字越小越靠前"
-            min={0}
-          />
-        </Form.Item>
-        <Form.Item name="route_path" label="路由路径">
-          <Input placeholder="如：/system/user" />
-        </Form.Item>
-        <Form.Item name="component" label="组件路径">
-          <Input placeholder="如：views/system/user/index.vue" />
-        </Form.Item>
-        <Form.Item name="icon" label="图标">
-          <Input placeholder="如：UserOutlined" />
-        </Form.Item>
-        <Form.Item name="status" label="状态" valuePropName="checked">
-          <Switch checkedChildren="正常" unCheckedChildren="禁用" />
-        </Form.Item>
-      </Form>
-    </Modal>
+      <ProFormText
+        name="name"
+        label="菜单名称"
+        placeholder="请输入菜单名称"
+        rules={[{ required: true }]}
+      />
+      <ProFormSelect
+        name="menu_type"
+        label="类型"
+        rules={[{ required: true }]}
+        options={[
+          { label: '目录', value: 1 },
+          { label: '菜单', value: 2 },
+        ]}
+      />
+      <Form.Item name="parent_id" label="父级菜单">
+        <Select
+          allowClear
+          placeholder="请选择父级菜单（不选则为顶级菜单）"
+          options={menuOptions}
+        />
+      </Form.Item>
+      <ProFormDigit
+        name="sort"
+        label="排序"
+        rules={[{ required: true }]}
+        min={0}
+        fieldProps={{ precision: 0 }}
+      />
+      <ProFormText
+        name="route_path"
+        label="路由路径"
+        placeholder="如：/system/user"
+      />
+      <ProFormText
+        name="component"
+        label="组件路径"
+        placeholder="如：src/pages/System/User/index.tsx"
+      />
+      <ProFormText name="icon" label="图标" placeholder="如：UserOutlined" />
+      <Form.Item name="status" label="状态" valuePropName="checked">
+        <Switch checkedChildren="正常" unCheckedChildren="禁用" />
+      </Form.Item>
+    </ModalForm>
   );
 };
 

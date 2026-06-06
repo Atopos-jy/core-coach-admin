@@ -33,7 +33,7 @@ const ApiPermissionManagement: React.FC = () => {
   const access = useAccess();
   const actionRef = useRef<ActionType>();
   const { filterColumns } = useColumnPermission({
-    status: 'admin:permission:update',
+    status: 'admin:permission:status',
     option: ['admin:permission:update', 'admin:permission:delete'],
   });
   const [modalVisible, setModalVisible] = useState(false);
@@ -80,7 +80,7 @@ const ApiPermissionManagement: React.FC = () => {
       await deleteApiPermission(id);
       message.success('删除成功');
       actionRef.current?.reload();
-    } catch (error) {
+    } catch {
       // 拦截器统一处理错误提示
     }
   };

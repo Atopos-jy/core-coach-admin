@@ -66,7 +66,7 @@ const MenuList: React.FC = () => {
       await deleteMenu(id);
       message.success('删除成功');
       fetchMenuTree();
-    } catch (error) {
+    } catch {
       // 拦截器统一处理错误提示
     }
   };
@@ -97,11 +97,9 @@ const MenuList: React.FC = () => {
     try {
       await updateMenuStatus(record.id, checked ? 1 : 0);
       message.success('状态更新成功');
-      fetchMenuTree();
-      await refreshLocalUserInfo();
-      window.location.reload();
-    } catch (error) {
-      console.error('状态更新失败');
+      await Promise.all([fetchMenuTree(), refreshLocalUserInfo()]);
+    } catch {
+      // 拦截器统一处理错误提示
     }
   };
 
