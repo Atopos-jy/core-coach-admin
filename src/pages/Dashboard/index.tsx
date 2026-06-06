@@ -24,7 +24,7 @@ import {
 import dayjs from 'dayjs';
 import 'dayjs/locale/zh-cn';
 import relativeTime from 'dayjs/plugin/relativeTime';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Quick from './components/Quick';
 
 dayjs.extend(relativeTime);
@@ -98,14 +98,50 @@ const Dashboard: React.FC = () => {
     day: 'numeric',
   };
   const formattedDate = now.toLocaleDateString('zh-CN', options);
+
+  const welcomeText = ` 欢迎回来👏${currentUser?.username} ！！！今天是：${formattedDate}`;
+  const [displayedText, setDisplayedText] = useState('');
+
+  useEffect(() => {
+    setDisplayedText(''); // 重置
+    if (!welcomeText) return;
+
+    let cancelled = false;
+
+    const tick = (index: number) => {
+      if (cancelled || index >= welcomeText.length) return;
+      setDisplayedText(welcomeText.slice(0, index + 1));
+      setTimeout(() => tick(index + 1), 60);
+    };
+
+    tick(0);
+    return () => {
+      cancelled = true;
+    };
+  }, [welcomeText]);
+
   return (
     <PageContainer breadcrumbRender={() => null}>
       <div className="flex flex-col gap-4">
         <div>
           <span style={{ color: '#333', fontSize: '18px', fontWeight: 500 }}>
-            欢迎回来 {currentUser?.username}
-            ！！！今天是：{formattedDate}
+            {displayedText}
+            <span
+              style={{
+                borderRight: '2px solid #333',
+                animation: 'blink 1s step-end infinite',
+              }}
+            >
+              &nbsp;
+            </span>
           </span>
+
+          <style>{`
+            @keyframes blink {
+              from, to { border-color: transparent }
+              50% { border-color: #333; }
+            }
+          `}</style>
         </div>
 
         {/* 第一行卡片 */}
