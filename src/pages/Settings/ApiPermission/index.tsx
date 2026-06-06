@@ -130,7 +130,7 @@ const ApiPermissionManagement: React.FC = () => {
       render: (_, record) => (
         <Switch
           checked={record.status === 1}
-          disabled={!access.hasPermission('admin:permission:update')}
+          disabled={!access.hasPermission('admin:permission:status')}
           checkedChildren="启用"
           unCheckedChildren="禁用"
           onChange={async (checked) => {
