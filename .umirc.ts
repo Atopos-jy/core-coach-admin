@@ -174,8 +174,9 @@ export default defineConfig({
   ],
   proxy: {
     '/api': {
-      target: process.env.API_BASE_URL || 'http://localhost:8083',
+      target: 'http://192.168.10.7:8083',
       changeOrigin: true,
+      timeout: 30000,
     },
   },
 

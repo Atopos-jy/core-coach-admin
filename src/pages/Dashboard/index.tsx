@@ -103,7 +103,7 @@ const Dashboard: React.FC = () => {
       <div className="flex flex-col gap-4">
         <div>
           <span style={{ color: '#333', fontSize: '18px', fontWeight: 500 }}>
-            欢迎回来 {currentUser?.username || currentUser?.nickname}
+            欢迎回来 {currentUser?.username}
             ！！！今天是：{formattedDate}
           </span>
         </div>

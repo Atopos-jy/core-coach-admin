@@ -6,7 +6,6 @@ import {
   getRefreshToken,
   getRefreshTokenExpiresAt,
   getSessionId,
-  getUserInfo,
   removeTokens,
   removeUserInfo,
   setAccessTokenExpiresAt,
@@ -202,12 +201,4 @@ export const handleLogout = async (): Promise<void> => {
 
 export const isLoggedIn = (): boolean => {
   return !!getAccessToken() && !isAccessTokenExpired();
-};
-
-export const getCurrentUser = () => {
-  return getUserInfo();
-};
-
-export const getToken = (): string | null => {
-  return getAccessToken();
 };

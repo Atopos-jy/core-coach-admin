@@ -68,6 +68,19 @@ export interface GamePlanDetail {
   created_at: string;
 }
 
+/** 管理员收藏详情 */
+export interface AdminFavoriteDetail {
+  id: number;
+  user_id: string;
+  user_nick_name: string;
+  game_name: string;
+  game_type: string;
+  age: number;
+  generated_content: string;
+  music_url: string;
+  collected_at: string;
+}
+
 /** 管理员收藏信息 */
 export interface AdminFavoriteInfo {
   id: number;

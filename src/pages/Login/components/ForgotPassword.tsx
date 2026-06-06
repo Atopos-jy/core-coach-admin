@@ -22,10 +22,7 @@ import { ConfigProvider, message, theme } from 'antd';
 import React, { useRef, useState } from 'react';
 import styles from '../index.module.less';
 
-interface ForgotPasswordFormValues {
-  email: string;
-  captcha: string;
-  new_password: string;
+interface ForgotPasswordFormValues extends ForgotPasswordParams {
   confirmPassword: string;
 }
 

@@ -2,7 +2,7 @@ import HeaderActions from '@/components/HeaderActions';
 import Logo from '@/components/Logo';
 import { usePermissionSync } from '@/hooks';
 import { fetchAndCacheAuthInfo } from '@/services/login';
-import type { AuthMenuItem } from '@/types/login';
+import type { AuthInfoResponse, AuthMenuItem } from '@/types/login';
 import { isLoggedIn } from '@/utils/auth';
 import { formatMenusForProLayout } from '@/utils/menu';
 import { getUserInfo } from '@/utils/storage';
@@ -53,38 +53,31 @@ export function rootContainer(container: React.ReactNode) {
   return <RootContainer>{container}</RootContainer>;
 }
 
-interface CurrentUser {
-  username?: string;
-  avatar?: string;
-}
-
 export async function getInitialState(): Promise<{
-  currentUser?: CurrentUser;
+  currentUser?: AuthInfoResponse;
   menus?: AuthMenuItem[];
 }> {
   // 白名单路由，不需要登录
   const whiteList = ['/login', '/forgot-password', '/403', '/404', '/500'];
-  if (!isLoggedIn() && !whiteList.includes(history.location.pathname)) {
-    history.push('/login');
-    return { currentUser: null, menus: [] };
-  }
-
   if (!isLoggedIn()) {
-    return { currentUser: null, menus: [] };
+    if (!whiteList.includes(history.location.pathname)) {
+      history.push('/login');
+    }
+    return { currentUser: undefined, menus: [] };
   }
 
   // 从接口获取最新用户信息（菜单、权限等），同时缓存到 localStorage
   try {
     const authInfo = await fetchAndCacheAuthInfo();
     return {
-      currentUser: { username: authInfo.username, avatar: authInfo.avatar_url },
+      currentUser: authInfo,
       menus: authInfo.menus || [],
     };
   } catch {
     // 接口失败时降级读取缓存
-    const cached = getUserInfo<any>();
+    const cached = getUserInfo<AuthInfoResponse>();
     return {
-      currentUser: cached || { username: 'Admin', avatar: '' },
+      currentUser: cached || undefined,
       menus: cached?.menus || [],
     };
   }
