@@ -36,7 +36,7 @@ const STAT_CARDS = [
     key: 'coach_count' as const,
     icon: <UserOutlined />,
     bgIcon: <ThunderboltFilled />,
-    color: '#FF7A00',
+    color: '#f40a25ff',
   },
   {
     title: '今日活跃用户',
