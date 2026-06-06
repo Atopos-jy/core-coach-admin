@@ -31,7 +31,7 @@ const Quick: React.FC = () => {
       icon: <TagsOutlined style={{ fontSize: '40px', color: '#faad14' }} />,
       title: '技能管理',
       value: '小程序技能管理',
-      path: '/Tag',
+      path: '/skill',
     },
     {
       icon: (
@@ -39,7 +39,7 @@ const Quick: React.FC = () => {
       ),
       title: '动作管理',
       value: '管理动作库',
-      path: '/game',
+      path: '/action',
     },
     {
       icon: (
