@@ -38,6 +38,17 @@ const useNotificationModel = () => {
 
   const unreadCount = notifications.filter((n) => !n.is_read).length;
 
+  const markSingleRead = async (id: number) => {
+    try {
+      await markAllNotificationsRead([id]);
+      setNotifications((prev) =>
+        prev.map((n) => (n.id === id ? { ...n, is_read: true } : n)),
+      );
+    } catch (error) {
+      console.error('标记已读失败:', error);
+    }
+  };
+
   const markAllRead = async () => {
     try {
       const ids = notifications.filter((n) => !n.is_read).map((n) => n.id);
@@ -67,6 +78,7 @@ const useNotificationModel = () => {
     unreadCount,
     loading,
     fetchNotifications,
+    markSingleRead,
     markAllRead,
     clearAll,
   };

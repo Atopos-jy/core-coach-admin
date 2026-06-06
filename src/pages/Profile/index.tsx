@@ -16,6 +16,7 @@ import {
   Button,
   Card,
   Col,
+  Collapse,
   Divider,
   Empty,
   List,
@@ -52,6 +53,8 @@ const notificationTypeMap: Record<number, string> = {
   2: '登录异常提醒',
 };
 
+const COLLAPSE_THRESHOLD = 6;
+
 const ProfilePage: React.FC = () => {
   const {
     adminInfo,
@@ -67,6 +70,12 @@ const ProfilePage: React.FC = () => {
   const [nicknameModalVisible, setNicknameModalVisible] = useState(false);
   const [emailModalVisible, setEmailModalVisible] = useState(false);
   const [passwordModalVisible, setPasswordModalVisible] = useState(false);
+  const [showAllNotifications, setShowAllNotifications] = useState(false);
+
+  const displayNotifications =
+    notifications.length > COLLAPSE_THRESHOLD && !showAllNotifications
+      ? notifications.slice(0, COLLAPSE_THRESHOLD)
+      : notifications;
 
   const handleAvatarChange: UploadProps['beforeUpload'] = (file) => {
     const isImage = ['image/jpeg', 'image/png', 'image/webp'].includes(
@@ -222,103 +231,128 @@ const ProfilePage: React.FC = () => {
 
         {/* 右侧：消息通知 */}
         <Col xs={24} lg={14}>
-          <Card
-            title={
-              <Space>
-                <BellOutlined />
-                <span>消息通知</span>
-                {unreadCount > 0 && (
-                  <Badge count={unreadCount} style={{ marginLeft: 8 }} />
-                )}
-              </Space>
-            }
-            extra={
-              <Space>
-                <Button type="link" size="small" onClick={markAllRead}>
-                  全部已读
-                </Button>
-                <Button type="link" size="small" danger onClick={clearAll}>
-                  清空所有消息
-                </Button>
-              </Space>
-            }
+          <Collapse
+            defaultActiveKey={['notifications']}
             bordered={false}
-          >
-            {notifications.length === 0 ? (
-              <Empty
-                image={Empty.PRESENTED_IMAGE_SIMPLE}
-                description="暂无消息"
-                style={{ padding: '60px 0' }}
-              >
-                <Text type="secondary">您当前没有任何消息通知</Text>
-              </Empty>
-            ) : (
-              <List
-                itemLayout="horizontal"
-                dataSource={notifications}
-                renderItem={(item) => (
-                  <List.Item
-                    style={{
-                      padding: '16px',
-                      background: item.is_read ? '#fff' : '#fafafa',
-                      borderRadius: 8,
-                      marginBottom: 12,
-                      border: '1px solid #f0f0f0',
-                    }}
-                  >
-                    <List.Item.Meta
-                      avatar={
-                        <div
-                          style={{
-                            width: 48,
-                            height: 48,
-                            borderRadius: '50%',
-                            background:
-                              notificationIconMap[item.type]?.bgColor ||
-                              '#f0f0f0',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                          }}
-                        >
-                          {notificationIconMap[item.type]?.icon || (
-                            <BellOutlined
-                              style={{ fontSize: 24, color: '#1890ff' }}
+            style={{ background: '#fff' }}
+            items={[
+              {
+                key: 'notifications',
+                label: (
+                  <Space>
+                    <BellOutlined />
+                    <span>消息通知</span>
+                    {unreadCount > 0 && <Badge count={unreadCount} />}
+                  </Space>
+                ),
+                extra: (
+                  <Space onClick={(e) => e.stopPropagation()}>
+                    <Button type="link" size="small" onClick={markAllRead}>
+                      全部已读
+                    </Button>
+                    <Button type="link" size="small" danger onClick={clearAll}>
+                      清空所有消息
+                    </Button>
+                  </Space>
+                ),
+                children:
+                  notifications.length === 0 ? (
+                    <Empty
+                      image={Empty.PRESENTED_IMAGE_SIMPLE}
+                      description="暂无消息"
+                      style={{ padding: '60px 0' }}
+                    >
+                      <Text type="secondary">您当前没有任何消息通知</Text>
+                    </Empty>
+                  ) : (
+                    <>
+                      <List
+                        itemLayout="horizontal"
+                        dataSource={displayNotifications}
+                        renderItem={(item) => (
+                          <List.Item
+                            style={{
+                              padding: '16px',
+                              background: item.is_read ? '#fff' : '#fafafa',
+                              borderRadius: 8,
+                              marginBottom: 12,
+                              border: '1px solid #f0f0f0',
+                            }}
+                          >
+                            <List.Item.Meta
+                              avatar={
+                                <div
+                                  style={{
+                                    width: 48,
+                                    height: 48,
+                                    borderRadius: '50%',
+                                    background:
+                                      notificationIconMap[item.type]?.bgColor ||
+                                      '#f0f0f0',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                  }}
+                                >
+                                  {notificationIconMap[item.type]?.icon || (
+                                    <BellOutlined
+                                      style={{ fontSize: 24, color: '#1890ff' }}
+                                    />
+                                  )}
+                                </div>
+                              }
+                              title={
+                                <Space>
+                                  <Text strong>
+                                    {notificationTypeMap[item.type] ||
+                                      '未知通知'}
+                                  </Text>
+                                  {!item.is_read && (
+                                    <Badge
+                                      status="error"
+                                      style={{ marginLeft: 8 }}
+                                    />
+                                  )}
+                                </Space>
+                              }
+                              description={
+                                <div>
+                                  <Text type="secondary">{item.content}</Text>
+                                </div>
+                              }
                             />
-                          )}
-                        </div>
-                      }
-                      title={
-                        <Space>
-                          <Text strong>
-                            {notificationTypeMap[item.type] || '未知通知'}
-                          </Text>
-                          {!item.is_read && (
-                            <Badge status="error" style={{ marginLeft: 8 }} />
-                          )}
-                        </Space>
-                      }
-                      description={
-                        <div>
-                          <Text type="secondary">{item.content}</Text>
-                        </div>
-                      }
-                    />
-                    <div style={{ textAlign: 'right' }}>
-                      <Text type="secondary" style={{ fontSize: 12 }}>
-                        {item.created_at}
-                      </Text>
-                      {!item.is_read && (
-                        <div style={{ marginTop: 8 }}>
-                          <Badge status="processing" />
+                            <div style={{ textAlign: 'right' }}>
+                              <Text type="secondary" style={{ fontSize: 12 }}>
+                                {item.created_at}
+                              </Text>
+                              {!item.is_read && (
+                                <div style={{ marginTop: 8 }}>
+                                  <Badge status="processing" />
+                                </div>
+                              )}
+                            </div>
+                          </List.Item>
+                        )}
+                      />
+                      {notifications.length > COLLAPSE_THRESHOLD && (
+                        <div style={{ textAlign: 'center', marginTop: 8 }}>
+                          <Button
+                            type="link"
+                            onClick={() =>
+                              setShowAllNotifications(!showAllNotifications)
+                            }
+                          >
+                            {showAllNotifications
+                              ? '收起'
+                              : `展开全部（共 ${notifications.length} 条）`}
+                          </Button>
                         </div>
                       )}
-                    </div>
-                  </List.Item>
-                )}
-              />
-            )}
-          </Card>
+                    </>
+                  ),
+              },
+            ]}
+          />
         </Col>
       </Row>
 
