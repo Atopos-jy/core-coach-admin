@@ -18,16 +18,21 @@ import {
 } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
-import { useAccess, useNavigate } from '@umijs/max';
+import { useAccess, useModel, useNavigate } from '@umijs/max';
 import { Button, Modal, Tag, message } from 'antd';
 import dayjs from 'dayjs';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 const AdminFavoriteGames: React.FC = () => {
   const access = useAccess();
   const navigate = useNavigate();
   const actionRef = useRef<ActionType>();
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
+  const { gameTypeEnum, loaded, fetchGameTypes } = useModel('game');
+
+  useEffect(() => {
+    if (!loaded) fetchGameTypes();
+  }, []);
 
   const handleBatchDelete = () => {
     if (selectedRowKeys.length === 0) {
@@ -120,11 +125,7 @@ const AdminFavoriteGames: React.FC = () => {
       dataIndex: 'game_type',
       width: 120,
       valueType: 'select',
-      valueEnum: {
-        循环式: { text: '循环式' },
-        折返式: { text: '折返式' },
-        散点式: { text: '散点式' },
-      },
+      valueEnum: gameTypeEnum,
       render: (_, record) => (
         <Tag color={getTagColor(record.game_type)}>{record.game_type}</Tag>
       ),

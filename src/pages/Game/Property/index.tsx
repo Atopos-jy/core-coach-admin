@@ -19,7 +19,7 @@ import { getTagColor } from '@/utils/tagColor';
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
-import { useAccess } from '@umijs/max';
+import { useAccess, useModel } from '@umijs/max';
 import { Button, Modal, Space, Switch, Tag, message } from 'antd';
 import dayjs from 'dayjs';
 import React, { useRef, useState } from 'react';
@@ -28,6 +28,7 @@ import EditModal from './components/EditModal';
 const GamePropertyPage: React.FC = () => {
   const access = useAccess();
   const actionRef = useRef<ActionType>();
+  const { fetchGameTypes } = useModel('game');
   const [editVisible, setEditVisible] = useState(false);
   const [currentRecord, setCurrentRecord] = useState<GamePropertyInfo | null>(
     null,
@@ -51,6 +52,7 @@ const GamePropertyPage: React.FC = () => {
       await updateGamePropertyStatus(record.id, checked ? 1 : 0);
       message.success(`已${checked ? '启用' : '禁用'}游戏类型"${record.name}"`);
       actionRef.current?.reload();
+      fetchGameTypes();
     } catch (error) {
       // 拦截器统一处理错误提示
     }
@@ -68,6 +70,7 @@ const GamePropertyPage: React.FC = () => {
           await deleteGameProperty(record.id);
           message.success('删除成功');
           actionRef.current?.reload();
+          fetchGameTypes();
         } catch (error) {
           // 拦截器统一处理错误提示
         }
@@ -213,7 +216,10 @@ const GamePropertyPage: React.FC = () => {
         visible={editVisible}
         currentRecord={currentRecord}
         onClose={() => setEditVisible(false)}
-        onSuccess={() => actionRef.current?.reload()}
+        onSuccess={() => {
+          actionRef.current?.reload();
+          fetchGameTypes();
+        }}
       />
     </PageContainer>
   );
