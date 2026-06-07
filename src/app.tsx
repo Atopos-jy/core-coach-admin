@@ -136,19 +136,6 @@ export const layout: RuntimeConfig['layout'] = () => {
         </div>
       </>
     ),
-
-    menuItemRender: (menuItemProps, defaultDom) => {
-      if (menuItemProps.isUrl || !menuItemProps.children) {
-        return defaultDom;
-      }
-      return (
-        <>
-          {menuItemProps.icon}
-          {defaultDom}
-        </>
-      );
-    },
-
     token: {
       sider: {
         colorMenuBackground: '#141414',
