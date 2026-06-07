@@ -43,10 +43,11 @@ const requestConfig: AxiosRequestConfig = {
   headers: { 'Content-Type': 'application/json' },
   transformRequest: [
     (data) => {
-      // 强制转换为 JSON 字符串
+      if (data instanceof FormData) {
+        return data;
+      }
       if (data && typeof data === 'object') {
-        const json = JSON.stringify(data);
-        return json;
+        return JSON.stringify(data);
       }
       return data;
     },
