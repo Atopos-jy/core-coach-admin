@@ -25,10 +25,16 @@ import {
   Typography,
   Upload,
 } from 'antd';
+import dayjs from 'dayjs';
+import 'dayjs/locale/zh-cn';
+import relativeTime from 'dayjs/plugin/relativeTime';
 import React, { useState } from 'react';
 import EmailModal from './components/EmailModal';
 import NicknameModal from './components/NicknameModal';
 import PasswordModal from './components/PasswordModal';
+
+dayjs.extend(relativeTime);
+dayjs.locale('zh-cn');
 
 const { Title, Text } = Typography;
 
@@ -63,7 +69,7 @@ const ProfilePage: React.FC = () => {
     updateEmail,
     updatePassword,
   } = useModel('admin');
-  const { notifications, unreadCount, markAllRead, clearAll } =
+  const { notifications, unreadCount, markSingleRead, markAllRead, clearAll } =
     useModel('notification');
 
   // 弹窗状态
@@ -277,6 +283,10 @@ const ProfilePage: React.FC = () => {
                               borderRadius: 8,
                               marginBottom: 12,
                               border: '1px solid #f0f0f0',
+                              cursor: !item.is_read ? 'pointer' : undefined,
+                            }}
+                            onClick={() => {
+                              if (!item.is_read) markSingleRead(item.id);
                             }}
                           >
                             <List.Item.Meta
@@ -323,7 +333,7 @@ const ProfilePage: React.FC = () => {
                             />
                             <div style={{ textAlign: 'right' }}>
                               <Text type="secondary" style={{ fontSize: 12 }}>
-                                {item.created_at}
+                                {dayjs(item.created_at).fromNow()}
                               </Text>
                               {!item.is_read && (
                                 <div style={{ marginTop: 8 }}>

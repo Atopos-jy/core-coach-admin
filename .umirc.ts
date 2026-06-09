@@ -174,7 +174,7 @@ export default defineConfig({
   ],
   proxy: {
     '/api': {
-      target: 'http://47.95.112.67:8083',
+      target: 'http://192.168.10.7:85',
       changeOrigin: true,
       timeout: 30000,
     },

@@ -39,6 +39,7 @@ const HeaderActions: React.FC = () => {
     unreadCount,
     loading,
     fetchNotifications,
+    markSingleRead,
     markAllRead,
     clearAll,
   } = useModel('notification');
@@ -212,7 +213,10 @@ const HeaderActions: React.FC = () => {
                         className={`flex gap-3 px-4 py-3 hover:bg-gray-50 cursor-pointer border-b border-gray-50 transition-colors ${
                           !item.is_read ? 'bg-blue-50/40' : ''
                         }`}
-                        onClick={() => history.push('/profile')}
+                        onClick={() => {
+                          if (!item.is_read) markSingleRead(item.id);
+                          history.push('/profile');
+                        }}
                       >
                         <div className="flex-shrink-0 mt-0.5">
                           {item.type === 1 ? (
