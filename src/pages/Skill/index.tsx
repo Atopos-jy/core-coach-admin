@@ -83,11 +83,15 @@ const SkillPage: React.FC = () => {
           unCheckedChildren="禁用"
           disabled={!access.hasPermission('admin:flow:status')}
           onChange={async (checked) => {
-            await toggleFlowStatus?.(record.id, checked ? 1 : 0);
-            (activeTab === 'qna'
-              ? qnaActionRef
-              : creationActionRef
-            ).current?.reload();
+            try {
+              await toggleFlowStatus?.(record.id, checked ? 1 : 0);
+              (activeTab === 'qna'
+                ? qnaActionRef
+                : creationActionRef
+              ).current?.reload();
+            } catch {
+              // 错误提示已在 request 拦截器统一处理
+            }
           }}
         />
       ),

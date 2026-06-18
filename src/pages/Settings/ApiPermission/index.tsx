@@ -134,9 +134,13 @@ const ApiPermissionManagement: React.FC = () => {
           checkedChildren="启用"
           unCheckedChildren="禁用"
           onChange={async (checked) => {
-            await updatePermissionStatus(record.id, checked ? 1 : 0);
-            message.success(`已${checked ? '启用' : '禁用'}`);
-            actionRef.current?.reload();
+            try {
+              await updatePermissionStatus(record.id, checked ? 1 : 0);
+              message.success(`已${checked ? '启用' : '禁用'}`);
+              actionRef.current?.reload();
+            } catch {
+              // 错误提示已在 request 拦截器统一处理
+            }
           }}
         />
       ),

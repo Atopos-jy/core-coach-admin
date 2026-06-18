@@ -75,8 +75,12 @@ const UserList: React.FC = () => {
       cancelText: '取消',
       okButtonProps: { danger: true },
       onOk: async () => {
-        await removeUser(record.id);
-        actionRef.current?.reload();
+        try {
+          await removeUser(record.id);
+          actionRef.current?.reload();
+        } catch {
+          // 错误提示已在 request 拦截器统一处理
+        }
       },
     });
   };
@@ -90,10 +94,14 @@ const UserList: React.FC = () => {
         cancelText: '取消',
         okButtonProps: { danger: true },
         onOk: async () => {
-          await updateUserPermissionStatus(record.id, newStatus as 0 | 1);
-          actionRef.current?.reload();
-          if (access.hasPermission('admin:tag:list')) {
-            fetchTagList({ current: 1, pageSize: 100 });
+          try {
+            await updateUserPermissionStatus(record.id, newStatus as 0 | 1);
+            actionRef.current?.reload();
+            if (access.hasPermission('admin:tag:list')) {
+              fetchTagList({ current: 1, pageSize: 100 });
+            }
+          } catch {
+            // 错误提示已在 request 拦截器统一处理
           }
         },
       });
@@ -118,10 +126,14 @@ const UserList: React.FC = () => {
       }
     }
 
-    await updateUserPermissionStatus(record.id, newStatus as 0 | 1);
-    actionRef.current?.reload();
-    if (access.hasPermission('admin:tag:list')) {
-      fetchTagList({ current: 1, pageSize: 100 });
+    try {
+      await updateUserPermissionStatus(record.id, newStatus as 0 | 1);
+      actionRef.current?.reload();
+      if (access.hasPermission('admin:tag:list')) {
+        fetchTagList({ current: 1, pageSize: 100 });
+      }
+    } catch {
+      // 错误提示已在 request 拦截器统一处理
     }
   };
 
@@ -285,16 +297,20 @@ const UserList: React.FC = () => {
       }
     }
 
-    await batchUpdateUserPermissionStatus(
-      selectedRowKeys as number[],
-      batchStatus as 0 | 1,
-    );
-    setBatchModalVisible(false);
-    setBatchStatus(null);
-    setSelectedRowKeys([]);
-    actionRef.current?.reload();
-    if (access.hasPermission('admin:tag:list')) {
-      fetchTagList({ current: 1, pageSize: 100 });
+    try {
+      await batchUpdateUserPermissionStatus(
+        selectedRowKeys as number[],
+        batchStatus as 0 | 1,
+      );
+      setBatchModalVisible(false);
+      setBatchStatus(null);
+      setSelectedRowKeys([]);
+      actionRef.current?.reload();
+      if (access.hasPermission('admin:tag:list')) {
+        fetchTagList({ current: 1, pageSize: 100 });
+      }
+    } catch {
+      // 错误提示已在 request 拦截器统一处理
     }
   };
 

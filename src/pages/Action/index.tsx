@@ -106,8 +106,12 @@ const ActionListPage: React.FC = () => {
           unCheckedChildren="禁用"
           disabled={!access.hasPermission('admin:action:status')}
           onChange={async (checked) => {
-            await updateActionStatus(record.id, checked ? 1 : 0);
-            actionRef.current?.reload();
+            try {
+              await updateActionStatus(record.id, checked ? 1 : 0);
+              actionRef.current?.reload();
+            } catch {
+              // 错误提示已在 request 拦截器统一处理
+            }
           }}
         />
       ),
@@ -140,9 +144,13 @@ const ActionListPage: React.FC = () => {
             <Popconfirm
               title="确认删除该动作？"
               onConfirm={async () => {
-                await removeAction(record.id);
-                message.success('删除成功');
-                actionRef.current?.reload();
+                try {
+                  await removeAction(record.id);
+                  message.success('删除成功');
+                  actionRef.current?.reload();
+                } catch {
+                  // 错误提示已在 request 拦截器统一处理
+                }
               }}
             >
               <Button type="link" danger size="small" icon={<DeleteOutlined />}>

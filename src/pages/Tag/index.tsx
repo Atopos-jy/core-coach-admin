@@ -151,8 +151,12 @@ const TagPage: React.FC = () => {
           unCheckedChildren="禁用"
           disabled={!access.hasPermission('admin:tag:status')}
           onChange={async (checked) => {
-            await changeTagStatus(record.code, checked ? 1 : 0);
-            actionRef.current?.reload();
+            try {
+              await changeTagStatus(record.code, checked ? 1 : 0);
+              actionRef.current?.reload();
+            } catch {
+              // 错误提示已在 request 拦截器统一处理
+            }
           }}
         />
       ),
