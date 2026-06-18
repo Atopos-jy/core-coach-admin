@@ -1,8 +1,6 @@
-<<<<<<< HEAD
+# 核心力量少儿跑酷管理后台
 
-# 核心力量运营后台
-
-基于 UmiJS 4 + Ant Design Pro 的中后台管理系统，提供教练管理、会员等级、动作库、操作日志等核心业务功能。
+基于 UmiJS 4 + Ant Design Pro 的中后台管理系统，面向少儿跑酷业务的数字化运营，提供用户管理、会员标签、动作库、小程序技能、游戏资源、音乐资源、操作日志与权限体系等核心功能。
 
 ## 快速开始
 
@@ -14,10 +12,7 @@
 ### 克隆项目
 
 ```bash
-# 克隆仓库
 git clone https://github.com/your-username/react-admin.git
-
-# 进入项目目录
 cd react-admin
 ```
 
@@ -27,44 +22,50 @@ cd react-admin
 # 安装 pnpm（如未安装）
 npm install -g pnpm
 
-# 安装项目依赖
+# 安装项目依赖（postinstall 会自动执行 max setup）
 pnpm install
 ```
 
 ### 启动开发
 
 ```bash
-# 启动开发服务器
 pnpm dev
-
 # 或
 pnpm start
 ```
 
-访问 http://localhost:8000 进入系统。
+开发服务默认监听 http://localhost:8000，`/api` 请求通过 proxy 转发到后端（见 `.umirc.ts` 中 `proxy` 配置）。
 
 ### 构建生产
 
 ```bash
-# 构建生产版本
 pnpm build
+```
+
+### 清理缓存
+
+```bash
+pnpm clean
 ```
 
 ---
 
 ## 技术栈
 
-| 技术                      | 版本   | 用途           |
-| ------------------------- | ------ | -------------- |
-| React                     | 18.x   | UI 框架        |
-| TypeScript                | 5.0.3  | 类型系统       |
-| UmiJS                     | 4.6.48 | 企业级应用框架 |
-| Ant Design                | 5.4.0  | UI 组件库      |
-| Ant Design Pro Components | 2.4.4  | 中后台组件     |
-| Axios                     | 1.16.0 | HTTP 客户端    |
-| ECharts                   | 6.0.0  | 图表库         |
-| Tailwind CSS              | 4.x    | 样式方案       |
-| pnpm                      | -      | 包管理器       |
+| 技术                        | 版本      | 用途           |
+| --------------------------- | --------- | -------------- |
+| React                       | 18.x      | UI 框架        |
+| TypeScript                  | 5.x       | 类型系统       |
+| @umijs/max                  | ^4.6.48   | 企业级应用框架 |
+| antd                        | ^5.22.6   | UI 组件库      |
+| @ant-design/pro-components  | ^2.8.10   | 中后台组件     |
+| @ant-design/icons           | ^5.0.1    | 图标库         |
+| axios                       | ^1.16.0   | HTTP 客户端    |
+| echarts / echarts-for-react | 6.x / 3.x | 图表可视化     |
+| dayjs                       | ^1.11.20  | 日期处理       |
+| xlsx                        | ^0.18.5   | Excel 导入导出 |
+| Tailwind CSS                | ^4.2.4    | 原子化样式方案 |
+| pnpm                        | -         | 包管理器       |
 
 ---
 
@@ -72,17 +73,14 @@ pnpm build
 
 ```
 react-admin/
-├── .env                        # 环境变量（开发环境）
-├── .env.production             # 环境变量（生产环境）
-├── .harness/                   # Harness CI/CD 配置
-│   └── evals/                  # 评估规则
-│       ├── component-check.yml # 组件规范检查
-│       ├── route-check.yml     # 路由规范检查
-│       ├── style-check.yml     # 样式规范检查
-│       └── type-check.yml      # 类型安全检查
-├── .husky/                     # Git Hooks
-│   ├── commit-msg              # 提交信息校验
-│   └── pre-commit              # 提交前检查
+├── .env                        # 公共环境变量
+├── .env.development            # 开发环境变量
+├── .env.production             # 生产环境变量
+├── .env.test                   # 测试环境变量
+├── .harness/                   # Harness 评估规则
+│   ├── evals/                  # 组件/路由/样式/类型检查
+│   └── skills/                 # AI 技能
+├── .husky/                     # Git Hooks（pre-commit / commit-msg）
 ├── docs/                       # 项目文档
 │   ├── adr/                    # 架构决策记录
 │   ├── architecture/           # 架构设计
@@ -92,77 +90,130 @@ react-admin/
 │   ├── skills/                 # AI Agent 技能
 │   ├── AGENTS.md               # AI Agent 指南
 │   └── PROJECT_GUIDE.md        # 项目指南
-├── mock/                       # Mock 数据
-│   ├── auth.ts                 # 认证接口 Mock
-│   ├── level.ts                # 会员等级 Mock
-│   ├── log.ts                  # 操作日志 Mock
-│   └── user.ts                 # 用户管理 Mock
+├── public/                     # 静态资源
 ├── src/
-│   ├── .env/                   # 环境变量模板
-│   ├── config/                 # 配置文件
-│   │   ├── request.ts          # 请求配置
-│   │   └── theme.ts            # 主题配置
+│   ├── access.ts               # 权限定义
+│   ├── app.tsx                 # 运行时配置（layout / 初装 / 路由守卫）
+│   ├── global.css              # 全局样式 + Tailwind 入口
+│   ├── assets/                 # 静态资源
 │   ├── components/             # 公共组件
-│   ├── constants/              # 常量定义
-│   ├── models/                 # 全局状态模型
+│   │   ├── Auth/               # 权限包裹组件
+│   │   ├── HeaderActions/      # 顶栏操作区
+│   │   ├── Logo/               # 品牌 Logo
+│   │   ├── PermissionSkeleton/ # 权限骨架屏
+│   │   └── TagSelector/        # 标签选择器
+│   ├── config/                 # 配置
+│   │   └── theme.ts            # 主题配置
+│   ├── constants/              # 常量
+│   │   ├── index.ts
+│   │   ├── logFieldMap.ts      # 日志字段映射
+│   │   ├── permissionDeps.ts   # 权限依赖关系
+│   │   └── permissions.ts      # 权限码常量
+│   ├── hooks/                  # 自定义 Hooks
+│   │   ├── useAsyncEffect.ts
+│   │   ├── useAuthStore.ts
+│   │   ├── useColumnPermission.ts
+│   │   ├── useDebounceFn.ts
+│   │   └── usePermissionSync.ts
+│   ├── models/                 # 全局数据模型（@umijs/max model）
+│   │   ├── global.ts           # 全局状态
+│   │   ├── notification.ts     # 消息通知
+│   │   ├── tabs.ts             # 多标签页
+│   │   ├── menu.ts / role.ts / admin.ts / apiPermission.ts
+│   │   ├── user.ts / tag.ts / action.ts / skill.ts
+│   │   └── game.ts
 │   ├── pages/                  # 页面组件
-│   │   ├── Dashboard/          # 控制台
-│   │   ├── Level/              # 会员等级
+│   │   ├── Dashboard/          # 数据看板
+│   │   ├── User/               # 用户管理（List / Detail / components）
+│   │   ├── Tag/                # 会员标签管理
+│   │   ├── Skill/              # 小程序技能管理
+│   │   ├── Action/             # 动作库管理
+│   │   ├── Game/               # 游戏管理（List / Admin / Property / Detail）
+│   │   ├── Music/              # 音乐管理
 │   │   ├── Log/                # 操作日志
-│   │   ├── Login/              # 登录页
-│   │   ├── Settings/           # 系统设置
-│   │   └── User/               # 教练管理
+│   │   ├── Settings/           # 系统设置（Admin / Role / Menu / ApiPermission）
+│   │   ├── Login/              # 登录
+│   │   ├── Profile/            # 个人中心
+│   │   ├── Access/             # 权限演示
+│   │   └── Exception/          # 403 / 404 / 500
+│   ├── router/                 # 路由辅助
 │   ├── services/               # API 服务层
-│   │   ├── auth.ts             # 认证接口
-│   │   ├── level.ts            # 等级接口
-│   │   ├── log.ts              # 日志接口
-│   │   ├── request.ts          # HTTP 实例导出
-│   │   └── user.ts             # 用户接口
-│   ├── types/                  # TypeScript 类型
+│   │   ├── request.ts          # axios 实例导出
+│   │   ├── login.ts            # 认证 / 权限接口
+│   │   ├── center.ts           # 个人中心
+│   │   ├── dashboard.ts        # 看板接口
+│   │   ├── user.ts / tag.ts / action.ts / skill.ts
+│   │   ├── game.ts / music.ts / log.ts
+│   │   ├── admin.ts / role.ts / menu.ts / apiPermission.ts
+│   │   ├── flow.ts             # 流程接口
+│   │   └── index.ts
+│   ├── types/                  # TypeScript 类型定义
 │   ├── utils/                  # 工具函数
-│   │   ├── error.ts            # 错误处理
+│   │   ├── request.ts          # axios 实例
 │   │   ├── http.ts             # HTTP 方法封装
-│   │   └── request.ts          # Axios 实例
-│   ├── access.ts               # 权限控制
-│   ├── app.ts                  # 运行时配置
-│   └── global.css              # 全局样式
+│   │   ├── auth.ts             # 登录态
+│   │   ├── storage.ts          # localStorage 封装
+│   │   ├── menu.ts             # 菜单格式化
+│   │   ├── permissionSync.ts   # 跨标签页权限同步
+│   │   ├── permissionCategories.ts
+│   │   ├── tagColor.ts         # 标签配色
+│   │   ├── export.ts           # Excel 导出
+│   │   ├── error.ts            # 错误处理
+│   │   └── index.ts
+│   └── document.ejs            # HTML 模板
 ├── .eslintrc.js                # ESLint 配置
+├── .lintstagedrc               # lint-staged 配置
 ├── .prettierrc                 # Prettier 配置
-├── .umirc.ts                   # Umi 核心配置
+├── .stylelintrc.js             # Stylelint 配置
+├── .umirc.ts                   # Umi 核心配置（路由 / proxy / define）
 ├── harness.config.ts           # Harness 配置
-├── package.json                # 项目依赖
-├── tailwind.config.js          # Tailwind 配置
-└── tsconfig.json               # TypeScript 配置
+├── package.json
+├── pnpm-workspace.yaml
+├── postcss.config.js
+├── tailwind.config.js
+├── tsconfig.json
+├── typings.d.ts
+├── TEST_CASES.md               # 测试用例文档
 ```
 
 ---
 
 ## 核心功能
 
-| 模块     | 路径          | 说明                 |
-| -------- | ------------- | -------------------- |
-| 认证     | `/login`      | 登录/登出、权限验证  |
-| 控制台   | `/dashboard`  | 数据概览、图表展示   |
-| 教练管理 | `/user/*`     | 教练列表、详情、操作 |
-| 会员等级 | `/level`      | 等级配置、权益管理   |
-| 动作库   | `/action`     | 动作分类、动作管理   |
-| 操作日志 | `/log`        | 日志查询、审计       |
-| 系统设置 | `/settings/*` | 管理员、配置、安全   |
+| 模块       | 路径                       | 说明                              |
+| ---------- | -------------------------- | --------------------------------- |
+| 认证       | `/login`                   | 登录 / 登出，token + 菜单权限下发 |
+| 数据看板   | `/dashboard`               | 关键指标概览、ECharts 图表        |
+| 用户管理   | `/user`                    | 用户列表、用户详情                |
+| 会员标签   | `/tag`                     | 标签配置与权益管理                |
+| 小程序技能 | `/skill`                   | 小程序技能维护                    |
+| 动作库     | `/action`                  | 跑酷动作分类与管理                |
+| 游戏管理   | `/game/list`               | 游戏列表                          |
+|            | `/game/admin`              | 管理员收藏                        |
+|            | `/game/property`           | 游戏类型                          |
+|            | `/game/detail/:id`         | 游戏详情                          |
+| 音乐管理   | `/music`                   | 音乐资源维护                      |
+| 操作日志   | `/log`                     | 操作审计查询                      |
+| 系统设置   | `/settings/admin`          | 管理员管理                        |
+|            | `/settings/role`           | 角色管理                          |
+|            | `/settings/menu`           | 菜单管理                          |
+|            | `/settings/api-permission` | API 权限管理                      |
+| 个人中心   | `/profile`                 | 当前管理员信息                    |
+| 异常页     | `/403` `/500` `*`          | 异常与 404                        |
 
 ---
 
 ## 开发规范
 
-### 目录命名
+### 目录与文件命名
 
-- 页面目录：大驼峰（PascalCase），如 `User/List`
-- 组件目录：大驼峰，如 `Guide`
-- 文件命名：小驼峰（camelCase），如 `index.tsx`
+- 页面目录：大驼峰（PascalCase），如 `User/List`、`Game/Detail`
+- 组件目录：大驼峰，如 `HeaderActions`
+- 文件命名：小驼峰（camelCase），如 `index.tsx`、`useAuthStore.ts`
 
 ### 组件规范
 
 ```tsx
-// 函数组件 + TypeScript
 import React from 'react';
 
 interface Props {
@@ -179,10 +230,8 @@ export default MyComponent;
 ### API 调用规范
 
 ```tsx
-// ❌ 错误：页面直接调用 API
-const fetchData = async () => {
-  const res = await axios.get('/api/users');
-};
+// ❌ 错误：页面直接调用 axios
+const res = await axios.get('/api/v1/users');
 
 // ✅ 正确：通过 services 层封装
 import { getUserList } from '@/services';
@@ -196,12 +245,11 @@ const { data, loading } = useRequest(() => getUserList(params));
 // ✅ 简单样式 - Tailwind
 <div className="flex gap-4 p-6 bg-white rounded-lg">
 
-// ✅ 复杂样式 - CSS Modules
+// ✅ 复杂样式 - CSS Modules（.module.css，camelCase 导出）
 import styles from './index.module.css';
 <div className={styles.complexLayout}>
 
-// ❌ 不再使用 Less
-// import './index.less';
+// ❌ 不使用 Less
 ```
 
 ### 类型规范
@@ -210,12 +258,10 @@ import styles from './index.module.css';
 // ✅ 使用类型导入
 import type { UserInfo } from '@/types';
 
-// ❌ 禁止使用 any
-const data: any = {}; // 错误
-
+// ❌ 禁止 any
 // ✅ 使用 unknown 或具体类型
 const data: unknown = {};
-const user: UserInfo = {};
+const user: UserInfo = {} as UserInfo;
 ```
 
 ---
@@ -224,19 +270,24 @@ const user: UserInfo = {};
 
 ### 环境变量
 
-```bash
-# .env - 开发环境
-API_BASE_URL=/api
-API_TIMEOUT=10000
-APP_TITLE=React Admin
-MOCK=true
+项目通过 `.umirc.ts` 中的 `define` 注入环境变量，支持 `.env` / `.env.development` / `.env.production` / `.env.test`：
 
-# .env.production - 生产环境
-API_BASE_URL=/api
+```bash
+# 公共
+API_PREFIX=/api/v1
 API_TIMEOUT=10000
-APP_TITLE=React Admin
+APP_TITLE=少儿运动游戏
+
+# 开发 / 生产
+API_BASE_URL=http://192.168.10.7:8083
 MOCK=false
 ```
+
+> 实际开发请求由 `.umirc.ts` 中的 `proxy` 转发到后端服务（默认 `http://192.168.10.7:85`）。
+
+### 路由
+
+路由集中配置在 `.umirc.ts`，不使用约定式路由。系统设置等模块通过子路由嵌套，详情页通过 `hideInMenu: true` 隐藏菜单。
 
 ### Harness 评估规则
 
@@ -249,19 +300,22 @@ MOCK=false
 
 ### Git Hooks
 
-- **pre-commit**: 执行 lint-staged，检查代码格式和规范
+- **pre-commit**: 执行 `lint-staged`（按 `.lintstagedrc` 配置）
 - **commit-msg**: 校验提交信息格式
 
 ---
 
 ## NPM Scripts
 
-| 命令          | 说明           |
-| ------------- | -------------- |
-| `pnpm dev`    | 启动开发服务器 |
-| `pnpm build`  | 构建生产版本   |
-| `pnpm format` | 格式化代码     |
-| `pnpm setup`  | 初始化项目     |
+| 命令           | 说明                                  |
+| -------------- | ------------------------------------- |
+| `pnpm dev`     | 启动开发服务器（`max dev`）           |
+| `pnpm start`   | 同 `dev`                              |
+| `pnpm build`   | 构建生产版本（`max build`）           |
+| `pnpm setup`   | 初始化 / 重新生成 Umi 临时文件        |
+| `pnpm format`  | Prettier 全量格式化                   |
+| `pnpm clean`   | 清理 `dist` / `node_modules` / `.umi` |
+| `pnpm prepare` | 安装 Husky Git Hooks（postinstall）   |
 
 ---
 
@@ -273,22 +327,21 @@ MOCK=false
 │  - 负责页面布局和交互逻辑                                │
 │  - 通过 hooks/models 获取数据                           │
 ├─────────────────────────────────────────────────────────┤
-│                 Models/Hooks（状态层）                   │
-│  - 封装业务逻辑和数据获取                                │
+│                 Models / Hooks（状态层）                 │
+│  - 封装业务逻辑与数据获取                                │
 │  - 调用 services 层                                     │
 ├─────────────────────────────────────────────────────────┤
 │                   Services（服务层）                     │
 │  - 封装 API 调用                                        │
-│  - 处理请求/响应                                        │
+│  - 处理请求 / 响应                                      │
 ├─────────────────────────────────────────────────────────┤
 │                    Utils（工具层）                       │
-│  - HTTP 方法封装                                        │
-│  - 错误处理                                             │
-│  - 通用工具函数                                          │
+│  - HTTP 方法封装、错误处理                              │
+│  - 鉴权、存储、菜单格式化、权限同步等                    │
 └─────────────────────────────────────────────────────────┘
 ```
 
-### 依赖规则
+### 依赖方向
 
 ```
 pages → models/hooks → services → utils
@@ -298,21 +351,30 @@ pages → models/hooks → services → utils
 
 **禁止的依赖：**
 
-- ❌ pages 直接调用 services
 - ❌ components 调用 services 或 pages
 - ❌ services 依赖 pages 或 components
 
 ---
 
+## 权限体系
+
+- 登录后通过 `fetchAndCacheAuthInfo` 拉取并缓存当前用户菜单与权限码（`src/services/login.ts`）
+- 权限码定义见 `src/constants/permissions.ts`，依赖关系见 `permissionDeps.ts`
+- 页面级权限通过 `src/access.ts` + `src/components/Auth` 控制
+- 列级权限通过 `useColumnPermission` Hook 控制
+- 跨标签页权限/登录态同步见 `src/utils/permissionSync.ts` 与 `usePermissionSync`
+- 权限码定义见 `src/constants/permissions.ts`
+
+---
+
 ## 注意事项
 
-1. **不要手动创建 `src/.umi` 目录**，由 Umi 自动生成
-2. **不要创建 `src/layouts/index.tsx`**，使用 Umi 内置 Layout
-3. **页面组件不要直接调用 services**，通过 hooks/models 封装
-4. **路由配置在 `.umirc.ts`**，不要使用约定式路由
-5. **样式使用 Tailwind 类名**，不再使用 Less
-6. **复杂样式使用 CSS Modules**（`.module.css`），避免全局污染
-7. **Token 存储在 localStorage**，注意 XSS 防护
+1. **不要手动创建 `src/.umi` 目录**，由 Umi 自动生成（`pnpm setup`）
+2. **不要创建 `src/layouts/index.tsx`**，使用 `src/app.tsx` 中的 `layout` 运行时配置
+3. **路由配置在 `.umirc.ts`**，不使用约定式路由
+4. **样式优先 Tailwind**，复杂样式使用 CSS Modules（`.module.css`）
+5. **Token 存储在 localStorage**，注意 XSS 防护；登出时通过 `storage` 工具清理
+6. **新增页面后**：在 `.umirc.ts` 注册路由，并在 `services` / `models` 同步对应数据层
 
 ---
 
@@ -325,115 +387,10 @@ pages → models/hooks → services → utils
 | 架构设计      | `docs/architecture/overview.md` | 系统架构说明      |
 | 开发规范      | `docs/conventions/README.md`    | 编码规范          |
 | 架构决策      | `docs/adr/`                     | 架构决策记录      |
+| 测试用例      | `TEST_CASES.md`                 | 业务测试用例      |
 
 ---
 
 ## License
 
-# MIT
-
-# core-coach-web
-
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin http://192.168.10.6:9980/atopos-jy/core-coach-web.git
-git branch -M master
-git push -uf origin master
-```
-
-## Integrate with your tools
-
-- [ ] [Set up project integrations](http://192.168.10.6/atopos-jy/core-coach-web/-/settings/integrations)
-
-## Collaborate with your team
-
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
----
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-
-Choose a self-explaining name for your project.
-
-## Description
-
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-
-Show your appreciation to those who have contributed to the project.
-
-## License
-
-For open source projects, say how it is licensed.
-
-## Project status
-
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
-
-> > > > > > > 7c8707c284cb8ed2f2b3eb88f9fa04bb0ae1885e
+MIT

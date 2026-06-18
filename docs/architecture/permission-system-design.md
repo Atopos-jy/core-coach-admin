@@ -469,7 +469,7 @@ return (
 | `src/types/login.ts`               | 认证信息类型定义   |
 | `src/services/login.ts`            | 登录和认证服务     |
 | `src/utils/storage.ts`             | localStorage 操作  |
-| `permissions.md`                   | API 权限完整清单   |
+| `src/constants/permissions.ts`     | 权限码常量定义     |
 | `src/hooks/useColumnPermission.ts` | 表格列权限过滤     |
 
 ---
