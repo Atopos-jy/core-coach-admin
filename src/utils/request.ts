@@ -158,9 +158,15 @@ service.interceptors.response.use(
       return response;
     }
 
-    // 401 尝试刷新 token
-    if (code === 401 && getRefreshToken()) {
+    // 401 尝试刷新 token（刷新接口自身的 401 不再重试，直接跳转登录）
+    if (code === 401 && getRefreshToken() && !config._skipAuthRefresh) {
       return handleTokenRefresh(config);
+    }
+
+    // 401 且无 refresh token 或刷新接口本身 401，静默跳转登录
+    if (code === 401) {
+      redirectToLogin();
+      return Promise.reject(new Error('AUTH_REDIRECT'));
     }
 
     // 403 无权限
@@ -183,12 +189,16 @@ service.interceptors.response.use(
     return Promise.reject(new Error(errorMsg));
   },
   (error) => {
-    // HTTP 401 尝试刷新 token
-    if (error.response?.status === 401 && getRefreshToken()) {
+    // HTTP 401 尝试刷新 token（刷新接口自身的 401 不再重试，直接跳转登录）
+    if (
+      error.response?.status === 401 &&
+      getRefreshToken() &&
+      !error.config?._skipAuthRefresh
+    ) {
       return handleTokenRefresh(error.config);
     }
 
-    // HTTP 401 且无 refresh token，静默跳转登录
+    // HTTP 401 且无 refresh token 或刷新接口本身 401，静默跳转登录
     if (error.response?.status === 401) {
       redirectToLogin();
       return Promise.reject(new Error('AUTH_REDIRECT'));
