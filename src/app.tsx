@@ -101,6 +101,14 @@ export const onRouteChange = ({
   }
 };
 
+// 自定义无权限页面：直接跳转 /403 路由（该路由 layout:false，全屏无侧边栏）
+const UnAccessible: React.FC = () => {
+  useEffect(() => {
+    history.replace('/403');
+  }, []);
+  return null;
+};
+
 // 运行时 Layout 配置
 export const layout: RuntimeConfig['layout'] = () => {
   return {
@@ -126,6 +134,9 @@ export const layout: RuntimeConfig['layout'] = () => {
         }
       },
     },
+
+    // 无权限时渲染的自定义组件（替代 Umi 默认的 403 Result）
+    unAccessible: <UnAccessible />,
 
     childrenRender: (children: React.ReactNode) => (
       <>

@@ -19,42 +19,50 @@ export default () => {
   const hasPermission = (key: string): boolean => permissionSet.has(key);
 
   /**
-   * 检查用户是否可以访问指定菜单
-   * @param menuPath 菜单路径或菜单名称
-   *   - 菜单路径: '/user', '/dashboard', '/settings/role'
-   *   - 菜单名称: 'user', 'dashboard', 'role'
-   * @returns 是否有菜单访问权限
+   * 检查用户是否可以访问指定菜单/路由
+   * @param route Umi 传入的 IRoute 对象（access 守卫调用时传的是 route，不是 path 字符串）
+   * @returns 是否有访问权限
    *
-   * @example
-   * access.hasAccessMenu('user')          // ✅ true
-   * access.hasAccessMenu('/user')         // ✅ true
-   * access.hasAccessMenu('non-existent')  // ❌ false
+   * 匹配规则：
+   *   1. 精确匹配：route.path 或 name 在菜单树中
+   *   2. 动态路由匹配：去掉 :param 段后比对（'/user/detail/:id' → '/user/detail'）
+   *   3. 后代匹配：菜单中存在以该路径为前缀的子项（用于父级 redirect，如 '/game' → '/game/list'）
    */
-  const hasAccessMenu = (menuPath: string): boolean => {
-    // 规范化路径：移除前导 '/'
-    const normalizedPath = menuPath.startsWith('/') ? menuPath.slice(1) : menuPath;
+  const hasAccessMenu = (route: { path?: string; name?: string }): boolean => {
+    const routePath = route?.path || '';
+    if (!routePath) return true;
 
-    // 递归检查菜单树
-    const checkMenuTree = (menuList: AuthMenuItem[]): boolean => {
-      return menuList.some((menu) => {
-        // 匹配路由路径或菜单名称
-        const pathMatches = menu.route_path === `/${normalizedPath}`;
-        const nameMatches = menu.name === normalizedPath;
-
-        if (pathMatches || nameMatches) {
-          return true;
-        }
-
-        // 递归检查子菜单
-        if (menu.children && menu.children.length > 0) {
-          return checkMenuTree(menu.children);
-        }
-
-        return false;
+    // 收集菜单树中所有 route_path 和 name
+    const allPaths: string[] = [];
+    const allNames: string[] = [];
+    const collect = (menuList: AuthMenuItem[]) => {
+      menuList.forEach((menu) => {
+        if (menu.route_path) allPaths.push(menu.route_path);
+        if (menu.name) allNames.push(menu.name);
+        if (menu.children?.length) collect(menu.children);
       });
     };
+    collect(menus);
 
-    return checkMenuTree(menus);
+    // 1. 精确匹配
+    if (allPaths.includes(routePath) || allNames.includes(route.name || '')) {
+      return true;
+    }
+
+    // 2. 动态路由匹配：去掉 :param 段后比对
+    //    '/user/detail/:id' → '/user/detail'
+    const stripped = routePath.replace(/\/:[^/]+/g, '');
+    if (stripped !== routePath && allPaths.includes(stripped)) {
+      return true;
+    }
+
+    // 3. 后代匹配：菜单中存在以该路径为前缀的子项
+    //    '/game' → 菜单有 '/game/list'
+    if (allPaths.some((p) => p.startsWith(routePath + '/'))) {
+      return true;
+    }
+
+    return false;
   };
 
   return {
