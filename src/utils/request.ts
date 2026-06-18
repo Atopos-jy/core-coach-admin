@@ -169,10 +169,11 @@ service.interceptors.response.use(
       return Promise.reject(new Error('AUTH_REDIRECT'));
     }
 
-    // 403 无权限
+    // 403 无权限或业务禁止（优先显示后端返回的具体 message）
     if (code === 403) {
-      message.error('无权限访问该资源');
-      return Promise.reject(new Error('无权限访问'));
+      const msg = data.message || '无权限访问该资源';
+      message.error(msg);
+      return Promise.reject(new Error(msg));
     }
 
     // 500 服务器错误
@@ -204,10 +205,11 @@ service.interceptors.response.use(
       return Promise.reject(new Error('AUTH_REDIRECT'));
     }
 
-    // HTTP 403 无权限
+    // HTTP 403 无权限或业务禁止（优先显示后端返回的具体 message）
     if (error.response?.status === 403) {
-      message.error('无权限访问该资源');
-      return Promise.reject(new Error('无权限访问'));
+      const msg = error.response?.data?.message || '无权限访问该资源';
+      message.error(msg);
+      return Promise.reject(new Error(msg));
     }
 
     // HTTP 500 服务器错误

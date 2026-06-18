@@ -15,7 +15,7 @@ import React, { useRef, useState } from 'react';
 import CreationAddModal from './components/CreationAddModal';
 import QnAEditModal from './components/QnAEditModal';
 
-const PINNED_FLOW_ID = '7639722909792419886';
+const PINNED_DESCRIPTION = '基础问答';
 
 const SkillPage: React.FC = () => {
   const access = useAccess();
@@ -57,7 +57,7 @@ const SkillPage: React.FC = () => {
       search: false,
       render: (_, record) => (
         <Space size={4}>
-          {record.flow_id === PINNED_FLOW_ID && (
+          {record.description === PINNED_DESCRIPTION && (
             <VerticalAlignTopOutlined style={{ color: '#ff7a00' }} />
           )}
           <span>{record.flow_id}</span>
@@ -129,8 +129,12 @@ const SkillPage: React.FC = () => {
             <Popconfirm
               title="确认删除该技能？"
               onConfirm={async () => {
-                await removeFlow?.(record.id);
-                qnaActionRef.current?.reload();
+                try {
+                  await removeFlow?.(record.id);
+                  qnaActionRef.current?.reload();
+                } catch {
+                  // 错误提示已在 request 拦截器统一处理
+                }
               }}
             >
               <Button type="link" danger size="small" icon={<DeleteOutlined />}>
@@ -176,8 +180,12 @@ const SkillPage: React.FC = () => {
             <Popconfirm
               title="确认删除该技能？"
               onConfirm={async () => {
-                await removeFlow?.(record.id);
-                creationActionRef.current?.reload();
+                try {
+                  await removeFlow?.(record.id);
+                  creationActionRef.current?.reload();
+                } catch {
+                  // 错误提示已在 request 拦截器统一处理
+                }
               }}
             >
               <Button type="link" danger size="small" icon={<DeleteOutlined />}>
@@ -199,7 +207,11 @@ const SkillPage: React.FC = () => {
       type: '1',
     });
     const sorted = [...(result?.data ?? [])].sort((a, b) =>
-      a.flow_id === PINNED_FLOW_ID ? -1 : b.flow_id === PINNED_FLOW_ID ? 1 : 0,
+      a.description === PINNED_DESCRIPTION
+        ? -1
+        : b.description === PINNED_DESCRIPTION
+        ? 1
+        : 0,
     );
     return { data: sorted, success: true, total: result?.total ?? 0 };
   };
