@@ -4,7 +4,7 @@ import { UploadOutlined } from '@ant-design/icons';
 import type { ProFormInstance } from '@ant-design/pro-components';
 import {
   ModalForm,
-  ProFormSelect,
+  ProFormSwitch,
   ProFormText,
 } from '@ant-design/pro-components';
 import type { UploadFile } from 'antd';
@@ -53,6 +53,7 @@ const EditModal: React.FC<EditModalProps> = ({
   const handleReset = () => {
     setFileList([]);
     setUploadResult(null);
+    formRef.current?.resetFields();
   };
 
   return (
@@ -101,14 +102,14 @@ const EditModal: React.FC<EditModalProps> = ({
         disabled
       />
       {!record && (
-        <ProFormSelect
+        <ProFormSwitch
           name="status"
           label="状态"
-          options={[
-            { label: '启用', value: 1 },
-            { label: '禁用', value: 0 },
-          ]}
-          rules={[{ required: true }]}
+          checkedChildren="启用"
+          unCheckedChildren="禁用"
+          valuePropName="checked"
+          getValueFromEvent={(checked) => (checked ? 1 : 0)}
+          initialValue={1}
         />
       )}
       {!record && (
@@ -118,7 +119,7 @@ const EditModal: React.FC<EditModalProps> = ({
           fileList={fileList}
           beforeUpload={(file) => {
             if (file.size > 30 * 1024 * 1024) {
-              message.error('文件大小不能超过30MB');
+              message.error('文件大小不能超过15MB');
               return false;
             }
             setFileList([file]);
@@ -132,7 +133,7 @@ const EditModal: React.FC<EditModalProps> = ({
           }}
         >
           <Button icon={<UploadOutlined />} loading={uploading}>
-            {uploadResult ? '重新上传' : '选择音乐文件 (MP3, 最大30MB)'}
+            {uploadResult ? '重新上传' : '选择音乐文件 (MP3, 最大15MB)'}
           </Button>
         </Upload>
       )}
