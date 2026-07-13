@@ -1,17 +1,20 @@
-// src/types/dashboard.ts
-
+/** 数据看板统计 */
 export interface DashboardStats {
-  totalCoaches: number;
-  levelDistribution: { name: string; value: number }[];
-  todayActive: number;
-  coachCountByStore: { name: string; value: number }[];
+  coach_count: number;
+  today_active: number;
+  paid_member_count: number;
+  new_users_today: number;
 }
+
+/** 快捷操作 */
 export interface QuickAction {
   icon: React.ReactNode;
   title: string;
   value: string;
   path: string;
 }
+
+/** 时间线项目 */
 export interface TimelineItem {
   event: string;
   time: string;

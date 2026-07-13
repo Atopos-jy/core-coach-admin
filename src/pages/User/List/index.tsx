@@ -1,28 +1,25 @@
 /**
- * 文件名: src/pages/User/List/index.tsx
- * 功能: 用户管理列表页面
- * 所属模块: 用户管理
- * 核心作用: 展示用户列表、管理用户权限状态、批量操作、导出数据
+ * 用户管理列表页面
  */
-
-import { exportCoachList } from '@/services/user';
-import type { CoachListParams, UserInfo } from '@/types';
-import {
-  DeleteOutlined,
-  DownloadOutlined,
-  EditOutlined,
-  EyeOutlined,
-} from '@ant-design/icons';
-import type { ActionType, ProColumns } from '@ant-design/pro-components';
+import { useColumnPermission } from '@/hooks';
+import type { UserItem, UserListParams } from '@/types';
+import { DeleteOutlined, EditOutlined, EyeOutlined } from '@ant-design/icons';
+import type {
+  ActionType,
+  ProColumns,
+  ProFormInstance,
+} from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
-import { useModel, useNavigate } from '@umijs/max';
+import { useAccess, useModel, useNavigate, useSearchParams } from '@umijs/max';
 import { Avatar, Button, Modal, Switch, Tag, message } from 'antd';
 import dayjs from 'dayjs';
 import React, { useEffect, useRef, useState } from 'react';
 import EditModal from '../components/EditModal';
 
-const CoachList: React.FC = () => {
+const UserList: React.FC = () => {
+  const access = useAccess();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { tagList, fetchTagList } = useModel('tag');
   const {
     userList,
@@ -32,60 +29,67 @@ const CoachList: React.FC = () => {
     removeUser,
   } = useModel('user');
   const actionRef = useRef<ActionType>();
+  const formRef = useRef<ProFormInstance>();
   const [editModalVisible, setEditModalVisible] = useState(false);
-  const [editUserId, setEditUserId] = useState<number | null>(null);
+  const [editUserRecord, setEditUserRecord] = useState<UserItem | null>(null);
   const [batchModalVisible, setBatchModalVisible] = useState(false);
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
   const [batchStatus, setBatchStatus] = useState<number | null>(null);
 
-  // 初始化时加载标签列表
   useEffect(() => {
-    fetchTagList({ current: 1, pageSize: 100 });
+    if (access.hasPermission('admin:tag:list')) {
+      fetchTagList({ current: 1, pageSize: 100 });
+    }
   }, []);
 
-  const handleEdit = (record: UserInfo) => {
-    setEditUserId(record.id);
+  // 从 URL 参数初始化搜索条件
+  useEffect(() => {
+    const tagId = searchParams.get('tag_id');
+    if (tagId && formRef.current) {
+      formRef.current.setFieldsValue({ tag_id: Number(tagId) });
+      formRef.current.submit();
+    }
+  }, [searchParams]);
+
+  const handleEdit = (record: UserItem) => {
+    setEditUserRecord(record);
     setEditModalVisible(true);
   };
 
   const handleEditSuccess = () => {
     setEditModalVisible(false);
-    setEditUserId(null);
+    setEditUserRecord(null);
     actionRef.current?.reload();
   };
 
   const handleEditCancel = () => {
     setEditModalVisible(false);
-    setEditUserId(null);
+    setEditUserRecord(null);
   };
 
-  const handleDelete = (record: UserInfo) => {
+  const handleDelete = (record: UserItem) => {
     Modal.confirm({
       title: '确认删除',
-      content: `确定要删除用户"${record.nickname}"吗？此操作不可恢复。`,
+      content: `确定要删除用户"${record.nick_name}"吗？此操作不可恢复。`,
       okText: '确定',
       cancelText: '取消',
       okButtonProps: { danger: true },
       onOk: async () => {
-        await removeUser(record.id);
-        actionRef.current?.reload();
+        try {
+          await removeUser(record.id);
+          actionRef.current?.reload();
+        } catch {
+          // 错误提示已在 request 拦截器统一处理
+        }
       },
     });
   };
 
-  /**
-   * 处理用户权限状态切换
-   *
-   * 权限状态含义：
-   * - 启用（1）：用户可正常使用当前绑定标签的所有功能
-   * - 禁用（0）：用户仍可登录，但无法使用任何标签功能（冻结所有能力）
-   */
-  const handleStatusChange = async (record: UserInfo, newStatus: number) => {
-    // 如果要禁用用户权限，显示确认对话框
+  const handleStatusChange = async (record: UserItem, newStatus: number) => {
     if (newStatus === 0) {
       Modal.confirm({
         title: '确认禁用用户权限',
-        content: `禁用用户"${record.nickname}"的权限后，用户仍可登录系统，但无法使用该标签下的小程序功能。确定要继续吗？`,
+        content: `禁用用户"${record.nick_name}"的权限后，用户仍可登录系统，但无法使用小程序功能。确定要继续吗？`,
         okText: '确定禁用',
         cancelText: '取消',
         okButtonProps: { danger: true },
@@ -93,29 +97,28 @@ const CoachList: React.FC = () => {
           try {
             await updateUserPermissionStatus(record.id, newStatus as 0 | 1);
             actionRef.current?.reload();
-          } catch (error) {
-            // 错误已在 model 中处理
+            if (access.hasPermission('admin:tag:list')) {
+              fetchTagList({ current: 1, pageSize: 100 });
+            }
+          } catch {
+            // 错误提示已在 request 拦截器统一处理
           }
         },
       });
       return;
     }
 
-    // 如果要启用用户权限，需要检查关联的标签是否有效
     if (newStatus === 1) {
-      // 获取用户关联的标签
-      const tag = record.tagId
-        ? tagList.find((t) => t.id === record.tagId)
+      const tag = record.tag_id
+        ? tagList.find((t) => t.id === record.tag_id)
         : null;
 
-      // 用户有关联标签，但标签已被删除
-      if (record.tagId && !tag) {
+      if (record.tag_id && !tag) {
         message.error('无法启用：关联的标签已删除。请先更新用户的标签。');
         return;
       }
 
-      // 用户有关联标签，但标签已禁用
-      if (record.tagId && tag && tag.status === 0) {
+      if (record.tag_id && tag && tag.status === 0) {
         message.error(
           '无法启用：关联的标签已禁用。请先启用标签或更新用户的标签。',
         );
@@ -123,62 +126,55 @@ const CoachList: React.FC = () => {
       }
     }
 
-    await updateUserPermissionStatus(record.id, newStatus as 0 | 1);
-    actionRef.current?.reload();
+    try {
+      await updateUserPermissionStatus(record.id, newStatus as 0 | 1);
+      actionRef.current?.reload();
+      if (access.hasPermission('admin:tag:list')) {
+        fetchTagList({ current: 1, pageSize: 100 });
+      }
+    } catch {
+      // 错误提示已在 request 拦截器统一处理
+    }
   };
 
-  const columns: ProColumns<UserInfo>[] = [
+  const { filterColumns } = useColumnPermission({
+    status: 'admin:user:status',
+    option: ['admin:user:detail', 'admin:user:update', 'admin:user:delete'],
+  });
+
+  const allColumns: ProColumns<UserItem>[] = [
     {
       title: '用户ID',
-      dataIndex: 'id',
+      dataIndex: 'account',
       width: 100,
     },
     {
       title: '头像',
-      dataIndex: 'avatar',
+      dataIndex: 'avatar_url',
       width: 80,
       search: false,
-      render: (_, record) => <Avatar src={record.avatar} size={40} />,
+      render: (_, record) => <Avatar src={record.avatar_url} size={40} />,
     },
     {
       title: '昵称',
-      dataIndex: 'nickname',
+      dataIndex: 'nick_name',
       width: 120,
     },
     {
       title: '会员标签',
-      dataIndex: 'tagId',
+      dataIndex: 'tag_id',
       width: 120,
+      valueType: 'select',
+      fieldProps: {
+        options: tagList.map((tag) => ({ label: tag.tag_name, value: tag.id })),
+        allowClear: true,
+        placeholder: '请选择标签',
+      },
       render: (_, record) => {
-        if (!record.tagId) return '-';
-        const tag = tagList.find((t) => t.id === record.tagId);
-
-        // 标签已被删除
-        if (!tag) {
-          return (
-            <Tag color="#d9d9d9" style={{ color: '#999' }}>
-              已删除
-            </Tag>
-          );
+        if (!record.tag_name || record.tag_name === '未设置') {
+          return <span className="text-gray-400">未设置</span>;
         }
-
-        // 标签已禁用（显示灰色，半透明）
-        if (tag.status === 0) {
-          return (
-            <Tag
-              color={tag.color}
-              style={{
-                opacity: 0.5,
-                filter: 'grayscale(50%)',
-              }}
-            >
-              {tag.name}
-            </Tag>
-          );
-        }
-
-        // 正常标签
-        return <Tag color={tag.color}>{tag.name}</Tag>;
+        return <Tag color={record.tag_color || '#999'}>{record.tag_name}</Tag>;
       },
     },
     {
@@ -196,6 +192,7 @@ const CoachList: React.FC = () => {
           checked={record.status === 1}
           checkedChildren="启用"
           unCheckedChildren="禁用"
+          disabled={!access.hasPermission('admin:user:status')}
           onChange={async (checked) => {
             await handleStatusChange(record, checked ? 1 : 0);
           }}
@@ -203,14 +200,39 @@ const CoachList: React.FC = () => {
       ),
     },
     {
+      title: '最大设备数',
+      dataIndex: 'max_login_count',
+      width: 100,
+      search: false,
+    },
+    {
+      title: '最后登录时间',
+      dataIndex: 'last_login_time',
+      width: 170,
+      search: false,
+      render: (_, record) =>
+        record.last_login_time
+          ? dayjs(record.last_login_time).format('YYYY-MM-DD HH:mm:ss')
+          : '-',
+    },
+    {
       title: '创建时间',
-      dataIndex: 'createdAt',
+      dataIndex: 'created_at',
       width: 180,
       valueType: 'dateRange',
       search: {
-        transform: (value) => ({ createdAtRange: value }),
+        transform: (value) => ({
+          start_date: value[0],
+          end_date: value[1],
+        }),
       },
-      render: (_, record) => record.createdAt || record.registerTime,
+      fieldProps: {
+        format: 'YYYY-MM-DD',
+      },
+      render: (_, record) =>
+        record.created_at
+          ? dayjs(record.created_at).format('YYYY-MM-DD HH:mm:ss')
+          : '-',
     },
     {
       title: '操作',
@@ -218,63 +240,53 @@ const CoachList: React.FC = () => {
       width: 200,
       fixed: 'right',
       render: (_, record) => [
-        <a
-          key="view"
-          onClick={() => navigate(`/user/detail/${record.id}`)}
-          style={{ color: '#1677ff' }}
-          onMouseEnter={(e) => (e.currentTarget.style.color = '#0d47a1')}
-          onMouseLeave={(e) => (e.currentTarget.style.color = '#1677ff')}
-        >
-          <EyeOutlined /> 查看
-        </a>,
-        <a
-          key="edit"
-          onClick={() => handleEdit(record)}
-          style={{ color: '#fa8c16' }}
-          onMouseEnter={(e) => (e.currentTarget.style.color = '#c46210')}
-          onMouseLeave={(e) => (e.currentTarget.style.color = '#fa8c16')}
-        >
-          <EditOutlined /> 编辑
-        </a>,
-        <a
-          key="delete"
-          onClick={() => handleDelete(record)}
-          style={{ color: '#ff4d4f' }}
-          onMouseEnter={(e) => (e.currentTarget.style.color = '#cf1322')}
-          onMouseLeave={(e) => (e.currentTarget.style.color = '#ff4d4f')}
-        >
-          <DeleteOutlined /> 删除
-        </a>,
+        access.hasPermission('admin:user:detail') && (
+          <a
+            key="view"
+            onClick={() => navigate(`/user/detail/${record.id}`)}
+            style={{ color: '#1677ff' }}
+          >
+            <EyeOutlined /> 查看
+          </a>
+        ),
+        access.hasPermission('admin:user:update') && (
+          <a
+            key="edit"
+            onClick={() => handleEdit(record)}
+            style={{ color: '#fa8c16' }}
+          >
+            <EditOutlined /> 编辑
+          </a>
+        ),
+        access.hasPermission('admin:user:delete') && (
+          <a
+            key="delete"
+            onClick={() => handleDelete(record)}
+            style={{ color: '#ff4d4f' }}
+          >
+            <DeleteOutlined /> 删除
+          </a>
+        ),
       ],
     },
   ];
 
-  /**
-   * 批量修改用户权限状态
-   *
-   * 校验规则：
-   * - 批量启用时：检查所有选中用户的标签是否有效
-   * - 批量禁用时：直接禁用，无需检查标签状态
-   */
+  const columns = filterColumns(allColumns);
+
   const handleBatchUpdateStatus = async () => {
     if (batchStatus === null) {
       message.error('请选择要修改的状态');
       return;
     }
 
-    // 如果要批量启用用户权限，需要检查所有选中用户的标签有效性
     if (batchStatus === 1) {
       const invalidUsers = selectedRowKeys.filter((key) => {
-        const user = userList.find((u: UserInfo) => u.id === key);
+        const user = userList.find((u) => u.id === key);
         if (!user) return false;
-
-        // 检查用户关联的标签是否有效
-        const tag = user.tagId
-          ? tagList.find((t) => t.id === user.tagId)
+        const tag = user.tag_id
+          ? tagList.find((t) => t.id === user.tag_id)
           : null;
-
-        // 用户有关联标签，但标签已被删除或已禁用
-        return user.tagId && (!tag || tag.status === 0);
+        return user.tag_id && (!tag || tag.status === 0);
       });
 
       if (invalidUsers.length > 0) {
@@ -285,59 +297,54 @@ const CoachList: React.FC = () => {
       }
     }
 
-    await batchUpdateUserPermissionStatus(
-      selectedRowKeys as number[],
-      batchStatus as 0 | 1,
-    );
-    setBatchModalVisible(false);
-    setBatchStatus(null);
-    setSelectedRowKeys([]);
-    actionRef.current?.reload();
-  };
-
-  const handleExport = async () => {
     try {
-      const params: CoachListParams = {};
-      const res = await exportCoachList(params);
-      const blob = new Blob([res as any], { type: 'application/vnd.ms-excel' });
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `教练列表_${dayjs().format('YYYYMMDD')}.xlsx`;
-      a.click();
-      window.URL.revokeObjectURL(url);
-      message.success('导出成功');
-    } catch (error) {
-      console.error('导出失败');
+      await batchUpdateUserPermissionStatus(
+        selectedRowKeys as number[],
+        batchStatus as 0 | 1,
+      );
+      setBatchModalVisible(false);
+      setBatchStatus(null);
+      setSelectedRowKeys([]);
+      actionRef.current?.reload();
+      if (access.hasPermission('admin:tag:list')) {
+        fetchTagList({ current: 1, pageSize: 100 });
+      }
+    } catch {
+      // 错误提示已在 request 拦截器统一处理
     }
   };
 
   return (
     <PageContainer>
-      <ProTable<UserInfo>
-        headerTitle="教练列表"
+      <ProTable<UserItem>
+        headerTitle="用户列表"
         actionRef={actionRef}
+        formRef={formRef}
         rowKey="id"
+        debounceTime={300}
         search={{ labelWidth: 'auto' }}
         toolBarRender={() => [
-          <Button
-            key="batch"
-            type="primary"
-            disabled={selectedRowKeys.length === 0}
-            onClick={() => setBatchModalVisible(true)}
-          >
-            批量修改权限状态
-          </Button>,
-          <Button
-            key="export"
-            icon={<DownloadOutlined />}
-            onClick={handleExport}
-          >
-            导出Excel
-          </Button>,
+          access.hasPermission('admin:user:status') && (
+            <Button
+              key="batch"
+              type="primary"
+              disabled={selectedRowKeys.length === 0}
+              onClick={() => setBatchModalVisible(true)}
+            >
+              批量修改权限状态
+            </Button>
+          ),
         ]}
         request={async (params) => {
-          const res = await fetchUserList(params as CoachListParams);
+          const queryParams: UserListParams = {
+            page: params.current,
+            page_size: params.pageSize,
+            nick_name: params.nick_name,
+            tag_id: params.tag_id,
+            start_date: params.start_date,
+            end_date: params.end_date,
+          };
+          const res = await fetchUserList(queryParams);
           return { data: res.data, success: true, total: res.total };
         }}
         columns={columns}
@@ -349,7 +356,7 @@ const CoachList: React.FC = () => {
 
       <EditModal
         visible={editModalVisible}
-        userId={editUserId}
+        userRecord={editUserRecord}
         onCancel={handleEditCancel}
         onSuccess={handleEditSuccess}
       />
@@ -363,7 +370,7 @@ const CoachList: React.FC = () => {
           setBatchStatus(null);
         }}
       >
-        <p>已选择 {selectedRowKeys.length} 位教练</p>
+        <p>已选择 {selectedRowKeys.length} 位用户</p>
         <div style={{ marginTop: 16 }}>
           <label style={{ display: 'block', marginBottom: 8 }}>
             选择权限状态：
@@ -380,4 +387,4 @@ const CoachList: React.FC = () => {
   );
 };
 
-export default CoachList;
+export default UserList;

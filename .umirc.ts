@@ -6,7 +6,8 @@ export default defineConfig({
    * 根据不同环境加载对应的 .env 文件
    */
   define: {
-    'process.env.API_BASE_URL': process.env.API_BASE_URL || '/api',
+    'process.env.API_BASE_URL': process.env.API_BASE_URL || '',
+    'process.env.API_PREFIX': process.env.API_PREFIX || '/api/v1',
     'process.env.API_TIMEOUT': process.env.API_TIMEOUT || '10000',
     'process.env.APP_TITLE': process.env.APP_TITLE || 'React Admin',
     'process.env.MOCK': process.env.MOCK || 'false',
@@ -37,56 +38,48 @@ export default defineConfig({
       name: '数据看板',
       icon: 'DashboardOutlined',
       component: './Dashboard',
+      access: 'hasAccessMenu',
     },
     {
       path: '/user',
       name: '用户管理',
       icon: 'TeamOutlined',
       component: './User/List',
+      access: 'hasAccessMenu',
     },
     {
       path: '/user/detail/:id',
       name: '用户详情',
       component: './User/Detail',
       hideInMenu: true,
+      access: 'hasAccessMenu',
     },
     {
       path: '/tag',
       name: '会员等级管理',
       icon: 'TagsOutlined',
       component: './Tag',
+      access: 'hasAccessMenu',
     },
     {
       path: '/skill',
       name: '小程序技能管理',
-      icon: 'TagsOutlined',
+      icon: 'BuildOutlined',
       component: './Skill',
+      access: 'hasAccessMenu',
     },
     {
       path: '/action',
       name: '动作库管理',
       icon: 'ThunderboltOutlined',
-      routes: [
-        {
-          path: '/action',
-          redirect: '/action/list',
-        },
-        {
-          path: '/action/list',
-          name: '动作列表',
-          component: './Action/List',
-        },
-        {
-          path: '/action/props',
-          name: '道具管理',
-          component: './Action/Props',
-        },
-      ],
+      component: './Action',
+      access: 'hasAccessMenu',
     },
     {
       path: '/game',
       name: '游戏管理',
       icon: 'PlayCircleOutlined',
+      access: 'hasAccessMenu',
       routes: [
         {
           path: '/game',
@@ -96,36 +89,48 @@ export default defineConfig({
           path: '/game/list',
           name: '游戏列表',
           component: './Game/List',
+          access: 'hasAccessMenu',
+        },
+        {
+          path: '/game/admin',
+          name: '管理员收藏',
+          component: './Game/Admin',
+          access: 'hasAccessMenu',
         },
         {
           path: '/game/property',
-          name: '游戏属性',
+          name: '游戏类型',
           component: './Game/Property',
+          access: 'hasAccessMenu',
         },
       ],
     },
     {
-      path: '/lesson',
-      name: '教案管理',
-      icon: 'FileTextOutlined',
-      component: './Lesson',
+      path: '/game/detail/:id',
+      name: '游戏详情',
+      component: './Game/Detail',
+      hideInMenu: true,
+      access: 'hasAccessMenu',
     },
     {
       path: '/music',
       name: '音乐管理',
       icon: 'AudioOutlined',
       component: './Music',
+      access: 'hasAccessMenu',
     },
     {
       path: '/log',
       name: '操作日志',
       icon: 'HistoryOutlined',
       component: './Log',
+      access: 'hasAccessMenu',
     },
     {
       path: '/settings',
       name: '系统设置',
       icon: 'SettingOutlined',
+      access: 'hasAccessMenu',
       routes: [
         {
           path: '/settings',
@@ -135,26 +140,25 @@ export default defineConfig({
           path: '/settings/admin',
           name: '管理员管理',
           component: './Settings/Admin',
+          access: 'hasAccessMenu',
         },
         {
           path: '/settings/role',
           name: '角色管理',
           component: './Settings/Role',
+          access: 'hasAccessMenu',
         },
         {
           path: '/settings/menu',
           name: '菜单管理',
           component: './Settings/Menu',
+          access: 'hasAccessMenu',
         },
         {
-          path: '/settings/config',
-          name: '系统配置',
-          component: './Settings/Config',
-        },
-        {
-          path: '/settings/security',
-          name: '安全设置',
-          component: './Settings/Security',
+          path: '/settings/api-permission',
+          name: 'API权限管理',
+          component: './Settings/ApiPermission',
+          access: 'hasAccessMenu',
         },
       ],
     },
@@ -170,7 +174,29 @@ export default defineConfig({
       hideInMenu: true,
       component: './Access',
     },
+    {
+      path: '/403',
+      component: './Exception/403',
+      layout: false,
+    },
+    {
+      path: '/500',
+      component: './Exception/500',
+      layout: false,
+    },
+    {
+      path: '*',
+      component: './Exception/404',
+      layout: false,
+    },
   ],
+  proxy: {
+    '/api': {
+      target: 'http://192.168.10.7:85',
+      changeOrigin: true,
+      timeout: 30000,
+    },
+  },
 
   npmClient: 'pnpm',
 });

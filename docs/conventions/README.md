@@ -4,17 +4,19 @@
 
 ```
 src/
-├── config/        # 配置文件（请求配置、主题配置）
+├── config/        # 配置文件（主题配置）
 ├── components/    # 公共组件（可复用）
-├── constants/     # 常量定义
+├── constants/     # 常量定义（权限码、日志字段映射等）
+├── hooks/         # 自定义 Hooks
 ├── models/        # 全局状态（Umi Model）
 ├── pages/         # 页面组件
 ├── services/      # API 接口封装
+├── router/        # 路由辅助
 ├── types/         # TypeScript 类型定义
-├── utils/         # 工具函数
+├── utils/         # 工具函数（http / request / auth / storage / menu 等）
 ├── access.ts      # 权限配置
-├── app.ts         # 运行时配置
-└── global.css     # 全局样式
+├── app.tsx        # 运行时配置（layout / 路由守卫 / 初装）
+└── global.css     # 全局样式 + Tailwind 入口 + CSS 变量
 ```
 
 ## 命名规范
@@ -22,7 +24,7 @@ src/
 | 类型           | 规范       | 示例                        |
 | -------------- | ---------- | --------------------------- |
 | 文件夹（页面） | 大驼峰     | `User/List`                 |
-| 文件夹（组件） | 大驼峰     | `Guide`                     |
+| 文件夹（组件） | 大驼峰     | `HeaderActions`             |
 | 文件           | 小驼峰     | `index.tsx`, `request.ts`   |
 | 组件           | 大驼峰     | `UserList`, `CoachDetail`   |
 | 变量           | 小驼峰     | `userInfo`, `levelList`     |
@@ -36,11 +38,11 @@ src/
 // .umirc.ts
 {
   path: '/user',
-  name: '教练管理',      // 必须：菜单显示名称
-  icon: 'TeamOutlined',  // 必须：菜单图标
-  component: './User',   // 必须：组件路径
-  hideInMenu: false,     // 可选：是否隐藏菜单
-  access: 'canAdmin',    // 可选：权限控制
+  name: '用户管理',        // 必须：菜单显示名称
+  icon: 'TeamOutlined',    // 必须：菜单图标
+  component: './User/List',// 必须：组件路径
+  hideInMenu: false,       // 可选：是否隐藏菜单
+  access: 'canAdmin',      // 可选：权限控制
 }
 ```
 
@@ -168,12 +170,12 @@ const watchedColor = Form.useWatch('color', form);
 // ✅ 优先使用 Tailwind 类名
 <div className="flex gap-4 p-6 bg-white rounded-lg">
 
-// ✅ 使用已配置的主题色 token（tailwind.config.js 中定义）
+// ✅ 使用 tailwind.config.js 中定义的主题色 token
 <span className="text-primary">主题色文字</span>
 <div className="bg-primary">主题色背景</div>
 
-// ✅ 使用 global.less 中定义的 CSS 变量（用于 Ant Design 组件覆盖等无法用 Tailwind 的场景）
-// global.less 中已定义：--primary-color, --primary-color-hover, --text-primary 等
+// ✅ 使用 global.css 中定义的 CSS 变量（用于 Ant Design 组件覆盖等无法用 Tailwind 的场景）
+// global.css 中已定义：--primary-color, --primary-color-hover, --text-primary 等
 
 // ✅ 使用 src/config/theme.ts 中的常量（用于 ConfigProvider Design Token）
 import { loginDarkToken, PRIMARY_COLOR } from '@/config/theme';
@@ -185,20 +187,21 @@ import { loginDarkToken, PRIMARY_COLOR } from '@/config/theme';
 // ✅ 动态值确实无法用 Tailwind 时，才允许内联样式
 <div style={{ width: dynamicWidth }}>  // 可接受
 
-// ❌ 避免使用 CSS Modules（*.module.less / *.module.css）
-// import styles from './index.module.less';  // 避免使用
+// ✅ 复杂布局使用 CSS Modules（.module.css，camelCase 导出）
+import styles from './index.module.css';
+<div className={styles.complexLayout}>
 
-// ✅ 需要覆盖 Ant Design 组件样式时，在 global.less 中用 :global() 选择器
-// global.less:
-// .ant-btn-primary { ... }
+// ✅ 需要覆盖 Ant Design 组件样式时，在 global.css 中用 :global() 选择器
+// global.css:
+// :global(.ant-btn-primary) { ... }
 ```
 
 **样式优先级（从高到低）：**
 
 1. **Tailwind 类名**（首选，覆盖 90% 场景）
-2. **global.less 全局类**（用于跨页面复用的自定义类，如 `.login-forgot-link`）
-3. **内联 style**（仅限动态计算值，禁止硬编码颜色/间距）
-4. **CSS Modules**（不推荐，仅在极复杂布局且 Tailwind 无法满足时使用）
+2. **global.css 全局类**（用于跨页面复用的自定义类，如 `.login-forgot-link`）
+3. **CSS Modules（`.module.css`）**（极复杂布局且 Tailwind 无法满足时使用）
+4. **内联 style**（仅限动态计算值，禁止硬编码颜色/间距）
 
 **主题色使用规则：**
 
@@ -207,7 +210,7 @@ import { loginDarkToken, PRIMARY_COLOR } from '@/config/theme';
 | 文字颜色 | `className="text-primary"` | `style={{ color: '#FF7A00' }}` |
 | 背景颜色 | `className="bg-primary"` | `style={{ background: '#FF7A00' }}` |
 | ConfigProvider token | `import { PRIMARY_COLOR } from '@/config/theme'` | 直接写 `'#FF7A00'` |
-| Ant Design 组件覆盖 | `global.less` 中用 CSS 变量 | 组件内写内联样式 |
+| Ant Design 组件覆盖 | `global.css` 中用 CSS 变量 | 组件内写内联样式 |
 
 ## 类型规范
 

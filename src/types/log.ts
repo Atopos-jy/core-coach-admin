@@ -1,22 +1,34 @@
-import { PageParams } from './api';
-
-/**
- * 系统日志相关类型
- */
-
+/** 操作日志信息 */
 export interface LogInfo {
   id: number;
-  operator: string;
-  operatorId: number;
-  actionType: string;
-  targetType: string;
-  targetName: string;
-  detail: string;
-  createTime: string;
+  operator_name: string;
+  operator_id: number;
+  operator_avatar?: string;
+  action: string;
+  method: string;
+  path: string;
+  ip: string;
+  resource_type: string;
+  resource_id: string;
+  status: string;
+  created_at: string;
+  request_data?: string;
 }
 
-export interface LogListParams extends PageParams {
-  actionType?: string;
-  operator?: string;
-  timeRange?: [string, string];
+/** 日志列表查询参数 */
+export interface LogListParams {
+  action?: string;
+  date?: string;
+  operator_name?: string;
+  page?: number;
+  page_size?: number;
+  resource_type?: string;
+}
+
+/** 日志列表响应 */
+export interface LogListData {
+  list: LogInfo[];
+  total: number;
+  page: number;
+  page_size: number;
 }

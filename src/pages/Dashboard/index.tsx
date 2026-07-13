@@ -1,60 +1,93 @@
-import { getDashboardStats, getDashboardTimeline } from '@/services/dashboard';
-import type { DashboardStats, TimelineItem } from '@/types';
+import { formatRequestData } from '@/constants/logFieldMap';
+import { useAsyncEffect } from '@/hooks';
+import { getDashboardStats, getTimeline } from '@/services/dashboard';
+import type { DashboardStats, LogInfo } from '@/types';
 import {
   CrownOutlined,
-  ThunderboltOutlined,
+  FireOutlined,
+  ThunderboltFilled,
   UserAddOutlined,
   UserOutlined,
 } from '@ant-design/icons';
 import { PageContainer, ProCard } from '@ant-design/pro-components';
-import { useModel, useNavigate } from '@umijs/max';
-import { Button, Col, Row, Statistic, Timeline } from 'antd';
+import { useAccess, useModel, useNavigate } from '@umijs/max';
+import {
+  Avatar,
+  Button,
+  Col,
+  Row,
+  Skeleton,
+  Statistic,
+  Tag,
+  Timeline,
+} from 'antd';
+import dayjs from 'dayjs';
+import 'dayjs/locale/zh-cn';
+import relativeTime from 'dayjs/plugin/relativeTime';
 import React, { useEffect, useState } from 'react';
 import Quick from './components/Quick';
-//导入图表
-import bgIcon1 from './icons/icon-1.svg';
-import bgIcon2 from './icons/icon-2.svg';
-import bgIcon3 from './icons/icon-3.svg';
-import bgIcon4 from './icons/icon-4.svg';
+
+dayjs.extend(relativeTime);
+dayjs.locale('zh-cn');
+
+const STAT_CARDS = [
+  {
+    title: '用户总数',
+    key: 'coach_count' as const,
+    icon: <UserOutlined />,
+    bgIcon: <ThunderboltFilled />,
+    color: '#f40a25ff',
+  },
+  {
+    title: '今日活跃用户',
+    key: 'today_active' as const,
+    icon: <FireOutlined />,
+    bgIcon: <ThunderboltFilled />,
+    color: '#FF9A2A',
+  },
+  {
+    title: '享有会员总数',
+    key: 'paid_member_count' as const,
+    icon: <CrownOutlined />,
+    bgIcon: <ThunderboltFilled />,
+    color: '#1677FF',
+  },
+  {
+    title: '新增用户',
+    key: 'new_users_today' as const,
+    icon: <UserAddOutlined />,
+    bgIcon: <ThunderboltFilled />,
+    color: '#52C41A',
+  },
+];
+
 const Dashboard: React.FC = () => {
   //获取数据
   const [safeStats, setSafeStats] = useState<DashboardStats>({
-    totalCoaches: 0,
-    levelDistribution: [],
-    todayActive: 0,
-    coachCountByStore: [],
+    coach_count: 0,
+    today_active: 0,
+    paid_member_count: 0,
+    new_users_today: 0,
   });
 
   const { initialState } = useModel('@@initialState');
   const currentUser = initialState?.currentUser;
+  const access = useAccess();
 
-  const fetchDashboardStats = async () => {
-    try {
-      const res = await getDashboardStats();
-      setSafeStats(res);
-    } catch (error) {
-      console.log('获取数据失败', error);
-    }
-  };
+  useAsyncEffect(
+    () => getDashboardStats(),
+    [],
+    (res) => setSafeStats(res),
+    (error) => console.log('获取数据失败', error),
+  );
 
-  useEffect(() => {
-    fetchDashboardStats();
-  }, []);
+  const [logList, setLogList] = useState<LogInfo[]>([]);
 
-  // ✅ 获取时间线数据
-  const [safeTimeline, setSafeTimeline] = useState<TimelineItem[]>([]);
-  const fetchDashboardTimeline = async () => {
-    try {
-      const res = await getDashboardTimeline();
-      setSafeTimeline(res);
-    } catch (error) {
-      console.log('获取数据失败', error);
-    }
-  };
-
-  useEffect(() => {
-    fetchDashboardTimeline();
-  }, []);
+  useAsyncEffect(
+    () => getTimeline({ page: 1, page_size: 10 }),
+    [],
+    (res) => setLogList(res.list || []),
+  );
   const navigate = useNavigate();
   // 获取现在的时间
   const now = new Date();
@@ -65,146 +98,90 @@ const Dashboard: React.FC = () => {
     day: 'numeric',
   };
   const formattedDate = now.toLocaleDateString('zh-CN', options);
+
+  const welcomeText = ` 欢迎回来👏${currentUser?.username} ！！！今天是：${formattedDate}`;
+  const [displayedText, setDisplayedText] = useState('');
+
+  useEffect(() => {
+    setDisplayedText(''); // 重置
+    if (!welcomeText) return;
+
+    let cancelled = false;
+
+    const tick = (index: number) => {
+      if (cancelled || index >= welcomeText.length) return;
+      setDisplayedText(welcomeText.slice(0, index + 1));
+      setTimeout(() => tick(index + 1), 60);
+    };
+
+    tick(0);
+    return () => {
+      cancelled = true;
+    };
+  }, [welcomeText]);
+
   return (
     <PageContainer breadcrumbRender={() => null}>
       <div className="flex flex-col gap-4">
-        <ProCard
-          style={{
-            position: 'relative',
-            backgroundImage: `url(${bgIcon1})`,
-            backgroundRepeat: 'no-repeat',
-            borderRadius: '8px',
-            backgroundPosition: 'right -20px bottom -20px',
-            backgroundSize: '50px 80px',
-            backgroundColor: 'rgb(230, 247, 255)',
-          }}
-        >
-          <div>
-            <span>
-              欢迎回来 {currentUser?.username || currentUser?.nickname}
-              ！！！今天是：{formattedDate}
+        <div>
+          <span style={{ color: '#333', fontSize: '18px', fontWeight: 500 }}>
+            {displayedText}
+            <span
+              style={{
+                borderRight: '2px solid #333',
+                animation: 'blink 1s step-end infinite',
+              }}
+            >
+              &nbsp;
             </span>
-          </div>
-        </ProCard>
+          </span>
+
+          <style>{`
+            @keyframes blink {
+              from, to { border-color: transparent }
+              50% { border-color: #333; }
+            }
+          `}</style>
+        </div>
 
         {/* 第一行卡片 */}
         <Row gutter={[16, 16]}>
-          <Col span={6}>
-            <ProCard
-              style={{
-                position: 'relative',
-                backgroundImage: `url(${bgIcon1})`,
-                backgroundRepeat: 'no-repeat',
-                borderRadius: '8px',
-                backgroundPosition: 'right -20px bottom -20px',
-                backgroundSize: '50px 80px',
-                border: '2px solid #5fbaeb',
-              }}
-              hoverable
-            >
-              <Statistic
-                title="教练总数"
-                value={safeStats.totalCoaches}
-                prefix={<UserOutlined />}
-                styles={{
-                  title: {
-                    color: 'var(--text-primary)', // 使用全局 CSS 变量
-                    fontSize: '14px',
-                  },
-                  content: {
-                    color: '#5fbaeb',
-                  },
+          {STAT_CARDS.map((item) => (
+            <Col span={6} key={item.key}>
+              <ProCard
+                style={{
+                  position: 'relative',
+                  borderRadius: '8px',
+                  overflow: 'hidden',
+                  height: '130px',
                 }}
-              />
-            </ProCard>
-          </Col>
-          <Col span={6}>
-            <ProCard
-              style={{
-                position: 'relative',
-                backgroundImage: `url(${bgIcon2})`,
-                backgroundRepeat: 'no-repeat',
-                borderRadius: '8px',
-                backgroundPosition: 'right -20px bottom -20px',
-                backgroundSize: '50px 80px',
-                border: '2px solid #66f16f',
-              }}
-              hoverable
-            >
-              <Statistic
-                title="今日活跃教练"
-                value={safeStats.todayActive}
-                prefix={<ThunderboltOutlined />}
-                styles={{
-                  title: {
-                    color: 'var(--text-primary)', // 使用全局 CSS 变量
-                    fontSize: '14px',
-                  },
-                  content: {
-                    color: '#66f16f',
-                  },
-                }}
-              />
-            </ProCard>
-          </Col>
-          <Col span={6}>
-            <ProCard
-              style={{
-                position: 'relative',
-                backgroundImage: `url(${bgIcon3})`,
-                backgroundRepeat: 'no-repeat',
-                borderRadius: '8px',
-                backgroundPosition: 'right -20px bottom -20px',
-                backgroundSize: '50px 80px',
-                border: '2px solid #d37a70',
-              }}
-              hoverable
-            >
-              <Statistic
-                title="享有会员总数"
-                value={safeStats.levelDistribution.length}
-                prefix={<CrownOutlined />}
-                styles={{
-                  title: {
-                    color: 'var(--text-primary)', // 使用全局 CSS 变量
-                    fontSize: '14px',
-                  },
-                  content: {
-                    color: '#d37a70',
-                  },
-                }}
-              />
-            </ProCard>
-          </Col>
-          <Col span={6}>
-            <ProCard
-              style={{
-                position: 'relative',
-                backgroundImage: `url(${bgIcon4})`,
-                backgroundRepeat: 'no-repeat',
-                borderRadius: '8px',
-                backgroundPosition: 'right -20px bottom -20px',
-                backgroundSize: '50px 80px',
-                border: '2px solid #e9be69',
-              }}
-              hoverable
-            >
-              <Statistic
-                title="新增用户"
-                value={safeStats.levelDistribution.length}
-                prefix={<UserAddOutlined />}
-                styles={{
-                  title: {
-                    color: 'var(--text-primary)', // 使用全局 CSS 变量
-                    fontSize: '14px',
-                  },
-                  content: {
-                    color: '#e9be69',
-                  },
-                }}
-              />
-            </ProCard>
-          </Col>
+                hoverable
+              >
+                <div
+                  style={{
+                    position: 'absolute',
+                    right: -20,
+                    bottom: -30,
+                    opacity: 0.2,
+                    fontSize: 80,
+                    color: item.color,
+                  }}
+                >
+                  {item.bgIcon}
+                </div>
+                <div>
+                  <div style={{ fontSize: 15, marginBottom: 8 }}>
+                    {item.title}
+                  </div>
+                  <Statistic
+                    value={safeStats[item.key]}
+                    prefix={item.icon}
+                    valueStyle={{ fontSize: 28, color: item.color }}
+                  />
+                </div>
+              </ProCard>
+            </Col>
+          ))}
         </Row>
 
         {/* 第二行：左侧小卡片 + 右侧时间线 */}
@@ -217,36 +194,77 @@ const Dashboard: React.FC = () => {
               title={
                 <div className="flex items-center justify-between w-full">
                   <span>最新动态</span>
-                  <Button
-                    type="link"
-                    size="small"
-                    onClick={() => navigate('/Log')}
-                  >
-                    查看更多 →
-                  </Button>
+                  {access.hasPermission('admin:dashboard:timeline') && (
+                    <Button
+                      type="link"
+                      size="small"
+                      onClick={() => navigate('/Log')}
+                    >
+                      查看更多 →
+                    </Button>
+                  )}
                 </div>
               }
             >
-              <Timeline
-                items={safeTimeline.map((item) => ({
-                  children: (
-                    <div>
-                      <div>
-                        <img src="" alt={item.avatar} title="头像" />
-                      </div>
-                      <div>
-                        <div className="flex justify-between w-full mb-1">
-                          <span>{item.username}</span>
-                          <span>{item.event}</span>
-                          <span>{item.time}</span>
-                          <span>{item.state}</span>
+              {access.hasPermission('admin:dashboard:timeline') ? (
+                <Timeline
+                  items={logList.map((item) => ({
+                    children: (
+                      <div className="flex items-start gap-3">
+                        <Avatar
+                          size={32}
+                          src={item.operator_avatar}
+                          icon={<UserOutlined />}
+                        />
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className="text-gray-800 font-medium">
+                              {item.operator_name}
+                            </span>
+                            <Tag
+                              color={
+                                item.action === '新增'
+                                  ? 'green'
+                                  : item.action === '修改'
+                                  ? 'blue'
+                                  : 'red'
+                              }
+                            >
+                              {item.action}
+                            </Tag>
+                            <span className="text-gray-400 text-xs">
+                              {dayjs(item.created_at).fromNow()}
+                            </span>
+                          </div>
+                          <div className="text-gray-500 text-xs truncate">
+                            {formatRequestData(
+                              item.request_data,
+                              item.resource_type,
+                            )}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  ),
-                  color: 'red',
-                }))}
-              />
+                    ),
+                  }))}
+                />
+              ) : (
+                <Timeline
+                  items={Array.from({ length: 5 }).map(() => ({
+                    children: (
+                      <div className="flex items-start gap-3">
+                        <Skeleton.Avatar active size={32} />
+                        <div className="flex-1 min-w-0">
+                          <Skeleton
+                            active
+                            paragraph={{ rows: 1 }}
+                            title={false}
+                          />
+                        </div>
+                      </div>
+                    ),
+                  }))}
+                />
+              )}
             </ProCard>
           </Col>
         </Row>

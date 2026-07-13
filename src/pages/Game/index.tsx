@@ -1,9 +1,2 @@
-import { PageContainer } from '@ant-design/pro-components';
-
-export default function GamePage() {
-  return (
-    <PageContainer breadcrumbRender={() => null}>
-      <div>游戏管理</div>
-    </PageContainer>
-  );
-}
+// 路由已 redirect 到 /game/list，此文件保留空导出避免构建报错
+export {};

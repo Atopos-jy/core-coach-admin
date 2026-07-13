@@ -1,9 +1,9 @@
+import { useColumnPermission } from '@/hooks';
 import {
-  createAdmin,
   deleteAdmin,
   getAdminList,
-  resetAdminPassword,
   updateAdmin,
+  updateAdminStatus,
 } from '@/services/admin';
 import type { AdminInfo } from '@/types';
 import {
@@ -14,28 +14,25 @@ import {
 } from '@ant-design/icons';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
-import { Button, Form, Input, message, Modal, Popconfirm, Select } from 'antd';
+import { useAccess, useModel } from '@umijs/max';
+import { Button, message, Modal, Popconfirm, Switch, Tag } from 'antd';
+import dayjs from 'dayjs';
 import React, { useEffect, useRef, useState } from 'react';
+import EditModal from './components/EditModal';
 
 const AdminManagement: React.FC = () => {
+  const access = useAccess();
   const actionRef = useRef<ActionType>();
-  const [adminList, setAdminList] = useState<AdminInfo[]>([]);
+  const { roleList, fetchRoleList } = useModel('role');
   const [modalVisible, setModalVisible] = useState(false);
   const [currentRecord, setCurrentRecord] = useState<AdminInfo | null>(null);
-  const [form] = Form.useForm();
 
-  const fetchAdminList = async () => {
-    try {
-      const res = await getAdminList();
-      setAdminList(res);
-    } catch (error) {
-      console.error('获取管理员列表失败', error);
-    }
-  };
+  useEffect(() => {
+    fetchRoleList();
+  }, [fetchRoleList]);
 
   const handleEdit = (record: AdminInfo) => {
     setCurrentRecord(record);
-    form.setFieldsValue(record);
     setModalVisible(true);
   };
 
@@ -43,66 +40,102 @@ const AdminManagement: React.FC = () => {
     try {
       await deleteAdmin(id);
       message.success('删除成功');
-      fetchAdminList();
+      actionRef.current?.reload();
     } catch (error) {
-      console.error('删除失败');
+      // 拦截器统一处理错误提示
     }
   };
 
-  const handleResetPassword = async (id: number) => {
-    try {
-      await resetAdminPassword(id);
-      message.success('密码已重置为默认密码');
-    } catch (error) {
-      console.error('重置失败');
-    }
-  };
-
-  useEffect(() => {
-    fetchAdminList();
-  }, []);
-
-  const columns: ProColumns<AdminInfo>[] = [
-    {
-      title: '账号',
-      dataIndex: 'username',
-      width: 150,
-    },
-    {
-      title: '角色',
-      dataIndex: 'role',
-      width: 120,
-      valueType: 'select',
-      fieldProps: {
-        options: [
-          { label: '超级管理员', value: 'super' },
-          { label: '普通管理员', value: 'normal' },
-        ],
+  const handleResetPassword = async (record: AdminInfo) => {
+    Modal.confirm({
+      title: '确认重置密码',
+      content: `确定要重置管理员"${record.username}"的密码吗？密码将重置为默认密码：123456`,
+      okText: '确定重置',
+      okButtonProps: { danger: true },
+      cancelText: '取消',
+      onOk: async () => {
+        try {
+          await updateAdmin(record.id, {
+            account: record.account,
+            username: record.username,
+            email: record.email,
+            role_id: record.role_id,
+            status: record.status,
+            password: '123456',
+          });
+          message.success('密码已重置为默认密码：123456');
+        } catch (error) {
+          // 拦截器统一处理错误提示
+        }
       },
-      render: (_, record) => (
-        <span
-          style={{ color: record.role === 'super' ? '#faad14' : '#1677ff' }}
-        >
-          {record.role === 'super' ? '超级管理员' : '普通管理员'}
-        </span>
-      ),
-    },
+    });
+  };
+
+  const handleStatusChange = async (record: AdminInfo, checked: boolean) => {
+    try {
+      await updateAdminStatus(record.id, checked ? 1 : 0);
+      message.success(
+        `${record.username} 状态更新为${checked ? '启用' : '禁用'}`,
+      );
+      actionRef.current?.reload();
+    } catch (error) {
+      console.error('handleStatusChange error:', error);
+      // 拦截器统一处理错误提示
+    }
+  };
+
+  const { filterColumns } = useColumnPermission({
+    status: 'admin:admin:status',
+    option: ['admin:admin:update', 'admin:admin:delete'],
+  });
+
+  const allColumns: ProColumns<AdminInfo>[] = [
     {
-      title: '最后登录IP',
-      dataIndex: 'lastLoginIp',
-      width: 150,
+      title: '管理员ID',
+      dataIndex: 'id',
+      width: 80,
       search: false,
     },
     {
-      title: '最后登录时间',
-      dataIndex: 'lastLoginTime',
+      title: '登录账号',
+      dataIndex: 'account',
+      width: 120,
+    },
+    {
+      title: '真实姓名',
+      dataIndex: 'username',
+      width: 100,
+      search: false,
+    },
+    {
+      title: '所属角色',
+      dataIndex: 'role_id',
+      width: 120,
+      valueType: 'select',
+      fieldProps: {
+        options: roleList.map((role) => ({
+          label: role.name,
+          value: role.id,
+        })),
+      },
+      render: (_, record) => {
+        if (record.role_name) {
+          return <Tag color="blue">{record.role_name}</Tag>;
+        }
+        const role = roleList.find((r) => r.id === record.role_id);
+        return role ? <Tag color="blue">{role.name}</Tag> : <Tag>未知</Tag>;
+      },
+    },
+    {
+      title: '联系邮箱',
+      dataIndex: 'email',
       width: 180,
       search: false,
     },
     {
-      title: '状态',
+      title: '账号状态',
       dataIndex: 'status',
-      width: 80,
+      width: 100,
       valueType: 'select',
       fieldProps: {
         options: [
@@ -111,124 +144,142 @@ const AdminManagement: React.FC = () => {
         ],
       },
       render: (_, record) => (
-        <span style={{ color: record.status === 1 ? '#52c41a' : '#ff4d4f' }}>
-          {record.status === 1 ? '启用' : '禁用'}
-        </span>
+        <Switch
+          checked={record.status === 1}
+          disabled={!access.hasPermission('admin:admin:status')}
+          onChange={(checked) => handleStatusChange(record, checked)}
+        />
       ),
+    },
+    {
+      title: '最近登录时间',
+      dataIndex: 'last_login_time',
+      width: 170,
+      search: false,
+      render: (_, record) =>
+        record.last_login_time
+          ? dayjs(record.last_login_time).format('YYYY-MM-DD HH:mm:ss')
+          : '-',
+    },
+    {
+      title: '创建时间',
+      dataIndex: 'created_at',
+      width: 170,
+      search: false,
+      render: (_, record) =>
+        dayjs(record.created_at).format('YYYY-MM-DD HH:mm:ss'),
     },
     {
       title: '操作',
       valueType: 'option',
-      width: 250,
+      width: 150,
+      fixed: 'right',
       render: (_, record) => [
-        <a key="edit" onClick={() => handleEdit(record)}>
-          <EditOutlined /> 编辑
-        </a>,
-        <a key="reset" onClick={() => handleResetPassword(record.id)}>
-          <KeyOutlined /> 重置密码
-        </a>,
-        <Popconfirm
-          key="delete"
-          title="确认删除？"
-          onConfirm={() => handleDelete(record.id)}
-        >
-          <a style={{ color: record.role === 'super' ? '#d9d9d9' : undefined }}>
-            <DeleteOutlined /> 删除
-          </a>
-        </Popconfirm>,
+        access.hasPermission('admin:admin:update') && (
+          <Button
+            key="edit"
+            type="link"
+            size="small"
+            icon={<EditOutlined />}
+            onClick={() => handleEdit(record)}
+          >
+            编辑
+          </Button>
+        ),
+        access.hasPermission('admin:admin:update') && (
+          <Button
+            key="reset"
+            type="link"
+            size="small"
+            icon={<KeyOutlined />}
+            onClick={() => handleResetPassword(record)}
+            style={{ color: '#faad14' }}
+          >
+            重置密码
+          </Button>
+        ),
+        access.hasPermission('admin:admin:delete') &&
+          (record.role_name === '超级管理员' ? (
+            <Button
+              key="delete"
+              type="link"
+              size="small"
+              icon={<DeleteOutlined />}
+              disabled
+              title="超级管理员不可删除"
+            >
+              删除
+            </Button>
+          ) : (
+            <Popconfirm
+              key="delete"
+              title="确认删除该管理员？"
+              onConfirm={() => handleDelete(record.id)}
+            >
+              <Button type="link" danger size="small" icon={<DeleteOutlined />}>
+                删除
+              </Button>
+            </Popconfirm>
+          )),
       ],
     },
   ];
 
-  const handleAdd = () => {
-    setCurrentRecord(null);
-    form.resetFields();
-    setModalVisible(true);
-  };
-
-  const handleSubmit = async () => {
-    try {
-      const values = await form.validateFields();
-      if (currentRecord) {
-        await updateAdmin({ id: currentRecord.id, ...values });
-        message.success('更新成功');
-      } else {
-        await createAdmin(values);
-        message.success('创建成功');
-      }
-      setModalVisible(false);
-      fetchAdminList();
-    } catch (error) {
-      console.error('操作失败', error);
-    }
-  };
+  const columns = filterColumns(allColumns);
 
   return (
-    <PageContainer
-      breadcrumbRender={() => null}
-      tabList={[
-        { key: 'admin', tab: '管理员管理' },
-        { key: 'config', tab: '通用配置' },
-        { key: 'security', tab: '安全设置' },
-      ]}
-    >
+    <PageContainer breadcrumbRender={false}>
       <ProTable<AdminInfo>
         headerTitle="管理员列表"
         actionRef={actionRef}
         rowKey="id"
-        search={false}
+        debounceTime={300}
+        search={{ labelWidth: 'auto' }}
         toolBarRender={() => [
-          <Button
-            key="add"
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={handleAdd}
-          >
-            新增管理员
-          </Button>,
+          access.hasPermission('admin:admin:create') && (
+            <Button
+              key="add"
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => {
+                setCurrentRecord(null);
+                setModalVisible(true);
+              }}
+            >
+              新增管理员
+            </Button>
+          ),
         ]}
-        dataSource={adminList}
+        request={async (params) => {
+          const queryParams = {
+            page: params.current,
+            page_size: params.pageSize,
+            account: params.account,
+            role_id: params.role_id,
+            status: params.status,
+          };
+          const res = await getAdminList(queryParams);
+          return {
+            data: res.list || [],
+            success: true,
+            total: res.total || 0,
+          };
+        }}
         columns={columns}
-        pagination={false}
       />
 
-      <Modal
-        title={currentRecord ? '编辑管理员' : '新增管理员'}
-        open={modalVisible}
-        onOk={handleSubmit}
-        onCancel={() => setModalVisible(false)}
-      >
-        <Form form={form} layout="vertical">
-          <Form.Item name="username" label="账号" rules={[{ required: true }]}>
-            <Input disabled={!!currentRecord} />
-          </Form.Item>
-          {!currentRecord && (
-            <Form.Item
-              name="password"
-              label="密码"
-              rules={[{ required: true }]}
-            >
-              <Input.Password />
-            </Form.Item>
-          )}
-          <Form.Item name="role" label="角色" rules={[{ required: true }]}>
-            <Select
-              options={[
-                { label: '超级管理员', value: 'super' },
-                { label: '普通管理员', value: 'normal' },
-              ]}
-            />
-          </Form.Item>
-          <Form.Item name="status" label="状态" rules={[{ required: true }]}>
-            <Select
-              options={[
-                { label: '启用', value: 1 },
-                { label: '禁用', value: 0 },
-              ]}
-            />
-          </Form.Item>
-        </Form>
-      </Modal>
+      <EditModal
+        visible={modalVisible}
+        currentRecord={currentRecord}
+        onVisibleChange={(visible) => {
+          setModalVisible(visible);
+          if (!visible) setCurrentRecord(null);
+        }}
+        onSuccess={() => {
+          setCurrentRecord(null);
+          actionRef.current?.reload();
+        }}
+      />
     </PageContainer>
   );
 };

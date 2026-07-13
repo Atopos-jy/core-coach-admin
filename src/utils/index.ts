@@ -19,3 +19,6 @@ export {
 
 // 请求实例（如需直接使用 axios 实例）
 export { default as request } from './request';
+
+// Excel 导出
+export { exportToExcel } from './export';

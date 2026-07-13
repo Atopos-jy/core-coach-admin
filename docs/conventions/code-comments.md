@@ -86,8 +86,11 @@ export async function getGameList(params) {
  * @param {0|1} status - 0=禁用 1=启用
  * @returns {Promise<void>}
  */
-export const updateUserStatus = (id: number, status: number) => {
-  return http.post<void>('/coach/updateStatus', { id, status });
+export const batchUpdateUserStatus = (data: {
+  user_ids: number[];
+  status: number;
+}) => {
+  return http.post<void>('/admin/users/status', data);
 };
 ```
 
@@ -204,14 +207,15 @@ interface GameItem {
 ```typescript
 export interface UserInfo {
   id: number; // 用户ID
-  username: string; // 用户名
-  avatar?: string; // 头像URL
-  nickname: string; // 昵称
-  phone: string; // 手机号
-  storeId?: number; // 门店ID
-  storeName?: string; // 门店名称
-  levelId: number; // 等级ID
-  levelName: string; // 等级名称
+  user_id: number; // 用户ID
+  open_id: string; // openId
+  avatar_url: string; // 头像URL
+  nick_name: string; // 昵称
+  tag_id: number; // 标签ID
+  status: number; // 状态
+  max_login_count: number; // 最大登录设备数
+  last_login_time: string; // 最后登录时间
+  created_at: string; // 创建时间
   tagId?: number; // 会员标签ID（单个）
   maxDevices?: number; // 最大登录设备数
   registerTime: string; // 注册时间
@@ -260,7 +264,7 @@ const handleStatusChange = async (record: UserInfo, newStatus: number) => {
   if (newStatus === 0) {
     Modal.confirm({
       title: '确认禁用用户权限',
-      content: `禁用用户"${record.nickname}"的标签权限后，小程序侧将直接拦截其功能入口。确定要继续吗？`,
+      content: `禁用用户"${record.nick_name}"的标签权限后，小程序侧将直接拦截其功能入口。确定要继续吗？`,
       okText: '确定禁用',
       cancelText: '取消',
       okButtonProps: { danger: true },

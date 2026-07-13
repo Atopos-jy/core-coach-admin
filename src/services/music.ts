@@ -1,48 +1,69 @@
 /**
- * 音乐管理相关 API
+ * 音乐管理 API 服务
+ * 提供音乐列表查询、上传、编辑、删除、状态管理能力
  */
 
-import type { MusicInfo, MusicListParams, PageResult } from '@/types';
+import type {
+  CreateMusicParams,
+  CreateMusicResponse,
+  MusicListParams,
+  MusicListResponse,
+  UploadMusicResponse,
+} from '@/types/music';
 import { http } from './request';
 
 /**
- * 获取音乐列表
+ * 获取音乐列表（分页）
+ * @param {MusicListParams} params - 查询参数
+ * @returns {Promise<MusicListResponse>} 音乐列表数据
  */
 export const getMusicList = (params: MusicListParams) => {
-  return http.get<PageResult<MusicInfo>>('/music/list', { params });
+  return http.get<MusicListResponse>('/admin/musics/list', params);
 };
 
 /**
- * 创建音乐
+ * 上传音乐文件
+ * @param {FormData} formData - 包含音乐文件的 FormData 对象
+ * @returns {Promise<UploadMusicResponse>} 上传结果
  */
-export const createMusic = (data: Partial<MusicInfo>) => {
-  return http.post<void>('/music/create', data);
+export const uploadMusic = (formData: FormData) => {
+  return http.upload<UploadMusicResponse>('/admin/musics/upload', formData);
 };
 
 /**
- * 更新音乐
+ * 新增音乐
+ * @param {CreateMusicParams} data - 音乐参数
+ * @returns {Promise<CreateMusicResponse>} 创建结果（含 id）
  */
-export const updateMusic = (data: Partial<MusicInfo>) => {
-  return http.put<void>('/music/update', data);
+export const createMusic = (data: CreateMusicParams) => {
+  return http.post<CreateMusicResponse>('/admin/musics/music', data);
 };
 
 /**
- * 删除音乐
+ * 更新音乐信息（只能更新 music_name）
+ * @param {number} id - 音乐ID
+ * @param {string} music_name - 音乐名称
+ * @returns {Promise<void>}
+ */
+export const updateMusic = (id: number, music_name: string) => {
+  return http.put<void>(`/admin/musics/${id}`, { music_name });
+};
+
+/**
+ * 更新音乐启用/禁用状态
+ * @param {number} id - 音乐ID
+ * @param {0|1} status - 0=禁用 1=启用
+ * @returns {Promise<void>}
+ */
+export const updateMusicStatus = (id: number, status: 0 | 1) => {
+  return http.patch<void>(`/admin/musics/${id}/status`, { status });
+};
+
+/**
+ * 删除单条音乐
+ * @param {number} id - 音乐ID
+ * @returns {Promise<void>}
  */
 export const deleteMusic = (id: number) => {
-  return http.delete<void>(`/music/${id}`);
-};
-
-/**
- * 批量删除音乐
- */
-export const batchDeleteMusic = (ids: number[]) => {
-  return http.post<void>('/music/batchDelete', { ids });
-};
-
-/**
- * 更新音乐状态
- */
-export const updateMusicStatus = (data: { id: number; status: number }) => {
-  return http.put<void>('/music/updateStatus', data);
+  return http.delete<void>(`/admin/musics/${id}`);
 };

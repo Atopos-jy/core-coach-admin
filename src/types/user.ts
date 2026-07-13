@@ -1,48 +1,67 @@
-/**
- * 用户、管理员相关类型
- */
-
-export interface UserInfo {
-  id: number;
-  username: string;
-  avatar?: string;
-  nickname: string;
-  phone: string;
-  storeId?: number;
-  storeName?: string;
-  levelId: number;
-  levelName: string;
-  tagId?: number; // 会员标签ID（单个）
-  maxDevices?: number; // 最大登录设备数
-  registerTime: string;
-  lastLoginTime: string;
-  createdAt?: string; // 创建时间
-  status: number; // 状态：0-禁用，1-启用
-  tagStatus?: number; // 关联标签的状态（冗余字段，用于快速判断）
+/** 用户列表查询参数 */
+export interface UserListParams {
+  page?: number;
+  page_size?: number;
+  nick_name?: string;
+  nick_id?: number;
+  tag_id?: string;
+  start_date?: string;
+  end_date?: string;
 }
 
-export interface AdminInfo {
+/** 用户信息 */
+export interface UserItem {
   id: number;
-  username: string;
-  role: 'super' | 'normal';
-  lastLoginIp?: string;
-  lastLoginTime?: string;
+  account: number;
+  open_id: string;
+  nick_name: string;
+  avatar_url: string;
+  tag_id: number;
+  tag_name?: string;
+  tag_color?: string;
   status: number;
-  permissions?: string[];
+  max_login_count: number;
+  last_login_time: string;
+  created_at: string;
 }
 
-/**
- * 会员标签相关类型
- */
-export interface TagInfo {
-  id: number;
-  name: string;
-  code: string;
-  color: string;
-  status: number; // 0-禁用，1-启用
-  isDefault?: boolean; // 是否为默认标签
-  createdAt: string;
-  updatedAt: string;
-  features?: string[]; // 绑定的小程序功能
-  userCount?: number; // 关联的用户数量
+/** 用户列表响应 */
+export interface UserListResponse {
+  list: UserItem[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
+/** 操作日志 */
+export interface OperationLog {
+  date: string;
+  operator_id: number;
+  operator_name: string;
+  old_value: string | null;
+  new_value: string | null;
+}
+
+/** 用户详情响应 */
+export interface UserDetailResponse extends UserItem {
+  operation_logs: OperationLog[];
+}
+
+/** 更新用户参数 */
+export interface UpdateUserParams {
+  tag_id: number;
+  max_login_count: number;
+}
+
+/** 批量更新状态参数 */
+export interface BatchUpdateStatusParams {
+  ids: number[];
+  status: number;
+}
+
+/** 批量更新状态响应 */
+export interface BatchUpdateStatusResponse {
+  success_count: number;
+  fail_count: number;
+  fail_details: string[];
 }

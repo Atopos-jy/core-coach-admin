@@ -1,20 +1,22 @@
 /**
- * 日志相关 API
+ * 操作日志 API 服务
  */
 
 import type { LogInfo, LogListParams } from '@/types';
 import { http } from './request';
 
-/**
- * 获取日志列表
- */
-export const getLogList = (params: LogListParams) => {
-  return http.get<{ list: LogInfo[]; total: number }>('/log/list', params);
-};
+interface LogListData {
+  list: LogInfo[];
+  total: number;
+  page: number;
+  page_size: number;
+}
 
 /**
- * 导出日志列表
+ * 获取操作日志列表（分页）
+ * @param {LogListParams} params - 查询参数
+ * @returns {Promise<LogListData>} 日志列表数据
  */
-export const exportLogList = (params: LogListParams, filename?: string) => {
-  return http.download('/log/export', params, filename);
+export const getLogList = (params: LogListParams) => {
+  return http.get<LogListData>('/admin/log/list', params);
 };

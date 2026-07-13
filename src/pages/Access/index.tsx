@@ -11,8 +11,8 @@ const AccessPage: React.FC = () => {
         title: '权限示例',
       }}
     >
-      <Access accessible={access.canSeeAdmin}>
-        <Button>只有 Admin 可以看到这个按钮</Button>
+      <Access accessible={access.hasPermission('admin')}>
+        <Button>只有拥有 admin 权限的用户才能看到这个按钮</Button>
       </Access>
     </PageContainer>
   );

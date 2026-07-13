@@ -2,6 +2,7 @@
  * 请求错误处理工具
  */
 
+import { history } from '@umijs/max';
 import { message } from 'antd';
 import type { AxiosError } from 'axios';
 
@@ -123,9 +124,20 @@ export function handleError(
 
     // 401 自动跳转登录
     if (status === 401 && autoRedirect) {
-      const { redirectToLogin } = require('@/config/request');
+      const { redirectToLogin } = require('@/utils/auth');
       redirectToLogin();
     }
+
+    // 403 跳转无权限页面
+    if (status === 403) {
+      history.push('/403');
+    }
+
+    // 500 跳转服务器错误页面
+    if (status === 500) {
+      history.push('/500');
+    }
+
     return;
   }
 

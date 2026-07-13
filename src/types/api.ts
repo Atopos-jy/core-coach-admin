@@ -1,28 +1,18 @@
-/**
- * 通用 API 响应结构
- */
-export interface ApiResponse<T = any> {
-  /** 状态码 (200 为成功) */
+/** 通用API响应 */
+export interface ApiResponse<T = unknown> {
   code: number;
-  /** 响应数据 */
   data: T;
-  /** 消息提示 */
   message: string;
-  /** 是否成功 */
   success: boolean;
 }
 
-/**
- * 分页查询通用参数
- */
+/** 分页参数 */
 export interface PageParams {
   current?: number;
   pageSize?: number;
 }
 
-/**
- * 分页响应通用结构
- */
+/** 分页结果 */
 export interface PageResult<T> {
   list: T[];
   total: number;

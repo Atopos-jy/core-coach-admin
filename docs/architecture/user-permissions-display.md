@@ -226,7 +226,7 @@ const getUserPermissions = () => {
 
 ## 权限列表示例
 
-根据 mock 数据，不同标签拥有的权限如下：
+根据接口数据，不同标签拥有的权限如下：
 
 ### 基础问答功能（默认标签）
 
@@ -370,7 +370,6 @@ A: 代码已经处理了这种情况：
 - `src/models/tag.ts` - 标签全局状态管理
 - `src/pages/User/List/index.tsx` - 用户列表页面
 - `src/pages/User/Detail/index.tsx` - 用户详情页面
-- `mock/tag.ts` - 标签 mock 数据
 - `docs/architecture/default-tag-design.md` - 默认标签设计文档
 
 ## 总结

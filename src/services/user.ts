@@ -1,90 +1,60 @@
 /**
- * 用户相关 API
+ * 用户管理 API 服务
+ * 提供用户列表查询、详情查看、状态管理、信息编辑能力
  */
 
-import type { CoachListParams, CoachListResponse, UserInfo } from '@/types';
+import type {
+  BatchUpdateStatusParams,
+  BatchUpdateStatusResponse,
+  UpdateUserParams,
+  UserDetailResponse,
+  UserListParams,
+  UserListResponse,
+} from '@/types';
 import { http } from './request';
 
 /**
- * 获取教练列表
+ * 获取用户列表（分页）
+ * @param {UserListParams} params - 查询参数
+ * @returns {Promise<UserListResponse>} 用户列表数据
  */
-export const getCoachList = (params: CoachListParams) => {
-  return http.get<CoachListResponse>('/coach/list', params);
+export const getUserList = (params: UserListParams) => {
+  return http.get<UserListResponse>('/admin/users', params);
 };
 
 /**
- * 获取教练详情
+ * 获取用户详情
+ * @param {number} id - 用户ID
+ * @returns {Promise<UserDetailResponse>} 用户详情（含操作日志）
  */
-export const getCoachDetail = (id: number) => {
-  return http.get<UserInfo>(`/coach/${id}`);
+export const getUserDetail = (id: number) => {
+  return http.get<UserDetailResponse>(`/admin/users/${id}`);
 };
 
 /**
- * 更新教练等级
+ * 批量更新用户状态
+ * @param {BatchUpdateStatusParams} data - 批量操作参数
+ * @returns {Promise<BatchUpdateStatusResponse>} 操作结果
  */
-export const updateCoachLevel = (data: { id: number; levelId: number }) => {
-  return http.post<void>('/coach/updateLevel', data);
-};
-
-/**
- * 批量更新教练等级
- */
-export const batchUpdateCoachLevel = (data: {
-  ids: number[];
-  levelId: number;
-}) => {
-  return http.post<void>('/coach/batchUpdateLevel', data);
-};
-
-/**
- * 更新用户状态
- * 注意：禁用用户后，小程序侧会直接拦截功能入口
- */
-export const updateUserStatus = (id: number, status: number) => {
-  return http.post<void>('/coach/updateStatus', { id, status });
-};
-
-/**
- * 批量更新教练状态
- */
-export const batchUpdateCoachStatus = (data: {
-  ids: number[];
-  status: number;
-}) => {
-  return http.post<void>('/coach/batchUpdateStatus', data);
-};
-
-/**
- * 更新教练信息
- */
-export const updateCoachInfo = (data: Partial<UserInfo>) => {
-  return http.put<void>('/coach/update', data);
+export const batchUpdateUserStatus = (data: BatchUpdateStatusParams) => {
+  return http.post<BatchUpdateStatusResponse>('/admin/users/status', data);
 };
 
 /**
  * 删除用户
+ * @param {number} id - 用户ID
+ * @returns {Promise<void>}
  */
 export const deleteUser = (id: number) => {
-  return http.delete<void>(`/coach/${id}`);
+  return http.delete<void>(`/admin/users/${id}`);
 };
 
 /**
- * 更新个人信息
+ * 更新用户信息
+ * @param {number} id - 用户ID
+ * @param {UpdateUserParams} data - 更新字段
+ * @returns {Promise<void>}
  */
-export const updateUserInfo = (data: any) => {
-  return http.put<void>('/user/profile', data);
-};
-
-/**
- * 修改密码
- */
-export const updatePassword = (data: any) => {
-  return http.post<void>('/user/update-password', data);
-};
-
-/**
- * 导出教练列表
- */
-export const exportCoachList = (params: CoachListParams, filename?: string) => {
-  return http.download('/coach/export', params, filename);
+export const updateUser = (id: number, data: UpdateUserParams) => {
+  return http.put<void>(`/admin/users/${id}`, data);
 };

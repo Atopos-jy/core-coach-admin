@@ -1,6 +1,11 @@
 import HeaderActions from '@/components/HeaderActions';
 import Logo from '@/components/Logo';
-import { getCurrentUser, isLoggedIn } from '@/utils/auth';
+import { usePermissionSync } from '@/hooks';
+import { fetchAndCacheAuthInfo } from '@/services/login';
+import type { AuthInfoResponse, AuthMenuItem } from '@/types/login';
+import { isLoggedIn } from '@/utils/auth';
+import { formatMenusForProLayout } from '@/utils/menu';
+import { getUserInfo } from '@/utils/storage';
 import type { RuntimeConfig } from '@umijs/max';
 import { history } from '@umijs/max';
 import { ConfigProvider } from 'antd';
@@ -22,6 +27,21 @@ const RootContainer: React.FC<{ children: React.ReactNode }> = ({
     if (color) setPrimaryColor(color);
   }, []);
 
+  // 监听跨标签页的权限变化
+  usePermissionSync((event) => {
+    if (event === 'logout') {
+      // 用户在其他标签页登出，当前标签页需要重定向到登录页
+      console.warn('检测到在其他标签页登出，正在重定向到登录页...');
+      setTimeout(() => {
+        history.push('/login');
+        window.location.reload();
+      }, 300);
+    } else if (event === 'update') {
+      // 权限更新，页面会自动读取最新权限
+      console.log('检测到权限更新，页面将自动同步最新权限');
+    }
+  });
+
   return (
     <ConfigProvider theme={{ token: { colorPrimary: primaryColor } }}>
       {children}
@@ -33,21 +53,34 @@ export function rootContainer(container: React.ReactNode) {
   return <RootContainer>{container}</RootContainer>;
 }
 
-export async function getInitialState(): Promise<{ currentUser?: any }> {
-  const isLogin = isLoggedIn();
-  const userInfo = getCurrentUser();
-
-  if (!isLogin && history.location.pathname !== '/login') {
-    history.push('/login');
+export async function getInitialState(): Promise<{
+  currentUser?: AuthInfoResponse;
+  menus?: AuthMenuItem[];
+}> {
+  // 白名单路由，不需要登录
+  const whiteList = ['/login', '/forgot-password', '/403', '/404', '/500'];
+  if (!isLoggedIn()) {
+    if (!whiteList.includes(history.location.pathname)) {
+      history.push('/login');
+    }
+    return { currentUser: undefined, menus: [] };
   }
 
-  return {
-    currentUser: userInfo || {
-      username: 'Admin',
-      avatar:
-        'https://gw.alipayobjects.com/zos/antfincdn/XAosXuNZyF/BiazfanxmamNRoxxVxka.png',
-    },
-  };
+  // 从接口获取最新用户信息（菜单、权限等），同时缓存到 localStorage
+  try {
+    const authInfo = await fetchAndCacheAuthInfo();
+    return {
+      currentUser: authInfo,
+      menus: authInfo.menus || [],
+    };
+  } catch {
+    // 接口失败时降级读取缓存
+    const cached = getUserInfo<AuthInfoResponse>();
+    return {
+      currentUser: cached || undefined,
+      menus: cached?.menus || [],
+    };
+  }
 }
 
 export const onRouteChange = ({
@@ -58,11 +91,22 @@ export const onRouteChange = ({
   const isLogin = isLoggedIn();
   const { pathname } = location;
 
-  if (!isLogin && pathname !== '/login' && pathname !== '/forgot-password') {
+  // 白名单路由，不需要登录
+  const whiteList = ['/login', '/forgot-password', '/403', '/404', '/500'];
+
+  if (!isLogin && !whiteList.includes(pathname)) {
     history.push('/login');
   } else if (isLogin && pathname === '/login') {
     history.push('/dashboard');
   }
+};
+
+// 自定义无权限页面：直接跳转 /403 路由（该路由 layout:false，全屏无侧边栏）
+const UnAccessible: React.FC = () => {
+  useEffect(() => {
+    history.replace('/403');
+  }, []);
+  return null;
 };
 
 // 运行时 Layout 配置
@@ -76,13 +120,33 @@ export const layout: RuntimeConfig['layout'] = () => {
     logo: <Logo />,
     title: '',
 
+    // 动态菜单数据 - 使用登录接口返回的当前用户角色菜单
+    menu: {
+      request: async () => {
+        try {
+          const userInfo = getUserInfo<{ menus?: AuthMenuItem[] }>();
+          const authMenus = userInfo?.menus || [];
+          const formatted = formatMenusForProLayout(authMenus);
+          return formatted;
+        } catch (error) {
+          console.error('获取菜单失败:', error);
+          return [];
+        }
+      },
+    },
+
+    // 无权限时渲染的自定义组件（替代 Umi 默认的 403 Result）
+    unAccessible: <UnAccessible />,
+
     childrenRender: (children: React.ReactNode) => (
       <>
         <HeaderActions />
         <div className="bg-gray-100 min-h-[calc(100vh-128px)]">{children}</div>
+        <div className="text-center py-4 text-gray-500 text-s">
+          ©2026 核心力量少儿跑酷管理系统 | 一站式教练·会员·课程素材数字化管理
+        </div>
       </>
     ),
-
     token: {
       sider: {
         colorMenuBackground: '#141414',

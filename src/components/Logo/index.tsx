@@ -5,7 +5,6 @@ export default function Logo() {
   const [collapsed, setCollapsed] = useState(false);
 
   useEffect(() => {
-    // 监听侧边栏折叠状态
     const observer = new MutationObserver(() => {
       const sider = document.querySelector('.ant-layout-sider');
       setCollapsed(
@@ -13,10 +12,26 @@ export default function Logo() {
       );
     });
 
-    const sider = document.querySelector('.ant-layout-sider');
-    if (sider) {
-      observer.observe(sider, { attributes: true, attributeFilter: ['class'] });
-      setCollapsed(sider.classList.contains('ant-layout-sider-collapsed'));
+    const setupObserver = () => {
+      const sider = document.querySelector('.ant-layout-sider');
+      if (sider) {
+        observer.observe(sider, {
+          attributes: true,
+          attributeFilter: ['class'],
+        });
+        setCollapsed(sider.classList.contains('ant-layout-sider-collapsed'));
+        return true;
+      }
+      return false;
+    };
+
+    // 侧边栏可能尚未挂载，延迟重试
+    if (!setupObserver()) {
+      const timer = setTimeout(setupObserver, 100);
+      return () => {
+        clearTimeout(timer);
+        observer.disconnect();
+      };
     }
 
     return () => observer.disconnect();
@@ -25,24 +40,24 @@ export default function Logo() {
   return (
     <div
       className={`
-        flex items-center h-12 overflow-hidden transition-all duration-200
-        ${collapsed ? 'justify-center px-0' : 'justify-start px-4 gap-3'}
+        flex items-center h-13 overflow-hidden transition-all duration-200
+        ${collapsed ? 'justify-center' : 'justify-start gap-3'}
       `}
     >
       {/* Logo 图标 */}
       <img
         src={themeLogo}
         alt="logo"
-        className="w-8 h-8 flex-shrink-0 object-contain"
+        className="w-12 h-12 flex-shrink-0 object-contain"
       />
 
       {/* Logo 文字 */}
       {!collapsed && (
-        <div className="flex flex-col justify-center leading-tight overflow-hidden">
-          <div className="text-xl font-bold text-white italic tracking-wide whitespace-nowrap">
+        <div className="flex flex-col justify-center leading-tight flex-1">
+          <div className="text-xl font-bold text-white italic tracking-wide truncate">
             核心力量
           </div>
-          <div className="text-[11px] text-white/70 tracking-wider whitespace-nowrap">
+          <div className="text-[10px] text-white/70 tracking-wider truncate">
             少儿跑酷 | CORE STRENGTH
           </div>
         </div>

@@ -1,181 +1,124 @@
 /**
  * 技能管理全局状态
- *
- * 职责：
- * - 管理所有可用的技能（权限）
- * - 提供技能的增删改查操作
- * - 管理技能编辑弹窗的开关状态
- * - 技能选项作为全局共享配置（供 Tag 编辑弹窗使用）
- *
- * 不在此处管理：
- * - 弹窗内部表单字段（由 Form 自己管理）
  */
 
-import { useState } from 'react';
-
-export interface SkillInfo {
-  id: number;
-  name: string;
-  code: string;
-  description?: string;
-  status: number; // 0-禁用，1-启用
-  createdAt: string;
-  updatedAt: string;
-}
-
-/** 技能选项（全局共享，Tag 编辑弹窗和技能列表都可用） */
-export const SKILL_OPTIONS = [
-  { label: '查看动作库', value: '查看动作库' },
-  { label: '查看教案', value: '查看教案' },
-  { label: '教案导', value: '教案导' },
-  { label: '会员中心', value: '会员中心' },
-  { label: '个人中心', value: '个人中心' },
-  { label: '查看游戏', value: '查看游戏' },
-  { label: '视频学习', value: '视频学习' },
-  { label: '课程预约', value: '课程预约' },
-  { label: '校案导', value: '校案导' },
-];
+import {
+  createFlow,
+  deleteFlow,
+  getFlowDetail,
+  getFlowList,
+  updateFlow,
+  updateFlowStatus,
+} from '@/services/flow';
+import type { FlowInfo, FlowListParams } from '@/types/flow';
+import { message } from 'antd';
+import { useMemo, useState } from 'react';
 
 const useSkillModel = () => {
-  // ── 列表状态 ──────────────────────────────────────────────
-  const [skillList, setSkillList] = useState<SkillInfo[]>(
-    SKILL_OPTIONS.map((option, index) => ({
-      id: index + 1,
-      name: option.label,
-      code: option.value.toLowerCase().replace(/\s+/g, '_'),
-      description: `${option.label}权限`,
-      status: 1,
-      createdAt: '2024-01-01 00:00:00',
-      updatedAt: '2024-01-01 00:00:00',
-    })),
-  );
-  const [total, setTotal] = useState(skillList.length);
+  /** 完整技能列表（不受 type 过滤影响，用于 skillOptions） */
+  const [allFlowList, setAllFlowList] = useState<FlowInfo[]>([]);
+  const [flowList, setFlowList] = useState<FlowInfo[]>([]);
+  const [total, setTotal] = useState(0);
   const [listLoading, setListLoading] = useState(false);
 
-  // ── 弹窗状态 ──────────────────────────────────────────────
-  const [editModalVisible, setEditModalVisible] = useState(false);
-  const [selectedSkillId, setSelectedSkillId] = useState<number | null>(null);
+  /** 从完整列表动态派生技能选项 */
+  const skillOptions = useMemo(
+    () =>
+      allFlowList.map((item) => ({
+        label: item.description,
+        value: item.description,
+      })),
+    [allFlowList],
+  );
 
-  // ── 列表操作 ──────────────────────────────────────────────
+  /** description → flow_id 映射（用于提交转换） */
+  const descToFlowIdMap = useMemo(
+    () => new Map(allFlowList.map((item) => [item.description, item.flow_id])),
+    [allFlowList],
+  );
 
-  /** 获取技能列表 */
-  const fetchSkillList = async (params?: {
-    current?: number;
-    pageSize?: number;
-    name?: string;
-    status?: number;
-  }) => {
+  /** 加载全部技能（供 skillOptions 使用，始终请求最新数据） */
+  const fetchAllFlows = async () => {
+    try {
+      const res = await getFlowList({
+        page: '1',
+        page_size: '100',
+        status: '1',
+      });
+      setAllFlowList(res.list || []);
+    } catch {
+      // ignore
+    }
+  };
+
+  const fetchFlowList = async (params: FlowListParams) => {
     setListLoading(true);
     try {
-      // 模拟 API 调用
-      let filtered = [...skillList];
-
-      if (params?.name) {
-        filtered = filtered.filter((skill) =>
-          skill.name.includes(params.name!),
-        );
-      }
-
-      if (params?.status !== undefined) {
-        filtered = filtered.filter((skill) => skill.status === params.status);
-      }
-
-      const current = params?.current || 1;
-      const pageSize = params?.pageSize || 10;
-      const start = (current - 1) * pageSize;
-      const end = start + pageSize;
-
-      setTotal(filtered.length);
-
-      return {
-        data: filtered.slice(start, end),
-        total: filtered.length,
-      };
+      const res = await getFlowList(params);
+      setFlowList(res.list || []);
+      setTotal(res.total || 0);
+      return { data: res.list || [], total: res.total || 0, success: true };
+    } catch {
+      return { data: [], total: 0 };
     } finally {
       setListLoading(false);
     }
   };
 
-  /** 获取技能详情 */
-  const fetchSkillDetail = async (id: number) => {
-    return skillList.find((skill) => skill.id === id) || null;
+  const fetchFlowDetail = async (id: number) => {
+    return await getFlowDetail(id);
   };
 
-  /** 新增技能 */
-  const addSkill = async (
-    data: Omit<SkillInfo, 'id' | 'createdAt' | 'updatedAt'>,
+  const addFlow = async (
+    data: Omit<FlowInfo, 'id' | 'created_at' | 'updated_at'>,
   ) => {
-    const newSkill: SkillInfo = {
-      ...data,
-      id: Math.max(...skillList.map((s) => s.id), 0) + 1,
-      createdAt: new Date().toLocaleString('zh-CN'),
-      updatedAt: new Date().toLocaleString('zh-CN'),
-    };
-    setSkillList([...skillList, newSkill]);
-    setTotal(total + 1);
+    await createFlow(data);
+    await fetchAllFlows();
+    message.success('新建成功');
   };
 
-  /** 更新技能 */
-  const editSkill = async (data: Partial<SkillInfo> & { id: number }) => {
-    setSkillList(
-      skillList.map((skill) =>
-        skill.id === data.id
-          ? {
-              ...skill,
-              ...data,
-              updatedAt: new Date().toLocaleString('zh-CN'),
-            }
-          : skill,
-      ),
-    );
+  const editFlow = async (
+    id: number,
+    data: Omit<FlowInfo, 'id' | 'created_at' | 'updated_at'>,
+  ) => {
+    await updateFlow(id, data);
+    const updater = (prev: FlowInfo[]) =>
+      prev.map((item) => (item.id === id ? { ...item, ...data } : item));
+    setFlowList(updater);
+    setAllFlowList(updater);
+    message.success('编辑成功');
   };
 
-  /** 删除技能 */
-  const removeSkill = async (id: number) => {
-    setSkillList(skillList.filter((skill) => skill.id !== id));
-    setTotal(total - 1);
+  const removeFlow = async (id: number) => {
+    await deleteFlow(id);
+    setFlowList((prev) => prev.filter((item) => item.id !== id));
+    setAllFlowList((prev) => prev.filter((item) => item.id !== id));
+    setTotal((prev) => Math.max(0, prev - 1));
+    message.success('删除成功');
   };
 
-  // ── 弹窗操作 ──────────────────────────────────────────────
-
-  /** 打开新建弹窗 */
-  const openAddModal = () => {
-    setSelectedSkillId(null);
-    setEditModalVisible(true);
-  };
-
-  /** 打开编辑弹窗 */
-  const openEditModal = (skillId: number) => {
-    setSelectedSkillId(skillId);
-    setEditModalVisible(true);
-  };
-
-  /** 关闭弹窗 */
-  const closeModal = () => {
-    setEditModalVisible(false);
-    setSelectedSkillId(null);
+  const toggleFlowStatus = async (id: number, status: 0 | 1) => {
+    await updateFlowStatus(id, status);
+    const updater = (prev: FlowInfo[]) =>
+      prev.map((item) => (item.id === id ? { ...item, status } : item));
+    setFlowList(updater);
+    setAllFlowList(updater);
+    message.success('状态更新成功');
   };
 
   return {
-    // 列表数据
-    skillList,
+    flowList,
     total,
     listLoading,
-    // 弹窗状态
-    editModalVisible,
-    selectedSkillId,
-    // 列表操作
-    fetchSkillList,
-    fetchSkillDetail,
-    addSkill,
-    editSkill,
-    removeSkill,
-    // 弹窗操作
-    openAddModal,
-    openEditModal,
-    closeModal,
-    // 静态配置
-    skillOptions: SKILL_OPTIONS,
+    skillOptions,
+    descToFlowIdMap,
+    fetchAllFlows,
+    fetchFlowList,
+    fetchFlowDetail,
+    addFlow,
+    editFlow,
+    removeFlow,
+    toggleFlowStatus,
   };
 };
 

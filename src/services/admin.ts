@@ -1,51 +1,59 @@
-import type { AdminInfo } from '@/types';
+/**
+ * 管理员管理 API 服务
+ * 提供管理员 CRUD 能力
+ */
+
+import type {
+  AdminListParams,
+  AdminListResponse,
+  CreateAdminParams,
+  UpdateAdminParams,
+} from '@/types';
 import { http } from './request';
 
 /**
- * 获取管理员列表
+ * 获取管理员列表（分页）
+ * @param {AdminListParams} [params] - 查询参数
+ * @returns {Promise<AdminListResponse>} 管理员列表数据
  */
-export const getAdminList = () => {
-  return http.get<AdminInfo[]>('/admin/list');
+export const getAdminList = (params?: AdminListParams) => {
+  return http.get<AdminListResponse>('/admin/admins/list', params);
 };
 
 /**
  * 创建管理员
+ * @param {CreateAdminParams} data - 管理员参数
+ * @returns {Promise<void>}
  */
-export const createAdmin = (data: Partial<AdminInfo>) => {
-  return http.post<void>('/admin/create', data);
+export const createAdmin = (data: CreateAdminParams) => {
+  return http.post<void>('/admin/admins', data);
 };
 
 /**
  * 更新管理员
+ * @param {number} id - 管理员ID
+ * @param {UpdateAdminParams} data - 需要更新的字段
+ * @returns {Promise<void>}
  */
-export const updateAdmin = (data: Partial<AdminInfo>) => {
-  return http.put<void>('/admin/update', data);
+export const updateAdmin = (id: number, data: UpdateAdminParams) => {
+  return http.put<void>(`/admin/admins/${id}`, data);
 };
 
 /**
  * 删除管理员
+ * @param {number} id - 管理员ID
+ * @returns {Promise<void>}
  */
 export const deleteAdmin = (id: number) => {
-  return http.delete<void>(`/admin/${id}`);
+  return http.delete<void>(`/admin/admins/${id}`);
 };
 
 /**
- * 重置管理员密码
+ * 更新管理员状态
+ * @param {number} id - 管理员ID
+ * @param {number} status - 状态：1启用 0禁用
+ * @returns {Promise<void>}
  */
-export const resetAdminPassword = (id: number) => {
-  return http.post<void>(`/admin/resetPassword/${id}`);
-};
-
-/**
- * 获取系统配置
- */
-export const getSystemConfig = () => {
-  return http.get<Record<string, any>>('/system/config');
-};
-
-/**
- * 更新系统配置
- */
-export const updateSystemConfig = (data: Record<string, any>) => {
-  return http.put<void>('/system/config', data);
+export const updateAdminStatus = (id: number, status: 0 | 1) => {
+  return http.patch<void>(`/admin/admins/${id}/status`, { status });
 };
